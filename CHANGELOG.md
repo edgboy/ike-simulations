@@ -5,6 +5,40 @@ https://github.com/edgboy/ike-simulations/releases
 
 Revenir à une version pour la consulter : `git checkout v1.5.0` (puis `git checkout main` pour revenir au présent).
 
+## v4.54.0 — 2026-12-20
+
+🦴 **Des animaux d'un seul tenant, une respiration qui répond au doigt.**
+
+### Les outils pour manger : chaque pièce touche la suivante
+
+Les animaux paraissaient faits de morceaux posés côte à côte, surtout les crânes.
+
+- **Lion, chat, bœuf, mouton** : la mâchoire tournait autour d'un point qui n'était pas son
+  articulation, et l'arcade zygomatique était une barre collée sur l'os. La mandibule pivote
+  maintenant sur son **condyle**, logé sous la racine de l'arcade. L'arcade fait partie du même os
+  que le museau. Derrière l'orbite, la **fosse temporale** est un creux où l'on voit le haut de la
+  mandibule monter dans l'ombre, comme sur un vrai crâne. La corne du bélier sort de l'os au lieu
+  de s'arrêter net.
+- **Vipère** : le crochet flottait sous le museau. Il est porté par le maxillaire, suspendu au
+  préfrontal et relié au ptérygoïde par l'ectoptérygoïde. C'est ce mécanisme qui dresse le
+  crochet quand la gueule s'ouvre.
+- **Sous la loupe** : la tête du papillon tient au thorax par un cou et sa trompe sort de la tête.
+  Les palpes du criquet sont des articles emboîtés, et non plus des perles séparées. Les palpes
+  de la mouche tiennent à la trompe, et le stylet du moustique part de la tête.
+
+### Tous respirent : une maquette qui répond tout de suite
+
+- La maquette **bougeait à peine** : sur un téléphone, les côtes s'écartaient de 3 à 4 pixels.
+  Côtes, sternum, poumons et diaphragme bougent maintenant deux fois plus. L'inspiration se voit
+  dès 0,2 s, contre 1,5 s avant, puis ralentit comme une vraie inspiration.
+- **Sur un appareil lent, la qualité d'image ne baissait jamais.** Le moteur faisait une moyenne
+  qui n'avançait que d'un cran par image : à 2 images par seconde, elle restait au-dessus du
+  seuil. Il compte maintenant les images sur une fenêtre de temps. Sur un téléphone d'entrée de
+  gamme simulé, « Tous respirent » passe de 2 à 23-31 images par seconde. Le correctif vaut pour
+  les trois simulations de SVT, qui partagent ce moteur.
+
+Les versions téléchargeables pèsent **460 à 494 Ko**.
+
 ## v4.53.0 — 2026-12-19
 
 🎮 **La SVT de 6ᵉ passe au style jeu.**

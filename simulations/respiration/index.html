@@ -2358,7 +2358,7 @@ const Jeu = (() => {
     params: new URLSearchParams(location.search),
   };
   let hud = () => [], calqueZones = null, cadreEl = null, fond = null, ambiance = null;
-  let alphaScene = 1, dernier = 0, fpsT = 0, verifie = 0, prete = false, aRefaire = true, repeindre = false;
+  let alphaScene = 1, dernier = 0, fpsT = 0, fpsN = 0, verifie = 0, prete = false, aRefaire = true, repeindre = false;
   let tourne = false, majRangee = () => {};
   const animations = [], popups = [], confettis = [], halos = [], poussiere = [];
   let flash = 0;
@@ -2768,14 +2768,18 @@ const Jeu = (() => {
   };
 
   /* ---- Qualité automatique : un appareil qui peine est allégé, en deux paliers ---- */
+  // On compte les images sur une fenêtre de temps (1,5 s, puis 3 s). Une moyenne
+  // qui avance d'un cran par image ne baissait presque pas sur un appareil à
+  // 2 images par seconde : la qualité restait au maximum là où il fallait l'alléger.
   function mesurerFps(brut) {
-    if (brut > 1) return;
+    if (brut > 1) { fpsT = 0; fpsN = 0; return; }        // retour d'un onglet caché : on recommence
     J.fps = lerp(J.fps, 1 / Math.max(brut, 1e-3), 0.05);
-    fpsT += brut;
+    fpsT += brut; fpsN++;
     if (J.params.has('fps') && J.fpsEl) J.fpsEl.textContent = Math.round(J.fps) + ' i/s · qualité ' + J.qualite;
-    if (verifie < 2 && fpsT > 4) {
-      fpsT = 0;
-      if (J.fps < (verifie === 0 ? 42 : 24) && J.qualite > 0) { J.qualite--; J.fps = 40; aRefaire = true; repeindre = true; }
+    if (verifie < 2 && fpsT > (verifie === 0 ? 1.5 : 3)) {
+      const ips = fpsN / fpsT;
+      fpsT = 0; fpsN = 0;
+      if (ips < (verifie === 0 ? 42 : 24) && J.qualite > 0) { J.qualite--; J.fps = 40; aRefaire = true; repeindre = true; }
       verifie++;
     }
   }
@@ -3291,7 +3295,9 @@ function dessinerEtre(g, cle, F, a) {
    ===================================================================== */
 const corps = (() => {
   const A = Anatomie;
-  const VOL_MIN = 0.12, RYTHME = { ins:2.2, exp:3.0 }, GRACE = 0.4, LEVEE = 9, ECART = 6;
+  // LEVEE, ECART : de combien le sternum monte et les côtes s'écartent, à pleine inspiration.
+  // Assez grand pour se voir sur un téléphone, où la maquette est réduite de moitié.
+  const VOL_MIN = 0.12, RYTHME = { ins:2.2, exp:3.0 }, GRACE = 0.4, LEVEE = 20, ECART = 10;
   const NARINE = { x:0, y:-286 };
   const TRONC = [{ x:0, y:-262 }, { x:0, y:-212 }, { x:0, y:-150 }, { x:0, y:-102 }];
   const HILE = s => ({ x:A.BRONCHE(s)[3][0], y:A.BRONCHE(s)[3][1] });
@@ -3379,19 +3385,19 @@ const corps = (() => {
       respirer(dtJeu);
       rythme(dtJeu);
       const v = (S.vol - VOL_MIN) / (1 - VOL_MIN);
-      for (const s of [-1, 1]) { P.poumon[s].sx = 1 + .08 * v; P.poumon[s].sy = 1 + .1 * v; }
-      P.diaphragme.y = 116 + 12 * v; P.diaphragme.sy = 1 - .12 * v;
-      P.abdomen.y = 12 * v;
+      for (const s of [-1, 1]) { P.poumon[s].sx = 1 + .15 * v; P.poumon[s].sy = 1 + .17 * v; }
+      P.diaphragme.y = 116 + 26 * v; P.diaphragme.sy = 1 - .2 * v;
+      P.abdomen.y = 22 * v;
       P.sternum.y = -LEVEE * v;
       for (const c of P.cotes) {
         const e = ECART * v;
         c.p.x = c.pv.x + c.s * e; c.p.sx = 1 + e / c.pv.portee; c.p.rot = c.s * LEVEE * v / c.pv.portee;
       }
-      P.peau.y = 440 - 5 * v; P.peau.sx = 1 + .02 * v;
-      P.tete.y = -250 - 5 * v; P.tete.rot = Math.sin(t * .7) * .012;
+      P.peau.y = 440 - 9 * v; P.peau.sx = 1 + .045 * v;
+      P.tete.y = -250 - 8 * v; P.tete.rot = Math.sin(t * .7) * .012;
       const bat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.33)), 6);
       P.coeur.y = 10 + 8 * v; P.coeur.sx = P.coeur.sy = 1 + .03 * bat;
-      S.zoom = lerp(S.zoom, 1 + .03 * v, Math.min(1, dt * 5));
+      S.zoom = lerp(S.zoom, 1 + .04 * v, Math.min(1, dt * 8));
       S.lueur = lerp(S.lueur, S.dir ? clamp(S.debit, 0, 1) * .55 : 0, Math.min(1, dt * 6));
       const k = Math.min(1, dt * 6);
       for (const s of [-1, 1]) { fleches[s].cote = lerp(fleches[s].cote, S.dir ? 1 : 0, k); fleches[s].dia = fleches[s].cote; }
@@ -3453,10 +3459,12 @@ const corps = (() => {
 
   function respirer(dt) {
     const avant = S.vol;
-    if (S.appui) S.vol = Math.min(1, S.vol + dt * .5 * (1.15 - S.vol));
-    else S.vol = Math.max(VOL_MIN, S.vol - dt * .42);
+    // la maquette répond tout de suite au doigt : vite au début, puis elle ralentit,
+    // comme une vraie inspiration (pleine en 1,5 s) et une vraie expiration (2 s)
+    if (S.appui) S.vol = Math.min(1, S.vol + dt * 1.5 * (1.06 - S.vol));
+    else S.vol = Math.max(VOL_MIN, S.vol - dt * (.12 + 1.3 * (S.vol - VOL_MIN)));
     const dv = S.vol - avant;
-    S.debit = lerp(S.debit, Math.abs(dv) / Math.max(dt, 1e-3) / .5, Math.min(1, dt * 8));
+    S.debit = lerp(S.debit, Math.abs(dv) / Math.max(dt, 1e-3) / .5, Math.min(1, dt * 14));
     const max = J.qualite === 2 ? 300 : J.qualite === 1 ? 160 : 100;
     if (dv > 0) {
       S.aAspirer += dv * 160 * max / 300;

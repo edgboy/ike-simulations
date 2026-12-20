@@ -1986,7 +1986,7 @@ scene: null, t: 0, fps: 60, qualite: 2,
 params: new URLSearchParams(location.search),
 };
 let hud = () => [], calqueZones = null, cadreEl = null, fond = null, ambiance = null;
-let alphaScene = 1, dernier = 0, fpsT = 0, verifie = 0, prete = false, aRefaire = true, repeindre = false;
+let alphaScene = 1, dernier = 0, fpsT = 0, fpsN = 0, verifie = 0, prete = false, aRefaire = true, repeindre = false;
 let tourne = false, majRangee = () => {};
 const animations = [], popups = [], confettis = [], halos = [], poussiere = [];
 let flash = 0;
@@ -2359,13 +2359,14 @@ if (J.W) { mesurerLibre(); viser(true); }
 J.majZones();
 };
 function mesurerFps(brut) {
-if (brut > 1) return;
+if (brut > 1) { fpsT = 0; fpsN = 0; return; }        // retour d'un onglet caché : on recommence
 J.fps = lerp(J.fps, 1 / Math.max(brut, 1e-3), 0.05);
-fpsT += brut;
+fpsT += brut; fpsN++;
 if (J.params.has('fps') && J.fpsEl) J.fpsEl.textContent = Math.round(J.fps) + ' i/s · qualité ' + J.qualite;
-if (verifie < 2 && fpsT > 4) {
-fpsT = 0;
-if (J.fps < (verifie === 0 ? 42 : 24) && J.qualite > 0) { J.qualite--; J.fps = 40; aRefaire = true; repeindre = true; }
+if (verifie < 2 && fpsT > (verifie === 0 ? 1.5 : 3)) {
+const ips = fpsN / fpsT;
+fpsT = 0; fpsN = 0;
+if (ips < (verifie === 0 ? 42 : 24) && J.qualite > 0) { J.qualite--; J.fps = 40; aRefaire = true; repeindre = true; }
 verifie++;
 }
 }

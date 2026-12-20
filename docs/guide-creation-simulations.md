@@ -457,7 +457,8 @@ La simulation n'a rien à écrire pour ces comportements ; il faut seulement les
 style jeu est **animée en continu tant qu'elle est visible**. Le jeu passe par là : le torse
 respire, le décor dérive, les animaux bougent, la réponse à un geste est une animation. Une scène
 figée paraîtrait cassée. Le coût reste tenu par trois choses. La qualité baisse seule, en deux
-paliers, sur un appareil qui peine (sous 42 puis 24 images par seconde). La boucle dort dès
+paliers, sur un appareil qui peine (sous 42 puis 24 images par seconde, comptées sur une fenêtre
+de temps et non en moyenne image par image). La boucle dort dès
 qu'une fenêtre couvre la scène ou que l'onglet est caché. Le son n'existe pas tant qu'il est
 coupé. Les autres simulations gardent la règle du README.
 

@@ -526,15 +526,35 @@ ouvert de la salle de SVT** (côtes, sternum, bras, organes) l'a remplacé. L'é
 objet, et il dit d'emblée « ceci est un modèle ». Le même principe a guidé les régimes : des crânes
 sur un socle de collection, et les petits animaux dans le champ rond d'une loupe.
 
-Peindre un crâne de façon crédible a demandé **trois couches** : la boîte crânienne, la mandibule
-qui pivote, puis la face (arcade zygomatique, orbite, dents du haut). D'un seul tenant, l'arcade
-ressemblait à un bâton collé sur l'os, et la mâchoire ne pouvait pas s'ouvrir sans trou.
+Peindre un crâne de façon crédible a demandé **trois couches**. La v4.53.0 les découpait mal :
+boîte crânienne, mandibule, puis une face posée par-dessus. L'arcade ressemblait à une barre
+collée sur l'os, et la mâchoire tournait autour d'un point qui n'était pas son condyle.
+L'utilisateur l'a vu tout de suite : « on dirait que les membres sont assemblés sans qu'ils se
+touchent ». Depuis la v4.54.0, le découpage suit l'anatomie :
+
+1. au fond, la paroi de la boîte crânienne, vue dans la fosse temporale ;
+2. la mandibule, qui pivote sur son condyle, logé sous la racine de l'arcade ;
+3. devant, le crâne d'une seule pièce, arcade comprise. La fosse temporale y est creusée, avec un
+   bord net au-dessus de l'arcade et un bord qui se fond vers le haut. On y voit le processus
+   coronoïde monter dans l'ombre.
+
+La règle vaut pour tous les animaux : **chaque pièce touche la suivante**, soit par une
+articulation cachée sous l'os, soit par une base qui s'y fond. C'est aussi ce qui a amené à
+ajouter le préfrontal et l'ectoptérygoïde de la vipère, le cou du papillon et les palpes
+articulés du criquet.
 
 ### Ce que les bancs d'essai ont appris
 
 Chaque scène a été photographiée en Chrome sans tête, en téléphone portrait, en téléphone paysage
 et sur ordinateur. Ce qu'une relecture du code n'aurait pas montré :
 
+- **La qualité automatique ne baissait jamais sur un appareil lent** (corrigé en v4.54.0). Le
+  moteur faisait une moyenne qui n'avançait que d'un cran par image : à 2 images par seconde, elle
+  restait au-dessus du seuil. Il compte maintenant les images sur une fenêtre de temps (1,5 s,
+  puis 3 s). Avec un processeur ralenti 4× (`Emulation.setCPUThrottlingRate`), « Tous respirent »
+  est passé de 2 à 23-31 images par seconde. Ce mal ne se voit qu'en mesurant sur un appareil lent.
+- **Un mouvement doit se voir à l'échelle du téléphone.** Les côtes de la maquette s'écartaient
+  de 6 unités, soit 3 px une fois la scène réduite : l'élève trouvait la SA3 « peu réactive ».
 - **Une scène large devient minuscule sur un téléphone en portrait.** Les scènes qui s'étalent ont
   une seconde disposition. On y entre sous un rapport de 0,95 et on n'en sort qu'au-dessus de 1,1 :
   sans cet écart, la mise en page oscillait autour du seuil.

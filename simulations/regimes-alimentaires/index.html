@@ -1264,7 +1264,7 @@ const Jeu = (() => {
     params: new URLSearchParams(location.search),
   };
   let hud = () => [], calqueZones = null, cadreEl = null, fond = null, ambiance = null;
-  let alphaScene = 1, dernier = 0, fpsT = 0, verifie = 0, prete = false, aRefaire = true, repeindre = false;
+  let alphaScene = 1, dernier = 0, fpsT = 0, fpsN = 0, verifie = 0, prete = false, aRefaire = true, repeindre = false;
   let tourne = false, majRangee = () => {};
   const animations = [], popups = [], confettis = [], halos = [], poussiere = [];
   let flash = 0;
@@ -1674,14 +1674,18 @@ const Jeu = (() => {
   };
 
   /* ---- Qualité automatique : un appareil qui peine est allégé, en deux paliers ---- */
+  // On compte les images sur une fenêtre de temps (1,5 s, puis 3 s). Une moyenne
+  // qui avance d'un cran par image ne baissait presque pas sur un appareil à
+  // 2 images par seconde : la qualité restait au maximum là où il fallait l'alléger.
   function mesurerFps(brut) {
-    if (brut > 1) return;
+    if (brut > 1) { fpsT = 0; fpsN = 0; return; }        // retour d'un onglet caché : on recommence
     J.fps = lerp(J.fps, 1 / Math.max(brut, 1e-3), 0.05);
-    fpsT += brut;
+    fpsT += brut; fpsN++;
     if (J.params.has('fps') && J.fpsEl) J.fpsEl.textContent = Math.round(J.fps) + ' i/s · qualité ' + J.qualite;
-    if (verifie < 2 && fpsT > 4) {
-      fpsT = 0;
-      if (J.fps < (verifie === 0 ? 42 : 24) && J.qualite > 0) { J.qualite--; J.fps = 40; aRefaire = true; repeindre = true; }
+    if (verifie < 2 && fpsT > (verifie === 0 ? 1.5 : 3)) {
+      const ips = fpsN / fpsT;
+      fpsT = 0; fpsN = 0;
+      if (ips < (verifie === 0 ? 42 : 24) && J.qualite > 0) { J.qualite--; J.fps = 40; aRefaire = true; repeindre = true; }
       verifie++;
     }
   }
@@ -1935,72 +1939,109 @@ function horsDe(t, forme, peindre) {
   peindre();
   g.restore();
 }
-/* Un crâne de mammifère : D décrit la forme, les dents et la mâchoire.
-   Il est peint en trois couches, comme on le voit de profil : la boîte
-   crânienne derrière ; la mâchoire, dont l'apophyse coronoïde monte contre
-   elle ; et devant, l'arcade zygomatique qui passe par-dessus la mâchoire,
-   le cadre de l'orbite et les dents du haut, qui recouvrent celles du bas. */
+/* Un crâne de mammifère, vu de profil, peint en trois couches, comme on le voit
+   sur un vrai crâne posé sur la table :
+   1. au fond, la paroi de la boîte crânienne, dans le creux de la fosse temporale ;
+   2. la mandibule, qui pivote sur son condyle, logé sous la racine de l'arcade ;
+   3. devant, le crâne d'UNE seule pièce (museau, arcade zygomatique, boîte
+      crânienne), percé de la fosse temporale : par ce creux, on voit le
+      processus coronoïde de la mandibule monter derrière l'arcade.
+   Aucune pièce n'est posée sur une autre : l'arcade est le même os que le
+   museau, et la mâchoire s'articule là où elle disparaît sous le crâne. */
+const aire = pts => pts.reduce((a, p, i) => { const q = pts[(i + 1) % pts.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0);
 function craneMammifere(D) {
   const angleOuvert = D.angle;
-  function peindreCrane(t) {
-    const forme = lisse(D.contour), b = D.boiteCrane;
-    os(t, forme, b, 12);
-    grainOs(t, forme, b);
-    if (D.fosse) dans(t, forme, () => flou(t, 24, 'rgba(96,64,30,.34)', lisse(D.fosse)));
-    const [ox, oy, orx, ory, orot] = D.orbite;
-    trou(t, ell(ox, oy, orx, ory, orot), ox + 4, oy + 6, Math.max(orx, ory));
-    if (D.nez) trou(t, lisse(D.nez), D.nez[0][0], D.nez[0][1], 24);
-    for (const [x, y, r] of D.foramens || []) trou(t, ell(x, y, r, r * .7), x, y, r);
-    dans(t, forme, () => { for (const s of D.sutures || []) tracer(t, lisse(s, false), 'rgba(110,80,40,.5)', 1.3); });
-    if (D.condyle) os(t, ell(...D.condyle), [D.condyle[0] - 14, D.condyle[1] - 12, D.condyle[0] + 14, D.condyle[1] + 12], 4);
-    if (D.extras) D.extras(t);
+  // la fosse tourne dans l'autre sens que le contour : remplis ensemble, ils font un creux
+  const sens = Math.sign(aire(D.fenetre)) === Math.sign(aire(D.contour)) ? D.fenetre.slice().reverse() : D.fenetre;
+  const silhouette = lisse(D.contour), fosse = lisse(sens);
+  const osCrane = g => { silhouette(g); fosse(g); };
+  const xs = D.fenetre.map(p => p[0]), ys = D.fenetre.map(p => p[1]);
+  const bf = [Math.min(...xs) - 14, Math.min(...ys) - 14, Math.max(...xs) + 14, Math.max(...ys) + 14];
+  function peindreFond(t) {
+    // la paroi de la boîte crânienne, bombée, que l'arcade laisse dans l'ombre
+    remplir(t, g => g.rect(bf[0], bf[1], bf[2] - bf[0], bf[3] - bf[1]), degrade(t, 0, bf[1], 0, bf[3], ['#cdb48a', '#94784c', '#5a4424']));
+    flou(t, 30, 'rgba(255,244,214,.35)', ell((bf[0] + bf[2]) / 2, bf[1] + (bf[3] - bf[1]) * .38, (bf[2] - bf[0]) * .26, (bf[3] - bf[1]) * .16));
+    // le creux s'assombrit vers le bas, là où l'arcade le surplombe
+    if (D.bordFosse) flou(t, 18, 'rgba(36,22,8,.85)', lisse(D.bordFosse, false), 22);
+    points(t, g => g.rect(bf[0], bf[1], bf[2] - bf[0], bf[3] - bf[1]), bf, 50, 'rgba(90,62,30,.18)', .7, 2);
   }
-  function peindreFace(t) {
-    const forme = lisse(D.contour);
-    horsDe(t, forme, () => { for (const d of D.hautes) peindreDent(t, d); });
-    if (D.arcade) {
-      const arc = bande(D.arcade, D.arcadeL[0], D.arcadeL[1]);
-      const xs = D.arcade.map(p => p[0]), ys = D.arcade.map(p => p[1]);
-      const b = [Math.min(...xs), Math.min(...ys) - 18, Math.max(...xs), Math.max(...ys) + 18];
-      // peinte à part : ses deux bouts s'estompent et se fondent dans l'os, au lieu de s'arrêter net
-      const a = toile(b[0] - 6, b[1] - 6, b[2] + 6, b[3] + 22, t.F);
-      // son ombre tombe sur la mâchoire et sur la boîte crânienne, derrière
-      flou(a, 10, 'rgba(36,20,6,.55)', decale(arc, 2, 9));
-      os(a, arc, b, 6);
-      grainOs(a, arc, b, 30);
-      estomper(a, { gauche:44, droite:30 });
-      t.g.save(); t.g.setTransform(1, 0, 0, 1, 0, 0);
-      t.g.drawImage(a.c, Math.round((a.x0 - t.x0) * t.F), Math.round((a.y0 - t.y0) * t.F));
-      t.g.restore();
-    }
-    if (D.cercleOrbite) {
-      const [ox, oy, orx, ory, orot] = D.orbite;
-      const anneau = g => { g.ellipse(ox, oy, orx + 9, ory + 9, orot, 0, TAU); g.moveTo(ox + orx, oy); g.ellipse(ox, oy, orx, ory, orot, 0, TAU, true); };
-      os(t, anneau, [ox - orx - 9, oy - ory - 9, ox + orx + 9, oy + ory + 9], 4);
-    }
-    if (D.devant) D.devant(t);
+  // l'ombre du creux tombe aussi sur le processus coronoïde qui y monte
+  function peindreOmbre(t) {
+    remplir(t, fosse, degrade(t, 0, bf[1], 0, bf[3], ['rgba(30,18,6,0)', 'rgba(30,18,6,.3)', 'rgba(30,18,6,.62)']));
   }
   function peindreMand(t) {
     for (const d of D.basses) peindreDent(t, d);
     if (D.dentsAvant) D.dentsAvant(t);
     const forme = lisse(D.mandibule), b = D.boiteMand;
     os(t, forme, b, 10);
-    grainOs(t, forme, b, 70);
-    if (D.fosseMand) dans(t, forme, () => flou(t, 16, 'rgba(96,64,30,.32)', lisse(D.fosseMand)));
+    grainOs(t, forme, b, 80);
+    const [px, py] = D.pivot;
+    dans(t, forme, () => {
+      // la fosse du muscle masséter, sur la branche montante
+      if (D.fosseMand) flou(t, 16, 'rgba(96,64,30,.34)', lisse(D.fosseMand));
+      // le bord de l'os, sous les dents, un peu plus clair : l'os est arrondi
+      if (D.bordMand) flou(t, 6, 'rgba(255,250,232,.5)', lisse(D.bordMand, false), 4);
+      // le condyle : un rouleau d'os poli, sur lequel la mâchoire tourne
+      flou(t, 5, 'rgba(96,64,30,.45)', ell(px + 1, py + 2, 13, 9, -.25), 2);
+      flou(t, 5, 'rgba(255,252,236,.85)', ell(px - 3, py - 3, 6, 3.5, -.3));
+    });
     for (const [x, y, r] of D.foramensMand || []) trou(t, ell(x, y, r, r * .7), x, y, r);
   }
+  function peindreCrane(t0) {
+    // peint à part, puis posé : creuser la fosse ne doit pas effacer ce qui est déjà
+    // peint dessous (les vignettes peignent les trois couches sur une même toile)
+    let t = toile(t0.x0, t0.y0, t0.x0 + t0.c.width / t0.F, t0.y0 + t0.c.height / t0.F, t0.F);
+    if (D.derriere) D.derriere(t);
+    // les dents du haut sortent de sous l'os
+    horsDe(t, silhouette, () => { for (const d of D.hautes) peindreDent(t, d); });
+    // l'arcade et le crâne jettent une ombre sur la mandibule, juste dessous
+    if (D.ombre) horsDe(t, silhouette, () => flou(t, 9, 'rgba(30,16,4,.55)', decale(lisse(D.ombre, false), 0, 5), 9));
+    const b = D.boiteCrane;
+    os(t, silhouette, b, 12);
+    grainOs(t, silhouette, b, 150);
+    // La fosse temporale est un creux, pas un trou : son bord du bas (le dessus
+    // de l'arcade) est net ; vers le haut, l'os s'enfonce peu à peu dans l'ombre.
+    const g = t.g, fy0 = Math.min(...ys), fy1 = Math.max(...ys);
+    g.save(); g.globalCompositeOperation = 'destination-out';
+    const d = g.createLinearGradient(0, fy0, 0, fy0 + (fy1 - fy0) * .6);
+    d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, 'rgba(0,0,0,1)');
+    g.beginPath(); fosse(g); g.fillStyle = d; g.fill(); g.restore();
+    if (D.bordFosse) {
+      tracer(t, lisse(D.bordFosse, false), 'rgba(70,46,20,.85)', 2.2);
+      dans(t, silhouette, () => flou(t, 6, 'rgba(255,251,236,.6)', decale(lisse(D.bordFosse, false), 0, 5), 4));
+    }
+    dans(t, osCrane, () => {
+      for (const c of D.creux || []) flou(t, 16, 'rgba(96,64,30,.32)', lisse(c));
+      // l'arcade est en relief : un dessus éclairé, un dessous dans l'ombre
+      if (D.arcade) {
+        flou(t, 10, 'rgba(110,74,34,.45)', decale(lisse(D.arcade, false), 0, 11), 7);
+        flou(t, 7, 'rgba(255,251,236,.7)', lisse(D.arcade, false), 5);
+      }
+      for (const c of D.cretes || []) flou(t, 5, 'rgba(255,251,236,.65)', lisse(c, false), 3);
+      for (const s of D.sutures || []) tracer(t, lisse(s, false), 'rgba(110,80,40,.5)', 1.3);
+    });
+    const [ox, oy, orx, ory, orot] = D.orbite;
+    // le rebord de l'orbite, plus clair, puis le creux
+    flou(t, 6, 'rgba(255,250,232,.7)', ell(ox, oy, orx + 5, ory + 5, orot), 4);
+    trou(t, ell(ox, oy, orx, ory, orot), ox + 4, oy + 6, Math.max(orx, ory));
+    if (D.nez) trou(t, lisse(D.nez), D.nez[0][0], D.nez[0][1], 24);
+    for (const [x, y, r] of D.foramens || []) trou(t, ell(x, y, r, r * .7), x, y, r);
+    if (D.devant) D.devant(t);
+    t0.g.save(); t0.g.setTransform(1, 0, 0, 1, 0, 0); t0.g.drawImage(t.c, 0, 0); t0.g.restore();
+  }
   const S = {
-    genre:'crane', titre:D.titre, cadre:D.cadre, boite:D.boite, socle:D.socle, peindreCrane, peindreMand, peindreFace,
+    genre:'crane', titre:D.titre, cadre:D.cadre, boite:D.boite, socle:D.socle, peindreFond, peindreMand, peindreOmbre, peindreCrane,
     cible:() => ({ ouv:1 }), repos:{ ouv:0 },
     dessiner(g, F, A, pre) {
-      const c = peinte(pre + D.cle + '.crane', D.boiteCrane, F, peindreCrane);
+      const fo = peinte(pre + D.cle + '.fond', bf, F, peindreFond);
       const m = peinte(pre + D.cle + '.mand', D.boiteMand, F, peindreMand);
-      const f = peinte(pre + D.cle + '.face', D.boiteCrane, F, peindreFace);
+      const c = peinte(pre + D.cle + '.crane', D.boiteCrane, F, peindreCrane);
       const [px, py] = D.pivot;
-      J.img(g, c);
+      J.img(g, fo);
       g.save(); g.translate(px, py); g.rotate((A.ouv || 0) * angleOuvert); g.translate(-px, -py);
       J.img(g, m); g.restore();
-      J.img(g, f);
+      J.img(g, peinte(pre + D.cle + '.ombre', bf, F, peindreOmbre));
+      J.img(g, c);
     },
     pieces(A) {
       const ang = (A.ouv || 0) * angleOuvert;
@@ -2013,71 +2054,103 @@ function craneMammifere(D) {
   return S;
 }
 
-/* ---- Le lion : canines en poignard, carnassières en lames ---- */
+/* ---- Le lion : canines en poignard, carnassières en lames ----
+   Une face courte et haute, une forte crête sur le dessus de la boîte
+   crânienne, une arcade épaisse ; la mandibule s'articule au niveau des dents,
+   et son processus coronoïde, large, monte haut dans la fosse temporale. */
 const LION_BRUT = {
   cle:'lion', titre:'Crâne de lion', angle:.4,
-  contour:[[226,26],[238,4],[234,-30],[208,-62],[160,-84],[100,-102],[36,-118],[-30,-134],[-100,-142],[-158,-126],[-198,-90],[-214,-42],[-208,-2],[-186,24],[-150,34],[-110,30],[-80,26],[-20,30],[40,30],[120,28],[190,28]],
-  fosse:[[-150,-80],[-70,-100],[10,-80],[40,-30],[-30,-4],[-140,-20]],
-  arcade:[[-104,12],[-40,30],[36,24],[108,-6]], arcadeL:[16, 30],
-  orbite:[76, -40, 33, 29, -.2],
-  nez:[[224,-14],[216,-46],[204,-18],[212,10]],
-  foramens:[[152,-12,5]],
-  sutures:[[[16,-118],[6,-96],[14,-80],[2,-60]], [[-150,-118],[-120,-96],[-118,-60]]],
-  condyle:[-196, 14, 13, 11],
+  contour:[[214,26],[223,12],[227,-8],[224,-28],[213,-48],[184,-62],[146,-76],[104,-90],[64,-102],[28,-110],
+    [-14,-118],[-62,-128],[-112,-136],[-158,-134],[-194,-122],[-217,-100],[-225,-76],[-217,-50],[-210,-30],
+    [-214,-10],[-205,8],[-188,20],[-168,31],[-144,35],[-122,30],[-108,40],[-99,29],[-87,23],[-73,27],
+    [-48,22],[-12,17],[20,17],[44,23],[90,26],[150,26],[200,26]],
+  fenetre:[[-88,-4],[-114,-16],[-122,-40],[-108,-66],[-74,-84],[-30,-86],[2,-76],[18,-54],[21,-32],[8,-14],[-24,-8],[-58,-4]],
+  bordFosse:[[-116,-20],[-88,-4],[-58,-4],[-24,-8],[8,-14],[21,-32],[18,-54]],
+  arcade:[[-104,8],[-70,6],[-30,2],[2,2],[30,4]],
+  ombre:[[-74,27],[-48,22],[-12,17],[20,17],[40,22]],
+  cretes:[[[-200,-118],[-150,-130],[-90,-128],[-30,-116],[10,-110]], [[160,-4],[166,-24],[178,-44]]],
+  creux:[[[96,-8],[130,-22],[150,-6],[126,10]]],
+  orbite:[64, -44, 31, 28, -.2],
+  nez:[[226,-10],[223,-28],[214,-44],[213,-28],[218,-12]],
+  foramens:[[124,-14,5], [-126,14,7]],
+  sutures:[[[212,-46],[170,-52],[120,-70],[84,-92]], [[-10,-118],[-4,-104]]],
   hautes:[['incisive',197,22,8,22],['incisive',206,22,8,22],['incisive',216,22,10,24],['canine',176,20,26,80,.3],
     ['premolaire',150,22,10,16],['premolaire',133,22,22,30],['carnassiere',92,22,58,46],['premolaire',57,22,14,14]],
-  mandibule:[[-104,40],[-90,28],[-72,30],[-62,0],[-52,-34],[-34,-50],[-16,-28],[2,24],[40,56],[120,56],[196,52],[218,54],[224,70],[212,94],[166,108],[80,116],[0,112],[-56,104],[-94,96],[-108,76]],
-  fosseMand:[[-78,10],[-44,-24],[-16,12],[-24,62],[-70,70]],
-  foramensMand:[[150,82,4],[130,86,3]],
+  mandibule:[[-100,38],[-97,25],[-85,20],[-72,25],[-62,18],[-58,-12],[-54,-42],[-44,-64],[-28,-74],[-10,-68],
+    [-2,-46],[8,-14],[22,20],[42,50],[80,56],[140,56],[196,54],[214,56],[224,72],[218,94],[196,110],
+    [140,116],[60,116],[-10,110],[-50,98],[-80,82],[-104,70],[-113,57],[-107,46]],
+  fosseMand:[[-74,8],[-40,-30],[-8,2],[-14,62],[-64,70]],
+  bordMand:[[40,62],[100,62],[160,62],[200,62]],
+  foramensMand:[[150,86,4],[128,92,3]],
   basses:[['incisive',195,62,7,-19],['incisive',204,62,7,-19],['incisive',212,62,8,-20],['canine',164,64,24,-64,.38],
     ['premolaire',131,62,18,-24],['premolaire',109,62,22,-30],['carnassiere',70,62,50,-38]],
-  pivot:[-88, 36],
-  boiteCrane:[-222,-150,242,108], boiteMand:[-116,-58,232,124],
-  boite:[-222,-150,242,124],
+  pivot:[-87, 34],
+  boiteCrane:[-232,-144,236,108], boiteMand:[-122,-90,232,124],
+  boite:[-232,-144,236,124],
   pieces:[{ outil:'incisive', x:207, y:38, r:22 }, { outil:'canine', x:174, y:66, r:24 }, { outil:'carnassiere', x:92, y:50, r:28 }],
-  cadre:[-250, -175, 270, 300], socle:{ y:232, x0:-190, x1:150, tige:-136 },
+  cadre:[-250, -175, 270, 300], socle:{ y:232, x0:-190, x1:150, tige:-150 },
 };
 // un crâne déduit d'un autre : chaque point passe par fx, fy (la forme change, l'anatomie reste)
 function deriver(D, cle, titre, fx, fy, autres) {
   const P = ([x, y]) => [fx(x), fy(x, y)];
   const N = Object.assign({}, D, { cle, titre });
-  for (const k of ['contour', 'fosse', 'mandibule', 'fosseMand', 'nez']) if (D[k]) N[k] = D[k].map(P);
-  N.arcade = D.arcade.map(P);
-  N.sutures = (D.sutures || []).map(s => s.map(P));
+  for (const k of ['contour', 'fenetre', 'bordFosse', 'arcade', 'ombre', 'mandibule', 'fosseMand', 'bordMand', 'nez']) if (D[k]) N[k] = D[k].map(P);
+  for (const k of ['sutures', 'cretes', 'creux']) N[k] = (D[k] || []).map(s => s.map(P));
   const dent = ([f, x, a, w, h, p]) => [f, fx(x), a, w * (fx(x + w / 2) - fx(x - w / 2)) / w, h, p];
   N.hautes = D.hautes.map(dent); N.basses = D.basses.map(dent);
   N.orbite = [fx(D.orbite[0]), fy(D.orbite[0], D.orbite[1]), D.orbite[2], D.orbite[3], D.orbite[4]];
   N.foramens = (D.foramens || []).map(([x, y, r]) => [fx(x), fy(x, y), r]);
   N.foramensMand = (D.foramensMand || []).map(([x, y, r]) => [fx(x), fy(x, y), r]);
-  N.condyle = D.condyle && [fx(D.condyle[0]), fy(D.condyle[0], D.condyle[1]), D.condyle[2], D.condyle[3]];
   N.pivot = P(D.pivot);
   N.pieces = D.pieces.map(p => Object.assign({}, p, { x:fx(p.x), y:fy(p.x, p.y) }));
   return Object.assign(N, autres);
 }
 // le lion : la face, en avant de l'orbite, est plus courte que sur le dessin de départ
 const LION = deriver(LION_BRUT, 'lion', 'Crâne de lion', x => x > 40 ? 40 + (x - 40) * .88 : x, (x, y) => y);
-// le chat : même plan de dents, une face plus courte, une boîte crânienne plus ronde
+// le chat : même plan de dents, une face plus courte, une boîte crânienne plus ronde et sans crête
 const CHAT = deriver(LION, 'chat', 'Crâne de chat',
   x => x > 0 ? x * .8 : x * .94,
   (x, y) => y < -30 && x < 120 ? -30 + (y + 30) * (x < -40 ? 1.08 : 1.12) : y,
-  { orbite:[60, -42, 36, 33, -.15], cadre:[-245, -185, 260, 300], boite:[-212,-160,200,124], angle:.42 });
+  { orbite:[58, -44, 35, 32, -.15], cadre:[-245, -185, 260, 300], boite:[-212,-160,200,124], angle:.42 });
 CHAT.contour = CHAT.contour.map(([x, y]) => [x, y < -100 ? -100 + (y + 100) * .55 : y]);   // pas de crête : un crâne rond
+CHAT.cretes = CHAT.cretes.slice(1);
+for (const k of ['fenetre', 'bordFosse']) CHAT[k] = CHAT[k].map(([x, y]) => [x > 0 ? x - 6 : x, y < -60 ? -60 + (y + 60) * .8 : y]);
 
-/* ---- Le bœuf et le mouton : une meule au fond, un grand vide devant ---- */
+/* ---- Le bœuf et le mouton : une meule au fond, un grand vide devant ----
+   Une face longue ; l'orbite, fermée par un anneau d'os, tout en arrière ;
+   l'articulation de la mâchoire haut au-dessus des dents, et un processus
+   coronoïde fin qui monte derrière l'orbite. */
 const BOEUF = {
   cle:'boeuf', titre:'Crâne de bœuf', angle:.2,
-  contour:[[254,48],[272,30],[268,6],[238,-16],[180,-42],[110,-68],[40,-94],[-30,-114],[-90,-126],[-140,-124],[-176,-102],[-192,-60],[-188,-20],[-172,10],[-146,24],[-118,22],[-100,38],[-20,40],[60,42],[150,40],[220,46]],
-  fosse:[[-170,-80],[-120,-96],[-104,-40],[-140,0],[-176,-20]],
-  arcade:[[-26,4],[-66,20],[-106,18],[-142,4]], arcadeL:[22, 15],
-  orbite:[-66, -60, 34, 32, 0], cercleOrbite:true,
-  nez:[[266,8],[240,-12],[196,-22],[214,-2],[248,16]],
-  foramens:[[60,-18,5]],
-  sutures:[[[150,-56],[120,-30],[90,-20]], [[-20,-112],[-26,-80],[-40,-90]]],
-  condyle:[-182, -4, 12, 11],
+  contour:[[266,48],[275,36],[266,25],[238,14],[208,2],[193,-8],[208,-18],[232,-25],[227,-36],[190,-48],[130,-66],
+    [60,-88],[-10,-108],[-70,-120],[-120,-128],[-158,-131],[-180,-126],[-193,-110],[-198,-84],[-198,-62],[-194,-40],
+    [-200,-22],[-192,-6],[-186,16],[-178,28],[-170,12],[-160,-6],[-150,-14],[-140,-22],[-128,-16],[-114,-12],
+    [-116,6],[-114,26],[-108,36],[-60,36],[0,36],[60,36],[120,38],[200,42],[250,47]],
+  fenetre:[[-124,-30],[-124,-60],[-134,-94],[-156,-106],[-176,-92],[-182,-62],[-172,-38],[-150,-30]],
+  bordFosse:[[-176,-44],[-150,-30],[-124,-30],[-122,-58]],
+  arcade:[[-150,-18],[-120,-22],[-80,-20],[-40,-12],[10,-2]],
+  ombre:[[-128,-16],[-114,-12],[-116,6],[-114,26]],
+  cretes:[[[-40,-14],[0,-6],[30,4]], [[226,-30],[180,-46],[120,-64]]],
+  creux:[[[60,-40],[120,-46],[150,-20],[90,-8]]],
+  orbite:[-84, -64, 34, 32, 0],
+  derriere(t) {
+    // le fond des fosses nasales, qu'on voit par l'échancrure du museau
+    remplir(t, lisse([[200,-10],[224,-25],[242,-8],[258,26],[232,12],[206,0]]), rayonne(t, 222, 0, 44, ['#1e130a', '#45301a']));
+    // la cheville osseuse de la corne, qui sort du dessus du crâne
+    const c = bande([[-132,-112],[-146,-160],[-128,-204],[-90,-226]], 40, 10, { rondFin:true });
+    flou(t, 8, 'rgba(40,25,10,.45)', decale(c, 4, 6));
+    os(t, c, [-170,-230,-80,-100], 6);
+    for (let i = 0; i < 6; i++) tracer(t, g => { g.moveTo(-142 + i * 5, -122); g.quadraticCurveTo(-150 + i * 6, -170, -112 + i * 4, -208); }, 'rgba(130,95,50,.35)', 1.1);
+  },
+  foramens:[[60,-16,5], [-178,-14,7]],
+  sutures:[[[150,-56],[120,-30],[90,-20]], [[-20,-110],[-26,-84],[-40,-92]]],
   hautes:[[-92,30],[-64,30],[-36,30],[-8,28],[20,26],[46,24]].map(([x, w]) => ['jugale', x, 34, w, 32]),
-  mandibule:[[-152,-24],[-134,-24],[-126,-10],[-116,-40],[-106,-50],[-94,-34],[-86,20],[-80,92],[60,94],[150,88],[214,76],[238,64],[254,60],[262,72],[248,90],[200,106],[120,118],[40,134],[-60,140],[-132,134],[-164,108],[-170,62],[-160,12]],
-  fosseMand:[[-150,0],[-110,-30],[-96,40],[-130,90],[-156,60]],
-  foramensMand:[[200,92,4]],
+  mandibule:[[-152,-12],[-148,-25],[-136,-28],[-127,-19],[-128,-34],[-136,-60],[-142,-82],[-136,-94],[-124,-84],
+    [-116,-46],[-108,0],[-100,50],[-92,92],[-60,96],[0,96],[60,94],[92,96],[140,98],[190,90],[230,76],[252,64],
+    [262,72],[254,88],[220,100],[160,114],[90,128],[20,138],[-50,142],[-110,136],[-150,118],[-170,82],[-170,40],[-162,8]],
+  fosseMand:[[-150,0],[-120,-20],[-104,40],[-130,90],[-156,60]],
+  bordMand:[[-90,102],[-20,102],[50,100],[90,102]],
+  foramensMand:[[200,96,4]],
   basses:[[-70,28],[-42,28],[-14,28],[14,26],[40,24],[64,22]].map(([x, w]) => ['jugale', x, 98, w, -32]),
   // les incisives du bas, couchées vers l'avant, viennent buter contre le bourrelet du haut
   dentsAvant(t) {
@@ -2088,24 +2161,16 @@ const BOEUF = {
       dans(t, f, () => flou(t, 3, 'rgba(120,86,42,.5)', f, 3));
     }
   },
-  extras(t) {
-    // le bourrelet corné à la place des incisives du haut
-    remplir(t, lisse([[240,44],[262,40],[270,50],[248,54]]), 'rgba(150,110,70,.55)');
-    // la cheville osseuse de la corne
-    const c = bande([[-130,-110],[-146,-160],[-128,-204],[-90,-226]], 40, 10, { rondFin:true });
-    os(t, c, [-170,-230,-80,-100], 6);
-    for (let i = 0; i < 6; i++) tracer(t, g => { g.moveTo(-142 + i * 5, -118); g.quadraticCurveTo(-150 + i * 6, -170, -112 + i * 4, -208); }, 'rgba(130,95,50,.35)', 1.1);
-  },
-  pivot:[-144, -16],
-  boiteCrane:[-196,-232,278,70], boiteMand:[-176,-66,282,146],
-  boite:[-196,-232,282,146],
+  pivot:[-140, -14],
+  boiteCrane:[-216,-236,282,74], boiteMand:[-178,-102,268,148],
+  boite:[-216,-236,282,148],
   pieces:[{ outil:'incisive', x:262, y:52, r:22, bas:true }, { outil:'diasteme', x:150, y:66, r:30 }, { outil:'molaire', x:-24, y:62, r:30 }],
   cadre:[-240, -240, 300, 300], socle:{ y:236, x0:-200, x1:170, tige:-160 },
 };
 const MOUTON = deriver(BOEUF, 'mouton', 'Crâne de mouton',
   x => x > 0 ? x * .84 : x * .96,
   (x, y) => y < -60 && x < 60 ? -60 + (y + 60) * 1.1 : y,
-  { cadre:[-258, -200, 260, 300], boite:[-250,-200,250,146], angle:.22, dentsAvant(t) {
+  { cadre:[-258, -200, 260, 300], boite:[-250,-200,250,148], angle:.22, dentsAvant(t) {
       for (let i = 3; i >= 0; i--) {
         const x = 198 + i * 5, y = 70 - i * 3, a = -.62 + i * .04, l = 28 - i * 2;
         const f = g => { g.save(); g.translate(x, y); g.rotate(a); g.moveTo(-4, -4); g.quadraticCurveTo(l * .6, -7, l, -2); g.quadraticCurveTo(l + 3, 3, l - 2, 5); g.quadraticCurveTo(l * .5, 7, -4, 4); g.closePath(); g.restore(); };
@@ -2113,27 +2178,46 @@ const MOUTON = deriver(BOEUF, 'mouton', 'Crâne de mouton',
         dans(t, f, () => flou(t, 3, 'rgba(120,86,42,.5)', f, 3));
       }
     },
-    extras(t) { remplir(t, lisse([[202,44],[220,40],[228,50],[208,54]]), 'rgba(150,110,70,.55)'); },
+    derriere(t) { remplir(t, lisse([[168,-10],[188,-25],[203,-8],[217,26],[195,12],[173,0]]), rayonne(t, 186, 0, 38, ['#1e130a', '#45301a'])); },
     devant(t) {
-      // la corne du bélier, enroulée autour de l'oreille
-      const pts = [];
-      for (let i = 0; i <= 40; i++) { const u = i / 40, a = -1.2 - u * 7.0, r = 74 - u * 52; pts.push([-172 + Math.cos(a) * r, -62 + Math.sin(a) * r]); }
-      const largeur = u => 40 - u * 28;
+      // la corne du bélier : elle sort du dessus du crâne et s'enroule autour de l'oreille
+      // elle commence DANS l'os du crâne (u < 0) : sa base s'y fond, au lieu de s'arrêter net
+      const pts = [], N = 44;
+      for (let i = 0; i <= N; i++) { const u = (i - 4) / 40, a = -1.2 - u * 7.0, r = 74 - u * 52; pts.push([-166 + Math.cos(a) * r, -64 + Math.sin(a) * r]); }
+      const largeur = i => 44 - Math.max(0, (i - 4) / 40) * 30;
       const bord1 = [], bord2 = [];
       pts.forEach((p, i) => {
-        const q = pts[Math.min(i + 1, 40)], o = pts[Math.max(i - 1, 0)];
+        const q = pts[Math.min(i + 1, N)], o = pts[Math.max(i - 1, 0)];
         let tx = q[0] - o[0], ty = q[1] - o[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
-        const w = largeur(i / 40) / 2;
+        const w = largeur(i) / 2;
         bord1.push([p[0] - ty * w, p[1] + tx * w]); bord2.push([p[0] + ty * w, p[1] - tx * w]);
       });
+      const t0 = t;
+      t = toile(-276, -200, -54, 46, t0.F);
       const corne = g => { g.moveTo(...bord1[0]); for (const p of bord1) g.lineTo(...p); for (let i = bord2.length - 1; i >= 0; i--) g.lineTo(...bord2[i]); g.closePath(); };
       flou(t, 10, 'rgba(40,25,10,.5)', decale(corne, 4, 8));
       modeler(t, corne, { fond:degrade(t, -250, -150, -100, 10, ['#e8d6ae', '#b89a68', '#7d6038']), trait:'rgba(60,40,15,.8)', te:1.1, ombre:'rgba(80,55,25,.6)', ro:8, rim:'rgba(255,245,220,.6)', rr:5, cote:-1 });
-      dans(t, corne, () => { for (let i = 1; i < 40; i += 1.5) { const k = Math.floor(i); tracer(t, g => { g.moveTo(...bord1[k]); g.lineTo(...bord2[k]); }, 'rgba(90,65,30,.35)', 1.2); } });
+      dans(t, corne, () => {
+        // les anneaux de croissance, légèrement bombés, et le reflet le long de la corne
+        for (let i = 5; i < N; i += 1.3) {
+          const k = Math.floor(i), c = pts[k], a = bord1[k], b = bord2[k];
+          tracer(t, g => { g.moveTo(...a); g.quadraticCurveTo(c[0] + (c[0] - (a[0] + b[0]) / 2) + 3, c[1] + (c[1] - (a[1] + b[1]) / 2) + 3, ...b); }, 'rgba(90,65,30,.28)', 1.1);
+        }
+        flou(t, 7, 'rgba(255,248,225,.55)', g => { g.moveTo(...bord2[0]); for (let i = 1; i < 40; i++) g.lineTo((bord2[i][0] * 2 + pts[i][0]) / 3, (bord2[i][1] * 2 + pts[i][1]) / 3); }, 5);
+        flou(t, 9, 'rgba(60,38,14,.45)', g => { g.moveTo(...bord1[0]); for (let i = 1; i < N; i++) g.lineTo(...bord1[i]); }, 8);
+      });
+      // la base s'efface dans l'os, puis la corne est posée sur le crâne
+      const gm = t.g; gm.save(); gm.globalCompositeOperation = 'destination-out';
+      const [bx, by] = pts[0], dm = gm.createRadialGradient(bx, by, 0, bx, by, 36);
+      dm.addColorStop(0, 'rgba(0,0,0,1)'); dm.addColorStop(.45, 'rgba(0,0,0,.85)'); dm.addColorStop(1, 'rgba(0,0,0,0)');
+      gm.fillStyle = dm; gm.fillRect(bx - 40, by - 40, 80, 80); gm.restore();
+      t0.g.save(); t0.g.setTransform(1, 0, 0, 1, 0, 0);
+      t0.g.drawImage(t.c, Math.round((t.x0 - t0.x0) * t0.F), Math.round((t.y0 - t0.y0) * t0.F));
+      t0.g.restore();
     },
     pieces:[{ outil:'incisive', x:222, y:52, r:22, bas:true }, { outil:'diasteme', x:126, y:66, r:28 }, { outil:'molaire', x:-24, y:62, r:30 }],
   });
-MOUTON.boiteCrane = [-250, -200, 240, 70];
+MOUTON.boiteCrane = [-250, -200, 240, 74];
 
 /* ---- La vipère : des crochets qui se dressent, une mâchoire très souple ----
    Le crâne d'un serpent est fait de pièces mobiles. Le crochet est porté par
@@ -2163,8 +2247,14 @@ const VIPERE = (() => {
     // la grande orbite ; la narine, au bout du museau
     trou(t, ell(98, -44, 30, 20, -.05), 102, -40, 30);
     trou(t, ell(168, -32, 7, 5, .3), 168, -32, 7);
-    // le supratemporal, petit os où pend l'os carré
-    os(t, bande([[-110,-72],[-130,-70],[-148,-66],[-164,-60]], 16, 12, { rondDebut:true, rondFin:true }), [-170, -80, -104, -52], 4);
+    // le supratemporal, petit os couché sur l'arrière du crâne : l'os carré pend à son bout
+    const supra = bande([[-104,-74],[-126,-72],[-146,-67],[-162,-60]], 17, 13, { rondDebut:true, rondFin:true });
+    flou(t, 6, 'rgba(60,40,15,.5)', decale(supra, 1, 5));
+    os(t, supra, [-170, -82, -96, -50], 4);
+    // le préfrontal, devant l'orbite : le maxillaire, qui porte le crochet, y est suspendu
+    const pref = bande([[126,-48],[132,-38],[139,-30],[146,-24]], 16, 12, { rondDebut:true, rondFin:true });
+    flou(t, 5, 'rgba(60,40,15,.45)', decale(pref, 2, 4));
+    os(t, pref, [112, -60, 158, -14], 4);
   }
   function peindreQuadrat(t) {
     os(t, bande([[0, 0], [2, 30], [0, 62], [-2, LQ]], 15, 11, { rondDebut:true, rondFin:true }), [-10, -8, 10, LQ + 8], 4);
@@ -2179,7 +2269,14 @@ const VIPERE = (() => {
     const f = lisse([[-26,2],[-14,-9],[30,-15],[100,-12],[200,-8],[300,-5],[LM - 4,-2],[LM + 3,3],[300,8],[200,10],[100,14],[30,19],[-14,13]]);
     os(t, f, [-26, -15, LM + 3, 19], 5);
     grainOs(t, f, [-26, -15, LM, 19], 50);
-    trou(t, ell(10, 2, 7, 4), 10, 2, 7);
+    // la surface articulaire, polie, où vient se poser le bas de l'os carré
+    dans(t, f, () => { flou(t, 4, 'rgba(96,64,30,.5)', ell(-8, 1, 13, 8), 2); flou(t, 4, 'rgba(255,252,236,.8)', ell(-11, -2, 6, 3)); });
+  }
+  // l'ectoptérygoïde : la tige qui relie le ptérygoïde au maxillaire. Quand la
+  // gueule s'ouvre, elle pousse le maxillaire, qui bascule et dresse le crochet.
+  const LE = 100;
+  function peindreEcto(t) {
+    os(t, bande([[0, 0], [-LE * .33, 2], [-LE * .66, 1], [-LE, 0]], 10, 8, { rondDebut:true, rondFin:true }), [-LE - 8, -8, 8, 9], 3);
   }
   function peindreCrochet(t) {
     // le maxillaire, petit os mobile, puis le crochet creux, long et recourbé
@@ -2203,14 +2300,20 @@ const VIPERE = (() => {
       const p = peinte(pre + 'vipere.pterygoide', [-LP - 10, -12, 10, 22], F, peindrePterygoide);
       const m = peinte(pre + 'vipere.mand', [-30, -24, LM + 8, 24], F, peindreMand);
       const cr = peinte(pre + 'vipere.crochet', [-18, -14, 22, 82], F, peindreCrochet);
+      const ec = peinte(pre + 'vipere.ecto', [-LE - 10, -10, 10, 11], F, peindreEcto);
       const [jx, jy] = articulation(ouv);
       // le ptérygoïde va du palais à l'articulation : il s'incline et s'étire avec elle
       const dx = jx - PALAIS[0], dy = jy - PALAIS[1], lp = Math.hypot(dx, dy);
       g.save(); g.translate(PALAIS[0], PALAIS[1]); g.rotate(Math.atan2(dy, dx) - Math.PI); g.scale(lp / LP, 1); J.img(g, p); g.restore();
       g.save(); g.translate(jx, jy); g.rotate(angleMand(ouv)); J.img(g, m); g.restore();
       g.save(); g.translate(Q0[0], Q0[1]); g.rotate(quadrat(ouv)); J.img(g, q); g.restore();
+      // l'ectoptérygoïde, sous le crâne : du ptérygoïde à l'arrière du maxillaire, qui tourne avec le crochet
+      const ac = angleCrochet(k), mx = PIV_C[0] - 10 * Math.cos(ac) + 4 * Math.sin(ac), my = PIV_C[1] - 10 * Math.sin(ac) - 4 * Math.cos(ac);
+      const px = PALAIS[0] + (jx - PALAIS[0]) * .3, py = PALAIS[1] + (jy - PALAIS[1]) * .3;
+      const ex = mx - px, ey = my - py, le = Math.hypot(ex, ey);
+      g.save(); g.translate(mx, my); g.rotate(Math.atan2(ey, ex)); g.scale(le / LE, 1); J.img(g, ec); g.restore();
       J.img(g, c);
-      g.save(); g.translate(PIV_C[0], PIV_C[1]); g.rotate(angleCrochet(k)); J.img(g, cr); g.restore();
+      g.save(); g.translate(PIV_C[0], PIV_C[1]); g.rotate(ac); J.img(g, cr); g.restore();
     },
     pieces(A) {
       const ouv = A.ouv == null ? .32 : A.ouv, k = A.crochet == null ? .15 : A.crochet;
@@ -2247,6 +2350,17 @@ function peindreBague(t) {
   }
 }
 
+/* Un palpe : des articles qui s'emboîtent les uns dans les autres, du plus
+   large (contre la tête) au plus fin. Chaque article recouvre le bout du
+   suivant : on voit l'articulation, pas un chapelet de perles. */
+function articules(t, pts, l0, l1) {
+  for (let i = pts.length - 2; i >= 0; i--) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], k = i / Math.max(1, pts.length - 2);
+    const l = l0 + (l1 - l0) * k, f = bande([[x0, y0], [x0 + (x1 - x0) / 3, y0 + (y1 - y0) / 3], [x0 + (x1 - x0) * 2 / 3, y0 + (y1 - y0) * 2 / 3], [x1, y1]], l, l * .82, { rondDebut:true, rondFin:true });
+    modeler(t, f, { fond:degrade(t, x0, y0, x1, y1, ['#cdc27c', '#a89c52']), trait:'rgba(40,40,10,.85)', te:1, ombre:'rgba(50,46,12,.55)', ro:4, rim:'rgba(255,250,210,.5)', rr:3, cote:-1 });
+  }
+}
+
 /* ---- Le criquet, de face : un appareil broyeur ---- */
 function peindreCriquet(t) {
   const VERT = ['#c2bc64', '#8e8c3c', '#585620'];
@@ -2260,15 +2374,11 @@ function peindreCriquet(t) {
     const stipe = lisse(sym([[104, 94], [84, 104], [80, 150], [90, 176], [108, 168], [114, 128]]).map(([x, y]) => [x * -s, y]));
     modeler(t, stipe, { fond:degrade(t, s * 80, 94, s * 110, 176, ['#cfc584', '#9a9048', '#615a24']), trait:'rgba(30,30,8,.8)', te:1, ombre:'rgba(40,40,10,.5)', ro:5, rim:false });
     remplir(t, ell(s * 76, 178, 14, 10, s * .4), '#bfb46a'); tracer(t, ell(s * 76, 178, 14, 10, s * .4), 'rgba(40,40,10,.7)', 1.4);
-    const palpe = [[s * 114, 124], [s * 126, 144], [s * 134, 166], [s * 134, 188], [s * 126, 208]];
-    for (let i = 0; i < 4; i++) {
-      const [x0, y0] = palpe[i], [x1, y1] = palpe[i + 1], f = ell((x0 + x1) / 2, (y0 + y1) / 2, 8, 12, Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2);
-      tracer(t, f, 'rgba(40,40,10,.8)', 2); remplir(t, f, i % 2 ? '#b5ab60' : '#c8be74');
-    }
+    articules(t, [[s * 108, 118], [s * 124, 142], [s * 134, 166], [s * 134, 190], [s * 126, 210]], 17, 12);
   }
   const labium = lisse([[-42, 128], [42, 128], [48, 162], [24, 182], [0, 172], [-24, 182], [-48, 162]]);
   modeler(t, labium, { fond:degrade(t, 0, 128, 0, 182, ['#c9bf78', '#8f8640']), trait:'rgba(30,30,8,.8)', te:1, ombre:'rgba(40,40,10,.5)', ro:5, rim:false });
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const f = ell(s * (46 + i * 3), 172 + i * 14, 7, 9); tracer(t, f, 'rgba(40,40,10,.8)', 2); remplir(t, f, '#c2b86e'); }
+  for (const s of [-1, 1]) articules(t, [[s * 38, 156], [s * 46, 172], [s * 50, 188], [s * 52, 204]], 15, 11);
   // la tête
   const tete = lisse([[0, -184], [64, -170], [110, -122], [126, -50], [114, 20], [86, 64], [56, 76], [0, 80], [-56, 76], [-86, 64], [-114, 20], [-126, -50], [-110, -122], [-64, -170]]);
   modeler(t, tete, { fond:degrade(t, -120, -184, 126, 80, VERT), trait:'rgba(30,30,8,.85)', te:1.3, ombre:'rgba(40,40,10,.6)', ro:16, rim:'rgba(255,250,200,.6)', rr:8, cote:-1 });
@@ -2348,7 +2458,7 @@ function peindreMoustique(t) {
   for (const s of [-1, 1]) tracer(t, g => { g.moveTo(-150, -46 + s * 22); g.quadraticCurveTo(-120, -10 + s * 10, -150, 40 + s * 10); }, 'rgba(240,240,240,.7)', 3);
   poils(t, thorax, [-318, -86, -110, 106], 120, 'rgba(200,190,170,.25)', 6, 1);
   // la trompe : un étui sombre, longue et droite
-  const trompe = bande([[-14, -6], [44, 30], [102, 67], [160, 104]], 11, 4.5, { rondFin:true });
+  const trompe = bande([[-30, -16], [36, 25], [100, 66], [160, 104]], 11, 4.5, { rondFin:true });
   brillant(t, trompe, [-14, -10, 160, 106], ['#4a3a2c', '#241a12', '#0c0806'], .25);
   tracer(t, g => { g.moveTo(10, 8); g.quadraticCurveTo(70, 44, 124, 80); }, 'rgba(255,255,255,.18)', 1.2);
   // la pointe est sous la peau : on la voit à travers, et le sang perle autour
@@ -2389,29 +2499,33 @@ function peindrePapillon(t) {
   tracer(t, g => { g.moveTo(fx, fy); g.quadraticCurveTo(fx - 30, fy - 40, fx - 46, fy - 70); }, '#f2d24a', 3);
   for (let i = 0; i < 6; i++) remplir(t, ell(fx - 44 + alea(-6, 6), fy - 70 + alea(-6, 6), 3, 3), '#ffd84a');
   // le thorax, velu
-  const thorax = ell(-222, 22, 96, 100);
-  modeler(t, thorax, { fond:degrade(t, -300, -80, -130, 120, ['#9a6a3a', '#5a3a1c', '#2a1a0a']), trait:'rgba(20,10,0,.8)', te:1, ombre:'rgba(0,0,0,.5)', ro:14, rim:'rgba(255,220,160,.35)', rr:8, cote:1 });
-  poils(t, thorax, [-318, -78, -126, 122], 260, 'rgba(240,190,120,.35)', 10, 1.4);
+  const thorax = ell(-176, 18, 96, 100);
+  modeler(t, thorax, { fond:degrade(t, -254, -84, -84, 118, ['#9a6a3a', '#5a3a1c', '#2a1a0a']), trait:'rgba(20,10,0,.8)', te:1, ombre:'rgba(0,0,0,.5)', ro:14, rim:'rgba(255,220,160,.35)', rr:8, cote:1 });
+  poils(t, thorax, [-272, -82, -80, 118], 260, 'rgba(240,190,120,.35)', 10, 1.4);
+  // le cou, souple et velu, qui relie la tête au thorax
+  const cou = ell(-86, -14, 34, 40, .3);
+  modeler(t, cou, { fond:degrade(t, -120, -54, -52, 26, ['#8a5c30', '#4a2e14']), trait:false, ombre:'rgba(0,0,0,.45)', ro:8, rim:false });
+  poils(t, cou, [-120, -54, -52, 26], 60, 'rgba(240,190,120,.3)', 8, 1.2);
   // les palpes, dressés devant la tête
   for (const d of [0, 10]) {
-    const p = bande([[-8 + d, -6], [14 + d, -22], [30 + d, -44], [40 + d, -70]], 20, 8, { rondFin:true });
-    modeler(t, p, { fond:degrade(t, -8, -70, 40, -6, ['#e6b070', '#a06a34']), trait:'rgba(40,20,5,.8)', te:1, ombre:false, rim:false });
-    poils(t, p, [-10 + d, -74, 46 + d, -4], 60, 'rgba(255,230,180,.5)', 8, 1.1, -1.2);
+    const p = bande([[4 + d, 2], [40 + d, -22], [58 + d, -44], [68 + d, -70]], 20, 8, { rondFin:true });
+    modeler(t, p, { fond:degrade(t, 4, -70, 68, 2, ['#e6b070', '#a06a34']), trait:'rgba(40,20,5,.8)', te:1, ombre:false, rim:false });
+    poils(t, p, [2 + d, -74, 74 + d, 4], 60, 'rgba(255,230,180,.5)', 8, 1.1, -1.2);
   }
-  // la tête et son grand œil
-  const tete = ell(-62, -38, 58, 54);
-  modeler(t, tete, { fond:degrade(t, -120, -92, -4, 16, ['#8a5a30', '#4a2c12']), trait:'rgba(20,10,0,.85)', te:1, ombre:'rgba(0,0,0,.5)', ro:10, rim:false });
-  poils(t, tete, [-120, -92, -4, 16], 120, 'rgba(240,200,140,.35)', 7, 1.1);
-  const oeil = ell(-52, -44, 42, 40);
-  modeler(t, oeil, { fond:rayonne(t, -64, -60, 60, ['#8a8a5a', '#4a4a2a', '#1a1a0a']), trait:'rgba(0,0,0,.85)', te:1, ombre:'rgba(0,0,0,.5)', ro:8, rim:false });
-  points(t, oeil, [-94, -84, -10, -4], 110, 'rgba(255,255,220,.12)', 1.4, 2.2);
-  remplir(t, ell(-46, -46, 10, 11), 'rgba(10,10,5,.75)');
-  brillance(t, -66, -62, 10, 7, -.4, .45);
+  // la tête et son grand œil ; la trompe sort de dessous
+  const tete = ell(-30, -36, 58, 54);
+  modeler(t, tete, { fond:degrade(t, -88, -90, 28, 18, ['#8a5a30', '#4a2c12']), trait:'rgba(20,10,0,.85)', te:1, ombre:'rgba(0,0,0,.5)', ro:10, rim:false });
+  poils(t, tete, [-88, -90, 28, 18], 120, 'rgba(240,200,140,.35)', 7, 1.1);
+  const oeil = ell(-20, -42, 42, 40);
+  modeler(t, oeil, { fond:rayonne(t, -32, -58, 60, ['#8a8a5a', '#4a4a2a', '#1a1a0a']), trait:'rgba(0,0,0,.85)', te:1, ombre:'rgba(0,0,0,.5)', ro:8, rim:false });
+  points(t, oeil, [-62, -82, 22, -2], 110, 'rgba(255,255,220,.12)', 1.4, 2.2);
+  remplir(t, ell(-14, -44, 10, 11), 'rgba(10,10,5,.75)');
+  brillance(t, -34, -60, 10, 7, -.4, .45);
   // l'antenne terminée par une massue
-  const b = [[-34, -90], [-12, -140], [18, -178], [48, -202]];
+  const b = [[-2, -88], [20, -140], [40, -178], [60, -202]];
   tracer(t, courbe(b), '#2a1a0a', 4);
   for (let u = .06; u < 1; u += .08) { const p = bez(b, u); remplir(t, ell(p[0], p[1], 2.4, 1.4), '#e8e0d0'); }
-  const massue = ell(52, -206, 7, 16, .7);
+  const massue = ell(64, -206, 7, 16, .7);
   tracer(t, massue, '#1a0f05', 2); remplir(t, massue, '#3a2412');
 }
 // la trompe du papillon : k = 0 enroulée en spirale, k = 1 déroulée jusqu'à la fleur
@@ -2448,7 +2562,7 @@ function peindreMouche(t) {
   // la trompe : le tube, puis les deux lobes spongieux
   const tube = bande([[0, 40], [0, 80], [0, 120], [0, 158]], 46, 30);
   brillant(t, tube, [-24, 40, 24, 158], ['#7a5a3a', '#4a3420', '#241608'], .2);
-  for (const s of [-1, 1]) { const p = ell(s * 30, 92, 7, 16, s * .3); brillant(t, p, [s * 30 - 7, 76, s * 30 + 7, 108], ['#d08a3a', '#8a4a14'], .3); }
+  for (const s of [-1, 1]) { const p = ell(s * 24, 60, 7, 18, s * .25); brillant(t, p, [s * 24 - 7, 42, s * 24 + 7, 78], ['#d08a3a', '#8a4a14'], .3); }
   const lobes = ellipses([-28, 178, 36, 26, -.12], [28, 178, 36, 26, .12]);
   modeler(t, lobes, { fond:degrade(t, -60, 152, 60, 204, ['#efe0a8', '#cfb46a', '#957838']), trait:'rgba(70,50,15,.85)', te:1.1, ombre:'rgba(90,65,20,.5)', ro:7, rim:'rgba(255,252,225,.7)', rr:4, cote:-1 });
   tracer(t, g => { g.moveTo(0, 154); g.lineTo(0, 202); }, 'rgba(70,50,15,.7)', 1.6);
@@ -2599,7 +2713,7 @@ function imageDe(cle, a, b, A, px) {
   const t = toile(b[0], b[1], b[2], b[3], s);
   semer(cle.length * 7 + 3);
   // la toile ne couvre que le cadrage : on ne peint que ce qu'on verra
-  if (sp.peindreMand) { sp.peindreCrane(t); sp.peindreMand(t); sp.peindreFace(t); }
+  if (sp.peindreFond) { sp.peindreFond(t); sp.peindreMand(t); sp.peindreOmbre(t); sp.peindreCrane(t); }
   else if (sp.peindre) { sp.peindre(t); if (sp.extra) sp.extra(t.g, A || sp.repos); }
   else sp.dessiner(t.g, s, A || sp.repos, cle + '.');
   return (IMAGES[cle] = t.c);
