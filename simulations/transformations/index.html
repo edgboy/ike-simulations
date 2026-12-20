@@ -844,6 +844,81 @@ body.sombre { --visite-fond:#0B5674; --visite-encre:#F2FAFE; }
 <div class="voile" id="v-qcm"><div class="carte-modale" id="qcm-carte"></div></div>
 <div class="voile" id="v-passage"><div class="carte-modale" id="passage-carte"></div></div>
 
+<!-- ▼ MODE TESTEUR — bloc commun posé par outils/testeur.js, ne pas le modifier ici -->
+<script>
+/* Le MODE TESTEUR ouvre tout : chaque mission, l'exploration libre et le quiz
+   « M'exercer », sans avoir à refaire le parcours. Un testeur qui doit vérifier
+   la mission 9 n'a pas à jouer les huit premières à chaque fois.
+
+   - Il s'active en ajoutant ?testeur à l'adresse, du catalogue ou d'une
+     simulation : https://edgboy.github.io/ike-simulations/?testeur
+   - Il se retient pour tout le site (localStorage, même origine), et se coupe
+     avec ?testeur=0 ou par l'onglet 🧪 sur le bord gauche de l'écran.
+   - Il n'invente aucune réussite : seules les missions réellement terminées
+     s'enregistrent, et Expérimenter comme le quiz se referment quand le mode est
+     coupé. Seule trace : là où la simulation retient la mission en cours, celle
+     qu'on a ouverte reste accessible ensuite. Sur un appareil d'élève,
+     « Réinitialiser le parcours » efface tout.
+
+   Chaque simulation lit TESTEUR dans ses fonctions de verrou. */
+const TESTEUR = (() => {
+  let actif = false;
+  try { actif = localStorage.getItem('ike-testeur') === '1'; } catch (e) {}
+  const p = new URLSearchParams(location.search);
+  if (p.has('testeur')) {
+    actif = p.get('testeur') !== '0';
+    try {
+      if (actif) localStorage.setItem('ike-testeur', '1');
+      else localStorage.removeItem('ike-testeur');
+    } catch (e) {}
+  }
+  return actif;
+})();
+
+if (TESTEUR) {
+  const poserBadgeTesteur = () => {
+    const style = document.createElement('style');
+    /* Un onglet sur le bord gauche, à mi-hauteur : en bas, il recouvrait la barre
+       d'outils de plusieurs simulations ; en haut, le titre. Sur le bord, il ne
+       mord que sur la scène, et se déplie seulement quand on le touche. */
+    style.textContent =
+      '#ike-testeur{position:fixed;left:0;top:50%;transform:translateY(-50%);' +
+      'z-index:2147483000;display:flex;align-items:center;gap:6px;' +
+      'font:700 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
+      '#ike-testeur button{font:inherit;cursor:pointer;border:0;margin:0}' +
+      '#ike-testeur .t-pastille{background:#6a2fd6;color:#fff;padding:9px 8px 9px 6px;' +
+      'border-radius:0 12px 12px 0;box-shadow:0 2px 8px rgba(0,0,0,.3);font-size:17px;line-height:1}' +
+      '#ike-testeur .t-detail{display:none;align-items:center;gap:8px;background:#fff;color:#1d1d29;' +
+      'padding:4px 4px 4px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3)}' +
+      '#ike-testeur.ouvert .t-detail{display:inline-flex}' +
+      '#ike-testeur .t-quitter{background:#b3261e;color:#fff;padding:6px 12px;border-radius:999px}' +
+      '@media print{#ike-testeur{display:none}}';
+    document.head.appendChild(style);
+    const b = document.createElement('div');
+    b.id = 'ike-testeur';
+    b.innerHTML =
+      '<button type="button" class="t-pastille" aria-expanded="false"' +
+      ' aria-label="Mode testeur" title="Mode testeur : toutes les missions sont ouvertes">🧪</button>' +
+      '<span class="t-detail">Mode testeur : tout est ouvert.' +
+      '<button type="button" class="t-quitter">Quitter</button></span>';
+    const pastille = b.querySelector('.t-pastille');
+    pastille.addEventListener('click', () => {
+      const ouvert = b.classList.toggle('ouvert');
+      pastille.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+    });
+    b.querySelector('.t-quitter').addEventListener('click', () => {
+      try { localStorage.removeItem('ike-testeur'); } catch (e) {}
+      const u = new URL(location.href);
+      u.searchParams.delete('testeur');
+      location.replace(u.href);
+    });
+    document.body.appendChild(b);
+  };
+  if (document.body) poserBadgeTesteur();
+  else document.addEventListener('DOMContentLoaded', poserBadgeTesteur);
+}
+</script>
+<!-- ▲ fin du mode testeur -->
 <script>
 'use strict';
 
@@ -1642,7 +1717,7 @@ function outilsAutorises() {
 }
 
 /* ---- La leçon d'avant-mission : le vocabulaire posé avant de manipuler ---- */
-const missionDeverrouillee = i => i === 0 || progression.faites.includes(i - 1);
+const missionDeverrouillee = i => TESTEUR || i === 0 || progression.faites.includes(i - 1);
 let missionEnAttente = null;
 
 function ouvrirLecon(i) {
@@ -2057,7 +2132,7 @@ setInterval(() => {
    ========================================================================== */
 const MSG_VERROU = '🔒 Termine d’abord les 12 missions d’Apprendre.';
 const accueilFaites = () => progression.faites.length;
-const accueilOuvert = () => accueilFaites() >= MISSIONS.length;
+const accueilOuvert = () => TESTEUR || accueilFaites() >= MISSIONS.length;
 const prochaineMission = () => {
   for (let i = 0; i < MISSIONS.length; i++) if (!progression.faites.includes(i)) return i;
   return 0;
@@ -2072,7 +2147,7 @@ function rendreAccueil() {
   $('ac-etat-exp').textContent = ouvert ? 'Ouvert' : '🔒 Verrouillé';
   $('ac-exercer').disabled = !ouvert;
   $('ac-etat-ex').textContent = ouvert ? (scoreMaitrise() + ' %') : '🔒 Verrouillé';
-  $('ac-pied').innerHTML = ouvert
+  $('ac-pied').innerHTML = TESTEUR ? '🧪 Mode testeur : toutes les portes sont ouvertes.' : ouvert
     ? 'Tu as terminé le parcours : les trois portes sont ouvertes.'
     : 'Termine les <b>' + total + ' missions</b> d’Apprendre pour ouvrir les deux autres.';
 }

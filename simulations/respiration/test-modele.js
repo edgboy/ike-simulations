@@ -32,6 +32,21 @@ v('dioxyde de carbone inchangé', t.co2, M.AIR_NORMAL.co2);
 v('l’eau de chaux reste limpide', M.eauDeChaux(t.co2).positif, false);
 v('la bougie brûle encore', M.bougie(t.o2).brule, true);
 
+titre('L’air expiré : environ 16 % de dioxygène et 4 % de dioxyde de carbone');
+for (const m of [2, 12, 60]) {
+  const a = M.airApres('homme', m);
+  v('soufflé, ' + m + ' min : 16 % de dioxygène', a.o2, 16);
+  v('soufflé, ' + m + ' min : 4 % de dioxyde de carbone', a.co2, 4);
+}
+v('pas encore soufflé : l’air de la pièce', M.airApres('homme', 0).o2, 21);
+v('l’air expiré trouble l’eau de chaux', M.eauDeChaux(M.airApres('homme', 2).co2).positif, true);
+const bAir = M.bougie(21), bExp = M.bougie(M.airApres('homme', 2).o2);
+v('la bougie brûle longtemps dans l’air de la pièce', bAir.brule, true);
+v('elle s’éteint vite dans l’air expiré', bExp.brule, false);
+v('mais elle s’y allume quand même (16 % > 15 %)', bExp.duree > 0, true);
+v('elle brûle moins longtemps dans l’air expiré', bExp.duree < bAir.duree, true);
+v('un être enfermé continue d’appauvrir l’air', M.airApres('souris', 20).o2 < M.airApres('souris', 10).o2, true);
+
 titre('Les deux tests finissent par répondre');
 v('souris 3 min : eau de chaux troublée', M.eauDeChaux(M.airApres('souris', 3).co2).positif, true);
 v('souris 12 min : la bougie s’éteint', M.bougie(M.airApres('souris', 12).o2).brule, false);

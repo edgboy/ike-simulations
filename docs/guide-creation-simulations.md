@@ -33,6 +33,10 @@ guidé par des missions. Trois principes pédagogiques non négociables :
 | 6 | **Français du programme** : virgule décimale, vocabulaire des SA, interface et code commentés en français | relecture par un enseignant |
 | 7 | **Thèmes clair et sombre**, préférence système respectée, choix mémorisé (clé commune `ike-theme`) | basculer et vérifier le canvas aussi |
 
+**Une exception à la règle 7** : les simulations au **style jeu** (la SVT, §12) sont sombres
+seulement. Leur scène est peinte pour un fond de nuit, et un fond clair la délaverait. Le bouton
+🔊, qui coupe le son, y prend la place du bouton de thème.
+
 ## 3. Anatomie d'une simulation
 
 Toutes les simulations partagent la même structure de fichier — ouvrez
@@ -52,6 +56,9 @@ Toutes les simulations partagent la même structure de fichier — ouvrez
   7. VISITE        présentation guidée de l'interface
   8. THÈME + DÉMARRAGE
 ```
+
+Les simulations au style jeu gardent ce plan, avec deux blocs communs de plus : le thème et le
+moteur des scènes peintes (§12).
 
 **Le socle (à copier sans le modifier)** : moteur de missions, mini-leçons, diagnostics,
 indices + coup de pouce, visite guidée, toasts, thème, splash, persistance. Environ 400 lignes
@@ -126,6 +133,8 @@ Règles d'or :
 ```bash
 # 1. Régénérer les fichiers téléchargeables — voir §10. À ne jamais sauter :
 #    sans cela, ce qu'on télécharge n'est plus ce qui est en ligne.
+node outils/jeu.js              # les blocs du style jeu, à l'identique partout — voir §12
+node outils/testeur.js          # le bloc du mode testeur, à l'identique partout — voir §11
 node outils/autonomiser.js
 node outils/fiches.js
 node outils/archiver.js
@@ -186,9 +195,19 @@ Le format « un fichier autonome » garde toutes les portes ouvertes :
 
 - [ ] Tests physiques Node : tout passe
 - [ ] Parcours entier joué au doigt sur téléphone (et les indices/diagnostics déclenchés exprès)
-- [ ] Thème sombre vérifié (interface **et** scène)
+- [ ] Thème sombre vérifié (interface **et** scène) ; pour le style jeu, le bouton 🔊 à la
+      place du bouton de thème
+- [ ] Style jeu : `node outils/jeu.js --verifier` passe, et chaque scène est photographiée en
+      téléphone portrait, en téléphone paysage et sur ordinateur (§12)
+- [ ] Style jeu : chaque étape qui attend un bouton de la rangée du bas le montre (`cible` ou
+      `Jeu.montrerBouton`), au doigt sur téléphone **et** à la souris sur ordinateur ; l'indice se
+      lit panneau replié (§12)
+- [ ] Aucun emoji récent (Unicode 13 et après) : ils s'affichent en carré vide sur Windows 10 (§12)
 - [ ] Hors-ligne : le fichier seul, wifi coupé
-- [ ] Budget de taille respecté
+- [ ] Budget de taille respecté, **mesuré sur le fichier de `telechargement/`** : c'est lui qui voyage
+- [ ] Contrôle de fraîcheur des fichiers téléchargeables passé, après le commit (§10)
+- [ ] Mode testeur : `node outils/testeur.js --verifier` passe, et avec `?testeur` aucune carte
+      n'est grisée (§11)
 - [ ] Textes relus : vocabulaire du programme, virgules décimales
 - [ ] CHANGELOG + carte d'accueil + journal technique + version affichée
 - [ ] Tag git + release GitHub + site vérifié en ligne
@@ -208,21 +227,64 @@ de chaque simulation :
   **deux** fichiers, `baloo2-700` et `-800` étant identiques, `inter-400` et `-600` aussi ;
 - le lien « retour au catalogue » est réécrit vers l'adresse du site, puisqu'il ne mène nulle part
   depuis un dossier de téléchargement ;
-- l'outil **échoue** s'il reste la moindre référence `../../` : c'est le garde-fou.
+- l'outil **échoue** s'il reste la moindre référence `../../` : c'est le garde-fou ;
+- les deux blocs du style jeu (§12) y sont **allégés**. Ils pèsent environ 135 Ko lisibles
+  (85 Ko sans l'anatomie) ; l'allègement en retire environ 26 Ko, et sans lui respiration et
+  alimentation dépasseraient les 500 Ko du budget. La source lisible reste dans `outils/jeu/` et
+  dans la version en ligne.
+- les fins de ligne sont ramenées à LF (voir plus bas).
 
-`outils/archiver.js` en fait une archive unique pour l'enseignant qui veut tout emporter. Le ZIP
-est écrit à la main — le dépôt n'a aucune dépendance npm et n'a pas à en gagner une — et les poids
-relevés partent dans `telechargement/tailles.json`, que le catalogue lit pour les annoncer. Recopiés
-à la main dans la page, ils auraient menti dès la version suivante.
+**Ce que l'allègement retire, et rien d'autre.** Il est sûr par construction : il ne réécrit
+aucune ligne de code, il ne fait qu'enlever des lignes entières et des espaces en bord de ligne.
+
+- l'indentation et les espaces de fin de ligne, et les lignes vides ;
+- dans le bloc JS, les lignes qui commencent par `//` (après les espaces) ; un `//` en fin de
+  ligne de code reste ;
+- les commentaires `/* … */` qui **commencent** une ligne et dont le `*/` **termine** une ligne ;
+  un commentaire placé en milieu de ligne, ou suivi de code après sa fermeture, reste en entier.
+
+Une ligne retirée laisse toujours un saut de ligne entre ses voisines : l'insertion automatique
+des points-virgules ne change pas. Quand une ligne gardée laisse quelque chose ouvert (un gabarit
+`` `…` ``, compté par le nombre d'accents graves ; un `/*` après le dernier `*/` de la ligne, y
+compris dans une chaîne ou une expression régulière ; une barre oblique inverse en fin de ligne),
+l'outil passe en **prudence** : il recopie les lignes suivantes telles quelles, indentation
+comprise, jusqu'à la fermeture. Le pire cas est donc un fichier un peu plus lourd, jamais un code
+changé. Dernier garde-fou : le bloc JS allégé doit se compiler (`vm.Script`), sinon l'outil
+s'arrête avec un message au lieu de publier.
+
+Une seule limite : un accent grave isolé dans un commentaire `//` de fin de ligne fausse le compte
+des gabarits. Un gabarit écrit sur plusieurs lignes reste donc **déconseillé** dans `outils/jeu/` ;
+s'il le faut, ne pas mettre d'accent grave dans les commentaires de fin de ligne qui le précèdent.
+
+`outils/archiver.js` en fait une archive unique pour l'enseignant qui veut tout emporter : les
+simulations et leurs fiches. Le ZIP est écrit à la main — le dépôt n'a aucune dépendance npm et
+n'a pas à en gagner une. Chaque entrée porte la même date fixe, le 1er janvier 2027 (`DATE_DOS`),
+pour que deux constructions du même contenu donnent la même archive. Les poids relevés partent
+dans `telechargement/tailles.json`, que le catalogue lit pour les annoncer. Recopiés à la main
+dans la page, ils auraient menti dès la version suivante.
+
+**Les fins de ligne.** Le dépôt stocke les sources en LF, mais Git pour Windows
+(`core.autocrlf=true`) les remet en CRLF dans la copie de travail, et un éditeur peut mélanger les
+deux. Depuis la v4.53.0, `autonomiser.js` et `fiches.js` ramènent tout à LF en lisant les sources :
+une même source produit les mêmes fichiers, octet pour octet, sur toutes les machines. Les fichiers
+de `telechargement/` sont marqués `-text` dans `.gitattributes`, et Git les garde tels quels.
+Avant, les seize simulations hors SVT sortaient avec des fins mélangées ; la première régénération
+les a passées en LF, 2 à 3 Ko de moins chacune, sans autre changement.
 
 **Le piège à connaître** : ces fichiers sont des copies. S'ils ne sont pas régénérés à chaque
 publication, on télécharge une version périmée sans que rien ne le signale. Le contrôle tient en
-une ligne, à passer avant de taguer :
+une ligne, à passer après le commit et avant de taguer. Il régénère les simulations, les fiches
+et l'archive, puis demande à Git si quelque chose a bougé dans `telechargement/`, fichiers
+nouveaux compris :
 
 ```bash
-node outils/autonomiser.js && node outils/archiver.js && git diff --quiet telechargement/ \
-  && echo "à jour" || echo "PÉRIMÉ — les fichiers téléchargeables viennent d'être régénérés"
+node outils/autonomiser.js && node outils/fiches.js && node outils/archiver.js \
+  && test -z "$(git status --porcelain telechargement/)" \
+  && echo "à jour" || echo "PÉRIMÉ — fichiers régénérés (ou outil en échec, lire au-dessus)"
 ```
+
+`git diff --quiet` ne suffisait pas : il ne voit pas un fichier encore jamais commité, comme la
+version téléchargeable d'une nouvelle simulation.
 
 Vérification faite en v4.48.0 : chaque fichier copié **seul** dans un dossier vide, ouvert, et
 contrôlé au protocole DevTools — **aucune requête ne sort du fichier**, les polices de la charte
@@ -257,3 +319,178 @@ dix-neuf fichiers déjà livrés :
 Les polices ne sont **pas** embarquées dans les fiches, contrairement aux simulations : une fiche
 est un document de texte, la police du système lui convient, et embarquer 108 Ko dans chacune
 alourdirait l'archive de deux mégaoctets pour un gain nul.
+
+## 11. Le mode testeur
+
+Un testeur qui doit vérifier la mission 9 n'a pas à rejouer les huit premières à chaque fois. Le
+**mode testeur** ouvre tout — chaque mission, l'exploration libre (Expérimenter) et le quiz
+(M'exercer) — dans toutes les simulations du catalogue.
+
+- **L'activer** : ajouter `?testeur` à l'adresse du catalogue ou d'une simulation, par exemple
+  `https://edgboy.github.io/ike-simulations/?testeur`. Le site s'en souvient (clé `ike-testeur` du
+  localStorage, partagée par toutes les pages du site) ; les simulations ouvertes ensuite depuis le
+  catalogue sont donc ouvertes elles aussi.
+- **Le reconnaître** : un onglet violet 🧪 sur le bord gauche de l'écran, et la phrase « Mode
+  testeur : toutes les portes sont ouvertes » sous l'écran d'accueil.
+- **Le couper** : toucher l'onglet 🧪 puis « Quitter », ou ouvrir une adresse avec `?testeur=0`.
+- **Ce qu'il ne fait pas** : il n'invente aucune réussite. Seules les missions réellement
+  terminées s'enregistrent, et Expérimenter comme M'exercer se referment quand le mode est coupé.
+  Une seule trace subsiste : les simulations qui retiennent la mission en cours (famille
+  `ouverte = i <= etat.mission` ci-dessous) laissent ouvertes, ensuite, les missions jusqu'à la
+  dernière visitée. Sur un appareil d'élève, « Réinitialiser le parcours » efface tout.
+
+**Côté code**, le bloc commun vit dans `outils/mode-testeur.html` : il définit la constante
+`TESTEUR` et pose l'onglet. `node outils/testeur.js` le recopie à l'identique dans le catalogue et
+dans chaque simulation, entre deux balises `MODE TESTEUR`, juste avant le premier `<script>` — il
+ne faut jamais le modifier dans une simulation, mais dans `outils/mode-testeur.html`. Chaque
+simulation n'a plus qu'à lire `TESTEUR` dans ses fonctions de verrou :
+
+| Famille de code | Où lire `TESTEUR` |
+|---|---|
+| `deverrouillee(i)` (alambic, lampe, marmites, pollution, premiers pas, tam-tam) | `deverrouillee`, `accueilOuvert`, `carteExercer`, et les gabarits `${(TESTEUR \|\| etat.faites.length === MISSIONS.length) …}` de la liste |
+| `ouverte = i <= etat.mission` (SVT, glace, bougie, triangles, données) | `ouverte`, `carteLibre`, `carteExercer`, `accueilOuvert` |
+| `missionDeverrouillee(i)` (circuit, combustions, états, optique, transformations) | `missionDeverrouillee`, `accueilOuvert` |
+| molécules 3D | `experimenterDebloque` |
+
+Une **nouvelle simulation** copiée sur une ancienne hérite de ces lignes ; il suffit de vérifier
+que `node outils/testeur.js --verifier` passe : il échoue si un fichier porte le bloc sans qu'aucun
+verrou ne lise `TESTEUR` (l'onglet s'afficherait sans rien ouvrir).
+
+L'outil **garde les fins de ligne** du fichier qu'il touche, comme `outils/jeu.js` (§12). Dans le
+dépôt, les sources sont toutes en LF. C'est la copie de travail qui change : Git pour Windows
+(`core.autocrlf=true`) passe les fichiers en CRLF à chaque clone ou checkout, et un éditeur peut
+y mêler des lignes en LF. Un bloc déjà posé garde les fins qu'il a ; une première pose prend celles
+qui dominent dans le fichier. Sans cela, `--verifier` voyait périmé, sur une copie Windows, un bloc
+identique au caractère près, à la fin de ligne près.
+
+## 12. Le style jeu (SVT)
+
+Depuis décembre 2026, les trois simulations de SVT (« Le repas de la journée », « Les outils pour
+manger », « Tous respirent ») ont un **style jeu** : une scène peinte plein écran, une caméra qui
+cadre ce qu'on regarde, des zones à toucher posées sur l'image, des sons et des étoiles par mission.
+Le reste de la charte ne bouge pas. Chaque simulation reste un fichier unique, hors ligne, sans
+image ni WebGL : tout est peint en Canvas 2D au démarrage, et tourne sur un Android d'entrée de
+gamme. Le moteur pédagogique (missions, étapes, indices, quiz, fiche) n'a pas changé ; seuls la
+scène et l'habillage ont changé.
+
+### Le code commun
+
+Il vit dans `outils/jeu/` :
+
+| Fichier | Rôle |
+|---|---|
+| `theme.css` | panneaux de verre, boutons, fenêtres — sombre seulement |
+| `peinture.js` | la boîte à outils du peintre : toiles, dégradés, modelé, estompage des bords, cache des images peintes |
+| `anatomie.js` | la maquette du torse humain, pour les simulations qui en ont besoin |
+| `moteur.js` | la scène plein écran, la caméra, les zones à toucher, les effets, le son synthétisé |
+
+`node outils/jeu.js` le recopie dans chaque simulation, comme le mode testeur : entre les balises
+`/* ▼ THÈME JEU … */` et `/* ▲ fin du thème jeu */` dans le `<style>`, entre `/* ▼ MOTEUR JEU … */`
+et `/* ▲ fin du moteur jeu */` dans un `<script>`. **On ne modifie jamais ces blocs dans une
+simulation**, mais dans `outils/jeu/`. La liste `SIMULATIONS` de l'outil dit ce que chaque
+simulation embarque ; « Les outils pour manger » se passe de l'anatomie, soit 50 Ko de moins.
+`node outils/jeu.js --verifier` échoue si un bloc est périmé. Comme `outils/testeur.js` (§11),
+l'outil garde les fins de ligne que le bloc a déjà dans le fichier : une copie de travail Windows
+en CRLF n'est pas déclarée périmée, et la mise à jour n'y pose pas un bloc en LF.
+
+**Convertir une simulation** : poser à la main les balises vides (voir `respiration`), l'ajouter à
+`SIMULATIONS`, lancer l'outil, puis écrire les scènes. Les déclarations `const MISSIONS = [`,
+`LEXIQUE` et `BANQUE` restent en début de ligne et lisibles, car `outils/fiches.js` les y cherche.
+
+### Le contrat d'une scène
+
+La simulation démarre le moteur une fois, avec
+`Jeu.demarrer({ canvas, zones, cadre, hud: () => [$('colonne'), document.querySelector('main')] })`.
+Le moteur mesure la place que laissent les panneaux du `hud` et y cadre la scène. À chaque
+changement d'état, la simulation lui confie la scène voulue : `Jeu.monter(scene); Jeu.majZones();`.
+Une scène est un objet ; l'en-tête de `outils/jeu/moteur.js` en donne le détail.
+
+| Champ | Rôle |
+|---|---|
+| `cadre` | `[x0, y0, x1, y1]`, ce qui doit rester visible (ou une fonction de l'état) |
+| `ambiance` | le décor du fond : `nuit`, `labo`, `eau`, `micro`, `terre`, `repas` |
+| `peindre(F)` | peint les images fixes à la finesse `F` ; rappelé quand le zoom change de plus de 25 % |
+| `maj(dt, t)`, `dessiner(g, t)` | l'animation, puis le dessin, à chaque image |
+| `zones()` | ce qu'on peut toucher : `{ id, nom, x, y, w, h }` ou `{ id, nom, x, y, r }`, et `sur()` |
+| `entrer`, `sortir`, `zonesMobiles` | facultatifs |
+
+Les zones sont de **vrais boutons** HTML : on les atteint au clavier, les lecteurs d'écran les
+lisent et la visite guidée peut les montrer. La dernière de la liste passe au-dessus des autres
+à l'image. Dans le tri des régimes, les paniers viennent donc d'abord, les jetons ensuite.
+
+### Ce que le moteur fait seul
+
+La simulation n'a rien à écrire pour ces comportements ; il faut seulement les connaître.
+
+- **Zones qui se chevauchent.** Une zone trop petite est grossie à 44 px pour le doigt, sans
+  sortir de la place libre : au bord d'un panneau, son bouton peut donc rester plus petit. Quand
+  deux boutons grossis se recouvrent, un toucher ou un clic ne va pas au bouton du dessus : il va
+  à la plus petite zone dont la **forme réelle** contient le doigt, sinon à celle dont le centre
+  est le plus proche. Le clavier (Entrée, Espace) et les `el.click()` de la visite guidée visent
+  toujours le bouton lui-même. Conséquence pour les essais : `elementFromPoint` ne dit plus quelle
+  zone reçoit le toucher ; il faut de vrais touchers et regarder l'effet.
+- **La rangée de boutons du bas** (`#liste-outils`). Au doigt, elle glisse de côté. À la souris,
+  la molette verticale la fait défiler, et une barre fine apparaît avec un pointeur fin. Des
+  flèches ‹ › se montrent au bord tant que des boutons sont cachés de ce côté ; un toucher fait
+  défiler de 70 % de la largeur. Elles sont ajoutées dans `#outils`, après la liste, et non dedans.
+- **Montrer un bouton caché** : `Jeu.montrerBouton(el)` fait glisser la rangée pour centrer `el`
+  s'il est caché, coupé ou sous une flèche. Elle ne fait rien si `el` est déjà visible ou hors de
+  la rangée. **Règle** : quand l'étape attend un bouton de la rangée, lui donner une `cible`, ou
+  appeler `Jeu.montrerBouton` après le rendu. Sur un téléphone, le bouton utile est souvent hors
+  champ, et l'élève ne le trouve pas.
+- **L'indice, panneau replié.** Sous 880 px de large (téléphone en portrait ou en paysage),
+  l'indice `.m-indice` reste visible quand le panneau de mission est replié, en petit : 12 px,
+  environ deux lignes et demie, défilement au-delà. Pour le montrer, il suffit de
+  `$('m-indice').hidden = false` ; **ne pas déplier le panneau** pour cela, il cacherait la scène.
+- **La boucle s'arrête** quand l'onglet est caché ou qu'une fenêtre `.voile` porte la classe
+  `visible` (accueil, aide, lexique, missions, quiz…). Elle dessine une dernière image, puis
+  repart seule quand la fenêtre se ferme ou que l'onglet revient. Pendant l'arrêt, animations,
+  popups et confettis sont gelés : aucune règle du jeu ne doit attendre la fin d'une animation
+  sous une fenêtre. La reprise n'observe que les `.voile` présentes au démarrage : ouvrir et
+  fermer les fenêtres existantes par leur classe, ne pas en créer après `Jeu.demarrer`. La
+  visite guidée (`#visite`) n'est pas une `.voile` : la scène reste animée dessous.
+- **Le son.** Rien n'est créé tant que le son est coupé. Le contexte audio est suspendu quand on
+  coupe le son ou que l'onglet est caché. Le souffle, seul son continu, se tait quand la fenêtre
+  perd le focus, quand la page est quittée et quand la boucle s'arrête.
+
+**Un écart assumé avec la charte du README** (« redessin seulement si nécessaire ») : une scène du
+style jeu est **animée en continu tant qu'elle est visible**. Le jeu passe par là : le torse
+respire, le décor dérive, les animaux bougent, la réponse à un geste est une animation. Une scène
+figée paraîtrait cassée. Le coût reste tenu par trois choses. La qualité baisse seule, en deux
+paliers, sur un appareil qui peine (sous 42 puis 24 images par seconde). La boucle dort dès
+qu'une fenêtre couvre la scène ou que l'onglet est caché. Le son n'existe pas tant qu'il est
+coupé. Les autres simulations gardent la règle du README.
+
+### Ce que les trois conversions ont appris
+
+- **Le téléphone en portrait a sa propre disposition.** On y entre quand la place libre a un
+  rapport largeur/hauteur inférieur à 0,95 ; on n'en sort qu'au-dessus de 1,1. Sans cet écart, un
+  clavier qui s'ouvre ou une barre d'adresse qui se replie fait osciller la mise en page. La scène
+  retient la disposition qu'elle a peinte et repeint si elle change.
+- **Les décors débordent du cadre et s'estompent** sur les bords (`estomper`) : un écran plus
+  large que prévu ne montre jamais une coupure nette.
+- **Pas d'emoji récent.** Ceux d'Unicode 13 et après (🪰 🫙 🪣 🪵 🪞 🪢…) s'affichent en carré
+  vide sur Windows 10 et les vieux Android. Dans les listes, la scène peint elle-même ses
+  **vignettes** (`imageAnimal`, `imageOutil` dans « Les outils pour manger ») ; sinon, prendre un
+  emoji ancien.
+- **Le texte de la scène reste lisible à tous les zooms** :
+  `lisible(base, mini) = max(base, mini / J.cam.e)` lui garde une taille minimale à l'écran.
+- **Ce qui bouge se peint en couches.** Un crâne de mammifère tient en trois toiles : la boîte
+  crânienne, la mandibule (tournée autour de son articulation), puis la face (arcade
+  zygomatique, orbite, dents du haut). La mâchoire s'ouvre entre elles, sans trou ni chevauchement.
+- **Le matériel montré est proche de celui de la classe.** Le torse est celui des maquettes
+  d'anatomie. Pour la SA2, le guide fait observer des crânes osseux, disséquer les pièces buccales
+  du criquet, puis observer au microscope les outils des mangeurs de liquides. Dans la simulation,
+  les crânes sont donc posés sur un socle de collection. Les petits animaux sont vus dans un champ
+  rond éclairé, avec une bague de métal, comme sous une loupe binoculaire ou un microscope.
+- **Une étape peut désigner une cible qui dépend de l'état** : `cible: e => …`. Dans la
+  mission 11 des régimes, le bouton du régime à choisir clignote tant qu'il n'est pas choisi.
+- **Étoiles** : chaque mission en rapporte `max(1, 3 − indice vu − quiz raté)`. Elles sont
+  gardées dans `etat.etoiles` et montrées dans la liste des missions.
+
+### Vérifier
+
+Le cadrage, la disposition étroite et la lisibilité ne se jugent qu'à l'image. Il faut
+photographier chaque scène, avec chaque animal ou objet, dans trois formats : téléphone en
+portrait, téléphone en paysage et ordinateur. Ensuite, ouvrir le fichier de `telechargement/`
+seul : polices chargées, aucune erreur dans la console, poids sous 500 Ko.

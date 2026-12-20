@@ -17,9 +17,11 @@ const titre = t => console.log('\n— ' + t);
 titre('Les tests de la paillasse');
 v('igname + eau iodée → positif', M.reaction('igname', 'iode', false).positif, true);
 v('poisson + eau iodée → négatif', M.reaction('poisson', 'iode', false).positif, false);
-v('sucre + réactif des sucres à froid → négatif', M.reaction('sucre', 'fehling', false).positif, false);
-v('sucre + réactif des sucres à froid → il manque la chaleur', M.reaction('sucre', 'fehling', false).manqueChaleur, true);
-v('sucre + réactif des sucres à chaud → positif', M.reaction('sucre', 'fehling', true).positif, true);
+v('canne à sucre + réactif des sucres à froid → négatif', M.reaction('canne', 'fehling', false).positif, false);
+v('canne à sucre + réactif des sucres à froid → il manque la chaleur', M.reaction('canne', 'fehling', false).manqueChaleur, true);
+v('canne à sucre + réactif des sucres à chaud → positif', M.reaction('canne', 'fehling', true).positif, true);
+v('mangue + réactif des sucres à chaud → positif', M.reaction('mangue', 'fehling', true).positif, true);
+v('plus de « sucre de canne » raffiné sur l’étal', M.ALIMENTS.sucre === undefined, true);
 v('poisson + acide nitrique → positif', M.reaction('poisson', 'nitrique', false).positif, true);
 v('igname + acide nitrique → négatif', M.reaction('igname', 'nitrique', false).positif, false);
 v('arachide + papier → positif', M.reaction('arachide', 'papier', false).positif, true);
@@ -35,6 +37,15 @@ titre('Les manques que le guide nomme');
 v('gari seul et abondant → kwashiorkor',
   M.diagnostic({ gari:5, huile:.5 }).cle === 'kwashiorkor', true);
 v('presque rien → marasme', M.diagnostic({ riz:1 }).cle === 'marasme', true);
+v('assiette vide → pas de diagnostic, pas même le marasme', M.diagnostic({}).cle === 'vide', true);
+v('parts à zéro → assiette vide', M.diagnostic({ riz:0 }).cle === 'vide', true);
+v('gari seul, jauge d’énergie remplie → kwashiorkor', M.diagnostic({ gari:5 }).cle === 'kwashiorkor', true);
+v('huile seule, jauge d’énergie remplie → kwashiorkor', M.diagnostic({ huile:2 }).cle === 'kwashiorkor', true);
+// le riz, l'igname et le pain apportent assez de protéines pour leur énergie :
+// la mission du kwashiorkor ne doit donc pas les proposer
+for (const a of ['riz', 'igname', 'pain'])
+  v(a + ' seul, en quantité → jamais kwashiorkor',
+    [...Array(25).keys()].some(n => M.diagnostic({ [a]:n }).cle === 'kwashiorkor'), false);
 v('repas complet → équilibre',
   M.diagnostic({ riz:8, poisson:2, niebe:2, feuilles:2, mangue:1, huile:.5 }).cle === 'equilibre', true);
 v('sans fruit ni légume → protecteurs',

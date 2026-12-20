@@ -5,6 +5,118 @@ https://github.com/edgboy/ike-simulations/releases
 
 Revenir à une version pour la consulter : `git checkout v1.5.0` (puis `git checkout main` pour revenir au présent).
 
+## v4.53.0 — 2026-12-19
+
+🎮 **La SVT de 6ᵉ passe au style jeu.**
+
+Les trois simulations de SVT — « Le repas de la journée » (SA1), « Les outils pour manger » (SA2) et
+« Tous respirent » (SA3) — quittent les cartes et les emojis pour une **scène peinte plein écran**.
+Une caméra cadre ce qu'on regarde, on touche directement les objets de la scène, des sons saluent
+chaque étape, et chaque mission rapporte jusqu'à **trois étoiles** : une de moins si l'on a ouvert
+l'indice, une de moins si l'on a raté le quiz. Les missions, les leçons, les bilans et le quiz ne
+changent pas : ce que l'élève apprend reste aligné sur le guide.
+
+### Léger, hors ligne, sur tout appareil
+
+Tout est peint en **Canvas 2D** au démarrage : aucune image, aucune bibliothèque, pas de WebGL, et
+des sons synthétisés plutôt que des fichiers audio. PixiJS a été essayé puis écarté : à lui seul
+677 Ko et WebGL obligatoire, alors que le budget est de 500 Ko et que les vieux Android n'ont pas
+toujours WebGL. Les versions téléchargeables pèsent **452 à 494 Ko**. Le moteur baisse sa qualité
+d'image tout seul quand l'appareil peine, et les scènes qui s'étalent en largeur se réorganisent
+quand le téléphone est tenu en portrait.
+
+### Ce que l'élève a devant lui
+
+- **Le repas de la journée** : la paillasse et ses tests — on dépose un morceau d'aliment, le
+  réactif change de couleur ou non, et le réactif des sucres attend au bain-marie ; l'assiette
+  émaillée sur une nappe de pagne, avec les trois jauges des besoins de la journée ; la maquette
+  du tube digestif, où un morceau d'igname avance, se dissout, et dont les nutriments passent dans
+  le sang ; la dent en coupe, que la carie creuse selon le brossage et le sucre entre les repas.
+- **Les outils pour manger** : les crânes de la collection — lion, chat, bœuf, mouton, vipère —
+  sur leur socle, mâchoire qui s'ouvre, chaque dent qui se touche et dit à quoi elle sert ; les
+  petits animaux sous la loupe — la trompe du papillon se déroule, le stylet du moustique entre
+  dans la peau, la radula de l'escargot se voit agrandie ; le tri en médaillons ; l'atelier où
+  l'on équipe l'animal pour son régime.
+- **Tous respirent** : une **maquette anatomique de classe** dont les poumons gonflent, les côtes
+  se soulèvent et le diaphragme s'abaisse ; le bocal d'expérience, avec l'eau de chaux qui se
+  trouble et la bougie qui baisse ; les animaux en grand, l'air ou l'eau passant par leurs organes ;
+  les quatre surfaces respiratoires au microscope.
+
+Le corps humain est une maquette, pas un élève dessiné : c'est l'objet de la salle de SVT, et il
+dit d'emblée « ceci est un modèle ».
+
+### Corrigé au passage dans « Les outils pour manger »
+
+- La carte de fin du parcours disait « Tu sais fabriquer de la glace » et annonçait « le sel et
+  les quatre isolants » : un texte recopié de la fabrique de glace. Le mode libre (« Fabrique ce
+  que tu veux ») et sa carte dans la liste des missions venaient de la même source. Ils parlent
+  maintenant de la collection.
+- L'aide affirmait qu'« on ne dissèque pas un criquet en classe », alors que le guide de la SA2
+  demande précisément de disséquer ses pièces buccales. La phrase est retirée.
+- La mouche s'affichait en carré vide sur Windows 10 et les vieux Android (emoji 🪰, trop récent).
+  Les listes montrent maintenant des vignettes peintes.
+- Dans l'atelier, l'étape « Équipe un phytophage » ne disait pas quoi toucher tant que le régime
+  précédent restait choisi : le bouton du bon régime clignote désormais.
+
+### Une relecture indépendante avant publication
+
+Avant de publier, quatre relecteurs indépendants ont repris les trois simulations, et chacun de
+leurs signalements a été contre-vérifié. Sur 36 défauts confirmés, 20 existaient déjà dans la
+version en ligne. Sauf un, ils sont tous corrigés.
+
+**Contenu scientifique**, aligné sur le guide officiel :
+- **Respiration** : l'air soufflé dans le bocal descendait à 8–10 % de dioxygène. C'est
+  maintenant de l'air expiré : environ 16 % de dioxygène et 4 % de dioxyde de carbone.
+- **Alimentation** : le « sucre de canne » raffiné faisait virer le réactif des sucres, ce qu'il
+  ne fait pas en réalité. Il devient la **canne à sucre** que liste le guide, dont le jus réagit
+  bien ; la notion de sucre réducteur reste hors programme.
+- **Alimentation** : l'arachide n'est plus présentée comme un « aliment complet ». Le quiz dit
+  que ce sont les **nutriments**, et non les aliments, qui passent dans le sang.
+- **Régimes** : les mandibules de l'abeille, « en forme de cuillère, servent à broyer le pollen
+  des fleurs », comme le dit le guide, et non à travailler la cire. La mission 10 est réécrite en
+  conséquence.
+- **Régimes** : la mâchoire de la vipère ne « se déboîte » pas, c'est une idée reçue. Ses deux
+  moitiés sont reliées par un ligament élastique et elle s'ouvre très grand.
+
+**Défauts de la version en ligne** :
+- Trois questions du quiz des régimes renvoyaient à une mission inexistante : la carte de
+  résultat plantait si l'élève en ratait une.
+- Fermer le QCM autrement que par son bouton pouvait bloquer la suite du parcours, et le ✕ du
+  quiz ne fermait rien.
+- Une progression abîmée dans le navigateur pouvait empêcher la simulation de démarrer.
+- Dans l'alimentation, la mission du kwashiorkor ne pouvait pas aboutir avec les aliments que
+  l'étape demandait.
+
+**Défauts de la conversion, réglés avant de publier** :
+- À la souris, la rangée d'outils ne défilait pas, ce qui bloquait des missions sur ordinateur.
+  La molette la fait maintenant défiler, et des flèches signalent ce qui est caché.
+- Des zones à toucher qui se chevauchaient donnaient la mauvaise pièce.
+- L'indice dépliait tout le panneau et écrasait la scène sur téléphone.
+- La caméra de la respiration zoomait à chaque souffle.
+- La boucle d'animation et le son tournaient encore sous l'accueil ou dans un onglet caché.
+
+**Reste à décider** : le parcours des régimes déduit le régime de l'anatomie, alors que le guide
+part du régime observé et l'explique par les outils, en opposant récolte et capture. C'est un
+choix pédagogique, laissé ouvert.
+
+### 🧪 Le mode testeur
+
+Ajouter `?testeur` à l'adresse du catalogue ou d'une simulation ouvre tout, dans les dix-neuf
+simulations : chaque mission, l'exploration libre et le quiz. Un testeur qui doit vérifier la
+mission 9 n'a plus à rejouer les huit premières. Le mode n'invente aucune réussite, un onglet 🧪
+sur le bord gauche le signale, et `?testeur=0` ou « Quitter » le coupe. Adresse à donner :
+https://edgboy.github.io/ike-simulations/?testeur
+
+### Pour les développeurs
+
+- Le code commun du style jeu vit dans `outils/jeu/` (thème, peinture, maquette anatomique,
+  moteur) ; `node outils/jeu.js` le recopie dans chaque simulation, `--verifier` signale un bloc
+  périmé. Le guide de création documente le style jeu dans un nouveau §12.
+- `outils/autonomiser.js` retire commentaires et indentation de ces blocs dans les versions
+  téléchargeables : sans cela, respiration et alimentation dépassaient les 500 Ko.
+- `outils/testeur.js` garde les fins de ligne de chaque fichier ; le catalogue, en CRLF, était
+  signalé périmé à tort.
+
 ## v4.52.0 — 2026-08-16
 
 📊 **« La station de KOMO » — Mathématiques 6ᵉ, SA4.**

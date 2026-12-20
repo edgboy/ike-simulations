@@ -33,8 +33,19 @@ for (const a in M.ANIMAUX) {
 titre('Le cas de l’abeille : deux indices contraires, tranchés par l’outil principal');
 v('sans l’animal, l’abeille est ambiguë',
   M.deduireRegime(M.ANIMAUX.abeille.outils).regime, null);
-v('avec l’animal, la trompe l’emporte',
+v('avec l’animal, le tube aspirateur du nectar l’emporte',
   M.deduireRegime(M.ANIMAUX.abeille.outils, 'abeille').regime, 'liquides');
+// le guide SVT 6e : « deux mandibules en forme de cuillère, elles servent à
+// broyer le pollen des fleurs » ; mâchoires et lèvres allongées : « un tube
+// aspirateur du nectar ». Ce ne sont pas les mandibules du criquet.
+v('l’abeille n’a pas les mandibules du criquet',
+  M.ANIMAUX.abeille.outils.includes('mandibule'), false);
+v('ses mandibules en cuillère broient le pollen', /pollen/.test(M.OUTILS.cuillere.sert), true);
+v('son tube aspire le nectar', /nectar/.test(M.OUTILS.tube.sert), true);
+v('aucun texte ne parle de cire', /cire/.test(JSON.stringify([M.OUTILS, M.ANIMAUX])), false);
+
+titre('La vipère : une mâchoire très souple, qui ne se déboîte pas');
+v('aucun nom ni usage ne dit « déboîte »', /déboît/.test(JSON.stringify(M.OUTILS)), false);
 
 titre('Une pièce que tout le monde a ne conclut à rien');
 v('les incisives ne sont l’indice d’aucun régime', M.OUTILS.incisive.signe, null);

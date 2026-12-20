@@ -116,6 +116,11 @@ compréhension du monde et à l'amélioration des conditions de vie ». Pédagog
   bornes — pas d'idée d'énergie, pas de mécanismes de transport des gaz — que le test du modèle
   vérifie.
 
+Depuis la v4.53.0, les trois sont au **style jeu** : une scène peinte plein écran, où l'on touche
+directement les objets. Le matériel montré est celui de la classe : le torse anatomique, des
+crânes sur un socle de collection, la loupe. Les missions gardent leur contenu ; seules les
+consignes de geste ont suivi la nouvelle interface. Voir le guide de création, §12.
+
 **La 6ᵉ SVT est entièrement couverte.** Prochaine candidate : **5ᵉ SA1, Besoins nutritifs des végétaux** — des expériences de plusieurs
 semaines, impossibles à tenir en classe.
 

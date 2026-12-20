@@ -35,6 +35,10 @@ function crc32(buf) {
   return (c ^ -1) >>> 0;
 }
 
+// Date fixe de toutes les entrées, pour que l'archive soit reproductible : le
+// 1er janvier 2027, à minuit. Format DOS : (année - 1980) << 9 | mois << 5 | jour.
+const DATE_DOS = (2027 - 1980) << 9 | 1 << 5 | 1;     // 0x5E21
+
 function archiver(fichiers) {
   const morceaux = [], entrees = [];
   let position = 0;
@@ -54,7 +58,7 @@ function archiver(fichiers) {
     enTete.writeUInt16LE(0x0800, 6);          // drapeau : noms en UTF-8
     enTete.writeUInt16LE(methode, 8);
     enTete.writeUInt16LE(0, 10);              // heure
-    enTete.writeUInt16LE(0x2181, 12);         // date : 1 janvier 2027, fixe (archive reproductible)
+    enTete.writeUInt16LE(DATE_DOS, 12);       // date fixe (voir DATE_DOS)
     enTete.writeUInt32LE(somme, 14);
     enTete.writeUInt32LE(donnees.length, 18);
     enTete.writeUInt32LE(brut.length, 22);
@@ -73,7 +77,7 @@ function archiver(fichiers) {
     c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6);
     c.writeUInt16LE(0x0800, 8);
     c.writeUInt16LE(e.methode, 10);
-    c.writeUInt16LE(0, 12); c.writeUInt16LE(0x2181, 14);
+    c.writeUInt16LE(0, 12); c.writeUInt16LE(DATE_DOS, 14);
     c.writeUInt32LE(e.somme, 16);
     c.writeUInt32LE(e.compresse, 20);
     c.writeUInt32LE(e.brut, 24);

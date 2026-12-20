@@ -36,7 +36,14 @@ const SITE = 'https://edgboy.github.io/ike-simulations/';
    DÉFINIT sans jamais les APPELER, et le corps d'une fonction n'est évalué
    qu'à l'appel. Seules les données littérales — titres, consignes, textes à
    retenir — sont réellement lues. Un Proxy fournit n'importe quel identifiant
-   au cas où l'un d'eux serait touché à la définition. */
+   au cas où l'un d'eux serait touché à la définition.
+
+   Si une fonction de la simulation est APPELÉE à la définition (par exemple
+   `cible: voir('chat')`), l'identifiant inconnu vaut undefined et l'appel
+   échoue : la simulation perdrait sa fiche en silence. On réessaie alors avec
+   des identifiants inconnus qui valent une fonction muette (elle rend
+   undefined). Ce second essai ne sert qu'en cas d'échec du premier : une
+   déclaration qui s'évaluait déjà donne exactement la même fiche. */
 function extraire(source, nom) {
   const debut = source.indexOf('\nconst ' + nom + ' = ');
   if (debut < 0) return null;
@@ -46,15 +53,17 @@ function extraire(source, nom) {
     ? source.indexOf('\n];', debut) + 3
     : source.indexOf('\n};', debut) + 3;
   if (fin < 3) return null;
-  const bac = new Proxy({}, {
-    has: () => true,
-    get: (c, k) => (k === Symbol.unscopables ? undefined : (c[k] !== undefined ? c[k] : undefined)),
-  });
-  try {
-    return vm.runInNewContext(source.slice(debut, fin) + '\n' + nom + ';', bac, { timeout: 2000 });
-  } catch (e) {
-    return null;
+  const muette = () => undefined;
+  for (const inconnu of [undefined, muette]) {
+    const bac = new Proxy({}, {
+      has: () => true,
+      get: (c, k) => (k === Symbol.unscopables ? undefined : (c[k] !== undefined ? c[k] : inconnu)),
+    });
+    try {
+      return vm.runInNewContext(source.slice(debut, fin) + '\n' + nom + ';', bac, { timeout: 2000 });
+    } catch (e) { /* on réessaie, puis on abandonne */ }
   }
+  return null;
 }
 
 // Le texte pédagogique porte du gras et de l'italique : on les garde, on jette
@@ -103,7 +112,9 @@ function normaliserMissions(brut) {
 }
 
 function lireSimulation(dossier) {
-  const src = fs.readFileSync(path.join(SIMS, dossier, 'index.html'), 'utf8');
+  // Fins de ligne ramenées à LF, comme dans autonomiser.js : une copie de
+  // travail Windows (CRLF) produit les mêmes fiches que le dépôt.
+  const src = fs.readFileSync(path.join(SIMS, dossier, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
   const cherche = (re, def) => { const m = src.match(re); return m ? m[1].trim() : def; };
   return {
     dossier,

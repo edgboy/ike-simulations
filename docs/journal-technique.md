@@ -497,3 +497,75 @@ avaient la bonne, les six anciennes la mauvaise. Même famille que le contrat de
 même** — sinon la divergence se découvre des mois plus tard, par une mesure, et sur du travail déjà
 entre les mains des élèves. Un contrôle transversal existe (`console.js`, `modalemissions.js`,
 `paysage.js` dans le bac à sable) : le lancer après toute retouche du socle.
+
+## Le style jeu pour la SVT (v4.53.0)
+
+En décembre 2026, les mathématiques passent au second plan et la SVT au premier, avec une exigence
+nouvelle : un visuel « digne d'un jeu vidéo », pour que les élèves accrochent. La charte, elle, ne
+bouge pas : léger, hors ligne, sur tout appareil. Les trois simulations de SVT de 6ᵉ ont été
+reprises dans ce style avant d'en commencer de nouvelles. Le guide de création (§12) donne le mode
+d'emploi ; ce qui suit garde les raisons.
+
+### Décision : un moteur Canvas 2D maison, et non PixiJS
+
+| Décision | Pourquoi |
+|---|---|
+| **PixiJS essayé, puis écarté** | 677 Ko à lui seul, et WebGL obligatoire : plus que le budget de 500 Ko, et pas toujours présent sur les vieux Android. |
+| **Tout est peint en Canvas 2D au démarrage**, puis composé à chaque image | Une scène, c'est quelques dizaines d'images, des halos et des particules : le Canvas 2D le tient sur un Android d'entrée de gamme, sans une seule image à embarquer. |
+| **Repeindre seulement quand le zoom change de plus de 25 %** | En dessous, l'écart ne se voit pas ; au-dessus, l'image floute. L'échelle de peinture est séparée de celle des animations : sans cela, un zoom animé déclenchait une repeinture à chaque image. |
+| **Les zones à toucher sont de vrais boutons HTML** posés sur la scène | Le clavier, les lecteurs d'écran et la visite guidée les trouvent sans une ligne de plus. |
+| **Le code commun est recopié dans chaque fichier** par `outils/jeu.js`, entre deux balises | Une simulation doit rester un fichier unique qui s'ouvre seul. On corrige à un seul endroit, comme pour le mode testeur. |
+| **Le moteur pédagogique de chaque simulation ne change pas** | Missions, leçons, bilans, quiz et tests du modèle étaient justes et vérifiés contre le guide. Seuls la scène et l'habillage changent. |
+| **Sombre seulement**, avec un bouton son à la place du bouton de thème | Une scène peinte pour la nuit se délave sur fond clair. C'est une exception assumée à la règle 7 de la charte. |
+
+### Décision : montrer le matériel de la classe, pas un dessin d'élève
+
+Les premières versions de la respiration montraient un enfant dessiné. Elles ont été rejetées :
+l'alignement, l'habillement et le reste ne paraissaient ni cohérents ni naturels. Le **torse
+ouvert de la salle de SVT** (côtes, sternum, bras, organes) l'a remplacé. L'élève connaît cet
+objet, et il dit d'emblée « ceci est un modèle ». Le même principe a guidé les régimes : des crânes
+sur un socle de collection, et les petits animaux dans le champ rond d'une loupe.
+
+Peindre un crâne de façon crédible a demandé **trois couches** : la boîte crânienne, la mandibule
+qui pivote, puis la face (arcade zygomatique, orbite, dents du haut). D'un seul tenant, l'arcade
+ressemblait à un bâton collé sur l'os, et la mâchoire ne pouvait pas s'ouvrir sans trou.
+
+### Ce que les bancs d'essai ont appris
+
+Chaque scène a été photographiée en Chrome sans tête, en téléphone portrait, en téléphone paysage
+et sur ordinateur. Ce qu'une relecture du code n'aurait pas montré :
+
+- **Une scène large devient minuscule sur un téléphone en portrait.** Les scènes qui s'étalent ont
+  une seconde disposition. On y entre sous un rapport de 0,95 et on n'en sort qu'au-dessus de 1,1 :
+  sans cet écart, la mise en page oscillait autour du seuil.
+- **Les emojis d'Unicode 13 et après s'affichent en carré vide** sur Windows 10 et les vieux
+  Android (🫁 🪱 🪰…). Les listes montrent des vignettes peintes par la scène elle-même. Neuf
+  simulations hors SVT en utilisent encore ; ce n'est pas encore corrigé.
+- **Une bulle de texte doit être mesurée** avant d'être posée, sinon elle sort de l'écran d'un
+  téléphone.
+- **Un décor doit déborder du cadre et s'estomper**, sinon un écran plus large que prévu en montre
+  le bord.
+
+### Le budget, tenu de justesse
+
+Après conversion, respiration et alimentation pesaient 507 et 509 Ko en version téléchargeable,
+pour un budget de 500. Plutôt que de retirer du dessin, `outils/autonomiser.js` retire les
+commentaires et l'indentation des blocs communs, dans les fichiers téléchargeables seulement : 484
+et 486 Ko, puis 494 et 493 Ko une fois les corrections de la relecture ajoutées. La source lisible reste dans `outils/jeu/` et en ligne. **La marge est faible** : la
+prochaine simulation au style jeu devra surveiller son poids dès le début.
+
+### Le mode testeur
+
+Les testeurs devaient rejouer tout un parcours pour vérifier sa dernière mission. `?testeur` ouvre
+tout, dans les dix-neuf simulations. Deux choix comptent :
+
+- **il n'invente aucune réussite** : seules les missions réellement terminées s'enregistrent, et
+  ce qu'il a ouvert se referme quand on le coupe ;
+- **un seul bloc commun**, recopié par `outils/testeur.js`. Chaque simulation lit seulement
+  `TESTEUR` dans ses fonctions de verrou. L'outil garde les fins de ligne de chaque fichier : le
+  catalogue est en CRLF, et sans cette précaution `--verifier` signalait périmé un bloc identique.
+
+### Reste à faire
+
+Tester sur un vrai Android d'entrée de gamme : Chrome sans tête mesure la mise en page, pas la
+fluidité ni la chauffe d'un téléphone à 2 Go de mémoire.

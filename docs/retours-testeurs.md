@@ -149,6 +149,11 @@ fait passer le moulin nettement sous la moto.
 - `q.r` + `.q-rep` + `qcmCourant` : flamme de la bougie, fabrique de glace.
 Dans les deux cas, `melangerQuestion()` est déclarée au niveau général du script.
 
+**Mode testeur** (déc. 2026) : l'adresse à donner aux testeurs est
+`https://edgboy.github.io/ike-simulations/?testeur`. Toutes les missions, l'exploration libre et le
+quiz s'ouvrent dans chaque simulation, sans rien valider à leur place ; l'onglet 🧪 du bord gauche
+permet d'en sortir. Détails : `docs/guide-creation-simulations.md` §11.
+
 **Repli du panneau de mission** : le style masque, panneau replié, toute étape sans la classe
 `a-montrer` — c'est `#mission.ouvert` qui commande, pas une classe sur `body`.
 

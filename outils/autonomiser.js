@@ -17,6 +17,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const RACINE = path.join(__dirname, '..');
 const SIMS = path.join(RACINE, 'simulations');
@@ -37,7 +38,7 @@ function enBase64(fichier) {
 
 // Réécrit polices.css avec les woff2 en data:, prêt à être posé dans un <style>
 function policesEmbarquees() {
-  const css = fs.readFileSync(path.join(RACINE, 'assets', 'polices.css'), 'utf8');
+  const css = fs.readFileSync(path.join(RACINE, 'assets', 'polices.css'), 'utf8').replace(/\r\n/g, '\n');
   return css.replace(/url\('polices\/([^']+)'\)/g, (_, nom) => {
     const f = path.join(RACINE, 'assets', 'polices', nom);
     if (!fs.existsSync(f)) throw new Error('Police introuvable : ' + nom);
@@ -45,9 +46,78 @@ function policesEmbarquees() {
   });
 }
 
+// Les blocs communs du style « jeu », qu'outils/jeu.js recopie dans chaque
+// simulation, arrivent avec tous leurs commentaires : environ 135 Ko. Leur
+// source lisible vit dans outils/jeu/ et reste telle quelle sur le site. La
+// version téléchargée les allège (environ 26 Ko de moins), ce qui la
+// garde sous le budget de 500 Ko de la charte.
+//
+// L'allègement est sûr par construction : il ne réécrit aucune ligne de code,
+// il ne fait qu'en retirer d'entières. Ce qui part, et rien d'autre :
+//   - l'indentation et les espaces de fin de ligne ;
+//   - les lignes vides ;
+//   - dans le JS, les lignes qui commencent par // (après les espaces) ;
+//   - les commentaires de bloc qui commencent une ligne et dont la fin « */ »
+//     termine une ligne (un code qui suit la fermeture garde tout le commentaire).
+// Une ligne retirée laisse toujours un saut de ligne entre ses voisines : la
+// pose automatique des points-virgules ne change pas.
+// Une ligne gardée qui laisse ouvert un gabarit (nombre impair d'accents graves),
+// un commentaire de bloc (« /* » après le dernier « */ »), ou qui finit par une
+// barre oblique inverse, fait passer en PRUDENCE : les lignes suivantes sont
+// recopiées telles quelles, indentation comprise, jusqu'à la fermeture. Une
+// chaîne ou une expression régulière qui contient « /* » ne fait donc que
+// garder des lignes en trop.
+// Garde-fou : le JS allégé doit encore se compiler (vm.Script), sinon l'outil
+// s'arrête au lieu de publier un fichier cassé.
+const BLOCS_JEU = [['/* ▼ THÈME JEU', '/* ▲ fin du thème jeu */', false], ['/* ▼ MOTEUR JEU', '/* ▲ fin du moteur jeu */', true]];
+const impair = l => l.split('`').length % 2 === 0;
+const resteOuvert = l => l.lastIndexOf('/*') > l.lastIndexOf('*/');
+function allegerCorps(corps, js) {
+  const lignes = corps.split('\n'), garde = [];
+  let attente = '';                         // ce qui fait sortir de la prudence
+  for (let i = 0; i < lignes.length; i++) {
+    const brute = lignes[i], l = brute.trim();
+    if (attente) {
+      garde.push(brute);
+      if (attente === '\\') attente = '';
+      else if (attente === '`') { if (impair(l)) attente = ''; }
+      else if (l.includes('*/')) attente = resteOuvert(l) ? '*/' : '';
+      if (!attente && l.endsWith('\\')) attente = '\\';
+      continue;
+    }
+    if (!l || (js && l.startsWith('//'))) continue;
+    if (l.startsWith('/*')) {
+      let j = i, k = brute.indexOf('*/', brute.indexOf('/*') + 2);
+      while (k < 0 && ++j < lignes.length) k = lignes[j].indexOf('*/');
+      if (k >= 0 && !lignes[j].slice(k + 2).trim()) { i = j; continue; }
+    }
+    garde.push(l);
+    attente = impair(l) ? '`' : resteOuvert(l) ? '*/' : l.endsWith('\\') ? '\\' : '';
+  }
+  return garde.join('\n');
+}
+function allegerBlocsJeu(html, nom) {
+  for (const [debut, fin, js] of BLOCS_JEU) {
+    const a = html.indexOf(debut);
+    if (a < 0) continue;
+    const apresMarque = html.indexOf('*/', a) + 2;          // la ligne du marqueur reste
+    const b = html.indexOf(fin, apresMarque);
+    if (b < 0) throw new Error('bloc jeu sans sa fin : ' + debut);
+    const corps = allegerCorps(html.slice(apresMarque, b), js);
+    if (js) try { new vm.Script(corps); } catch (e) {
+      throw new Error(nom + ' : le moteur jeu allégé ne se compile plus (' + e.message + ')');
+    }
+    html = html.slice(0, apresMarque) + '\n' + corps + '\n' + html.slice(b);
+  }
+  return html;
+}
+
 function autonomiser(dossier, polices) {
   const source = path.join(SIMS, dossier, 'index.html');
-  let html = fs.readFileSync(source, 'utf8');
+  // Fins de ligne ramenées à LF : une copie de travail Windows (CRLF) produit
+  // ainsi exactement les mêmes fichiers que le dépôt, et le contrôle de
+  // fraîcheur du rituel de publication dit la même chose sur toutes les machines.
+  let html = allegerBlocsJeu(fs.readFileSync(source, 'utf8').replace(/\r\n/g, '\n'), dossier);
 
   // Une simulation peut n'avoir aucun lien de polices — elle est alors déjà
   // autonome de ce côté-là. Ce n'est pas une erreur : on ne fait rien.
