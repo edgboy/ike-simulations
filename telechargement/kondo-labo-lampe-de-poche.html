@@ -195,6 +195,10 @@ main { flex:1; min-height:0; display:flex; flex-direction:column; }
 .barre i { display:block; height:100%; background:var(--accent); border-radius:inherit; transition:width .5s var(--ease); }
 .barre.faible i { background:var(--tertiary); }
 .barre.mauvais i { background:var(--destructive); }
+/* une mesure qui atteint ce que la mission demande passe au vert, avec une coche */
+.barre.bon i { background:#2FA84F; }
+.jauge .haut .atteint { color:#2FA84F; font-weight:800; }
+.jauge .haut .besoin { font-weight:500; opacity:.75; font-size:.9em; }
 #bilan .actions { display:flex; gap:8px; margin-top:11px; }
 
 /* ============================ Barre d'action ============================ */
@@ -1142,6 +1146,7 @@ const MISSIONS = [
       { t:'Teste et regarde la <b>portée</b> en mètres', cible:'tester', fait:() => etat.teste },
     ],
     test:(r) => r.ok && r.portee >= 6,
+    besoins:{ portee:6 },
     qcm:[
       { q:'À quoi sert le réflecteur derrière l’ampoule ?',
         choix:['À renvoyer vers l’avant la lumière qui partait en arrière',
@@ -1163,6 +1168,7 @@ const MISSIONS = [
       { t:'Teste et regarde l’<b>autonomie</b> en heures', cible:'tester', fait:() => etat.teste },
     ],
     test:(r) => r.ok && r.heures >= 8,
+    besoins:{ heures:8 },
     qcm:[
       { q:'Deux piles donnent 1,5 V chacune, mais l’une est bien plus grosse. Quelle différence ?',
         choix:['La grosse contient plus d’énergie : la lampe éclairera plus longtemps',
@@ -1185,9 +1191,10 @@ const MISSIONS = [
       { t:'Ajoute un <b>réflecteur</b> pour voir loin', cible:'reflecteur', fait:() => !!etat.reflecteur },
       { t:'Ajoute une <b>vitre</b> qui protège l’ampoule', cible:'vitre', fait:() => !!etat.vitre },
       { t:'Ajoute un <b>interrupteur</b>', cible:'interrupteur', fait:() => !!etat.interrupteur },
-      { t:'Teste : tout doit être au vert', cible:'tester', fait:() => etat.teste },
+      { t:'Teste : portée, autonomie et solidité doivent passer au <b>vert</b>', cible:'tester', fait:() => etat.teste },
     ],
     test:(r, m) => r.ok && r.portee >= 8 && r.heures >= 8 && r.solidite >= 6 && m.interrupteur && m.vitre,
+    besoins:{ portee:8, heures:8, solidite:6 },
     qcm:[
       { q:'Pourquoi Jean a-t-il besoin d’un interrupteur sur sa lampe ?',
         choix:['Pour éteindre quand il n’en a pas besoin et économiser ses piles',
@@ -1655,11 +1662,15 @@ function tester() {
    8. Bilan
    ========================================================================== */
 
-function jauge(nom, valeur, max, unite, seuilFaible) {
+// besoin : ce que la mission demande pour cette mesure (facultatif). Atteint, la
+// jauge passe au vert : la consigne « au vert » se voit à l'écran.
+function jauge(nom, valeur, max, unite, seuilFaible, besoin) {
   const pct = Math.max(0, Math.min(100, valeur / max * 100));
-  const classe = valeur === 0 ? ' mauvais' : (valeur < seuilFaible ? ' faible' : '');
+  const atteint = besoin != null && valeur >= besoin;
+  const classe = atteint ? ' bon' : valeur === 0 ? ' mauvais' : (besoin != null || valeur < seuilFaible ? ' faible' : '');
+  const demande = besoin != null ? ` <span class="besoin">/ il faut ${besoin}${unite}</span>` : '';
   return `<div class="jauge">
-    <div class="haut"><b>${nom}</b><span>${valeur}${unite}</span></div>
+    <div class="haut"><b>${nom}</b><span${atteint ? ' class="atteint"' : ''}>${atteint ? '✓ ' : ''}${valeur}${unite}${demande}</span></div>
     <div class="barre${classe}"><i style="width:${pct}%"></i></div></div>`;
 }
 
@@ -1697,10 +1708,10 @@ function afficherBilan(r, m, gagne) {
         : `Tes piles donnent <b>${fnb(r.tension)} V</b> à une ampoule prévue pour <b>${un} V</b> :
            c’est sa <b>tension d’usage</b>, elle brille normalement.`}${alerteSens}</p>
       <div class="jauges">
-        ${jauge('Portée', r.portee, 12, ' m', 4)}
-        ${jauge('Autonomie', r.heures, 30, ' h', 6)}
-        ${jauge('Solidité', r.solidite, 10, '/10', 4)}
-        ${jauge('Finition', r.finition, 10, '/10', 5)}
+        ${jauge('Portée', r.portee, 12, ' m', 4, mis && mis.besoins && mis.besoins.portee)}
+        ${jauge('Autonomie', r.heures, 30, ' h', 6, mis && mis.besoins && mis.besoins.heures)}
+        ${jauge('Solidité', r.solidite, 10, '/10', 4, mis && mis.besoins && mis.besoins.solidite)}
+        ${jauge('Finition', r.finition, 10, '/10', 5, mis && mis.besoins && mis.besoins.finition)}
       </div>
       ${gagne
         ? `<div class="actions"><button class="btn btn-large" id="btn-continuer">

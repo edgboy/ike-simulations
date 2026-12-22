@@ -513,18 +513,31 @@ const Jeu = (() => {
       b.style.width = Math.max(0, Math.round(x1 - x0)) + 'px'; b.style.height = Math.max(0, Math.round(y1 - y0)) + 'px';
     }
   }
-  // la zone qui doit recevoir un toucher en (X, Y) : d'abord la plus petite dont la
-  // forme réelle contient le doigt, sinon celle dont le centre est le plus proche
+  // La zone qui doit recevoir un toucher en (X, Y). Sur un petit écran, les zones
+  // grossies à 44 px se recouvrent. On mesure où tombe le doigt dans chacune, en
+  // proportion de sa taille réelle : 0 au centre, 1 sur le bord.
+  // - Une zone bien plus petite que les autres et qui contient le doigt l'emporte :
+  //   un médaillon posé dans un bac, une dent sur une mâchoire.
+  // - Entre zones de taille voisine, c'est celle dont le doigt est le plus au cœur.
+  //   (Avant, la plus petite gagnait toujours : des testeurs obtenaient la mâchoire
+  //   en touchant le crochet, ou l'incisive en visant la canine.)
   function zoneSous(X, Y) {
-    let dedans = null, aire = Infinity, proche = null, dmin = Infinity;
+    const L = [];
     for (const p of posees.values()) {
       if (p.z.actif === false || X < p.x0 || X > p.x1 || Y < p.y0 || Y > p.y1) continue;
-      const dx = X - p.cx, dy = Y - p.cy, d = dx * dx + dy * dy;
-      const vraie = p.ronde ? d <= p.rw * p.rw / 4 : Math.abs(dx) <= p.rw / 2 && Math.abs(dy) <= p.rh / 2;
-      if (vraie && p.rw * p.rh < aire) { aire = p.rw * p.rh; dedans = p.z; }
-      if (d < dmin) { dmin = d; proche = p.z; }
+      const dx = X - p.cx, dy = Y - p.cy;
+      const s = p.ronde ? Math.hypot(dx, dy) / Math.max(1, p.rw / 2)
+        : Math.max(Math.abs(dx) / Math.max(1, p.rw / 2), Math.abs(dy) / Math.max(1, p.rh / 2));
+      L.push({ z: p.z, s, aire: Math.max(1, p.rw * p.rh) });
     }
-    return dedans || proche;
+    if (!L.length) return null;
+    const dedans = L.filter(c => c.s <= 1);
+    if (dedans.length) {
+      const min = Math.min(...dedans.map(c => c.aire));
+      const voisines = dedans.filter(c => c.aire <= min * 2.5);
+      return voisines.reduce((a, c) => (c.s < a.s ? c : a)).z;
+    }
+    return L.reduce((a, c) => (c.s < a.s ? c : a)).z;
   }
 
   /* ---- Mise en page : taille du canvas, place libre, décor, caméra ---- */

@@ -123,7 +123,9 @@ body.sombre {
   #btn-suiv2 {
     background:#1565c0 !important; border-color:var(--accent) !important;
     color:#fff !important; font-weight:700; white-space:nowrap;
+    animation:suivAppel 1.3s infinite;
   }
+  @keyframes suivAppel { 50% { box-shadow:0 0 0 6px rgba(21,101,192,.3); } }
   #mindice {
     display:none; margin-top:6px; background:var(--accent-doux); border:1px solid #ffe082;
     color:#795548; font-size:12.5px; border-radius:8px; padding:7px 10px; line-height:1.45;
@@ -557,7 +559,7 @@ body.sombre { --visite-fond:#0B5674; --visite-encre:#F2FAFE; }
     <span id="metape"></span>
     <span id="mcompteur"></span>
     <button class="mbtn" id="btn-indice" title="Indice">💡 Indice</button>
-    <button class="mbtn" id="btn-suiv2" style="display:none">Suivante ▶</button>
+    <button class="mbtn" id="btn-suiv2" style="display:none">Suivant ▶</button>
   </div>
   <div id="mindice"></div>
   <div id="mdiag"></div>
@@ -1430,12 +1432,9 @@ function evaluerMission() {
       progression.faites.push(progression.m);
       sauverProgression();
     }
-    toast('🎉 Mission réussie ! Admire ta molécule…');
-    const mACeMoment = progression.m;
-    setTimeout(() => {
-      if (progression.m === mACeMoment && !document.querySelector('.voile.visible'))
-        ouvrirFin(m);
-    }, 2100);
+    // Plus d'enchaînement automatique (retour des testeurs) : l'élève tourne sa
+    // molécule aussi longtemps qu'il veut, puis touche « Suivant » dans le bandeau.
+    toast('🎉 Mission réussie ! Admire ta molécule, puis touche « Suivant ».');
   } else {
     toast(`✅ Étape ${progression.etape} réussie !`);
     const bar = document.getElementById('mbar');
@@ -1505,7 +1504,7 @@ function majMissionBar() {
     // Toutes les étapes sont visibles : faites, en cours, à venir
     metape.innerHTML = fini
       ? '<div class="etape faite"><span class="coche">✓</span>' +
-        '<span class="t">🎉 Mission terminée ! Passe à la suivante.</span></div>'
+        '<span class="t">🎉 Mission terminée ! Touche « Suivant » quand tu as fini d’observer.</span></div>'
       : m.etapes.map((e2, i2) => {
           const faite = i2 < progression.etape;
           const courante = i2 === progression.etape;
@@ -1546,7 +1545,10 @@ document.getElementById('btn-suivante').addEventListener('click', () => {
   const derniere = progression.m === MISSIONS.length - 1;
   allerMission(derniere ? 'libre' : progression.m + 1);
 });
+// « Suivant » ouvre le bilan de la mission : ce qu'on retient, puis la suivante
 document.getElementById('btn-suiv2').addEventListener('click', () => {
+  const m = missionCourante();
+  if (m) { ouvrirFin(m); return; }
   const derniere = progression.m === MISSIONS.length - 1;
   allerMission(derniere ? 'libre' : progression.m + 1);
 });

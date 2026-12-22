@@ -2256,7 +2256,15 @@ function verifierProgres() {
   if ($('bilan').classList.contains('visible')) {
     qcmEnAttente = true;
     const ok = $('bilan-ok'); if (ok) ok.textContent = '🎓 Mission réussie — continuer';
-  } else setTimeout(ouvrirQcm, 620);
+  } else {
+    // Réussie en direct, sans bilan ouvert : les questions ne s'ouvrent plus seules
+    // (retour des testeurs : elles arrivaient trop vite). Le bilan annonce la
+    // réussite, l'élève observe encore, puis touche le bouton quand il est prêt.
+    montrerBilan('🎉', 'Mission réussie !', null,
+      'Prends le temps d’observer ce qui s’est passé. Quand tu as fini, passe aux questions.',
+      '🎓 Terminer l’expérience → questions');
+    qcmEnAttente = true;
+  }
 }
 
 /* ================================ Le QCM ================================ */

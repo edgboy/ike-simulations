@@ -5,6 +5,39 @@ https://github.com/edgboy/ike-simulations/releases
 
 Revenir à une version pour la consulter : `git checkout v1.5.0` (puis `git checkout main` pour revenir au présent).
 
+## v4.55.0 — 2026-12-22
+
+🧪 **Les retours des testeurs : l'élève décide quand passer aux questions.**
+
+### Plus aucune question qui s'ouvre seule
+
+Les testeurs n'avaient pas fini d'observer quand le questionnaire arrivait. Dans « Combustions
+vives » (mission 6 surtout), le questionnaire s'ouvrait deux secondes après la réussite. Sur le
+banc d'optique, il s'ouvrait même pendant que l'élève déplaçait encore l'objet. À la réussite, un
+bouton **« Terminer l'expérience → questions »** apparaît maintenant, et l'élève le touche quand il
+a fini. La règle vaut pour neuf simulations : Combustions vives, Banc d'optique, États de la
+matière, Fabrique de glace, Flamme de bougie, Transformations, Données, Triangles, et Molécules 3D,
+où le bouton « Suivant ▶ » ouvre le bilan de la mission.
+
+- **Banc d'optique** : une mission se vérifie quand on lâche l'objet ou le curseur, plus pendant
+  le déplacement.
+- **Fabrique ta lampe de poche, mission 6** : la consigne demandait « tout au vert » alors que les
+  jauges étaient bleues. Une jauge qui atteint ce que Jean demande passe au vert avec une coche
+  (« ✓ 9 m / il faut 8 m ») ; une jauge qui n'y est pas encore passe à l'orange.
+
+### SVT
+
+- **« Conclure → Continuer » ne menait plus nulle part** dans « Les outils pour manger »
+  (mission 4) et « Tous respirent », quand on avait conclu trop tôt puis réussi. Une mission
+  gagnée mène toujours au questionnaire.
+- **Toucher la bonne pièce** : sur téléphone, toucher le crochet de la vipère sélectionnait la
+  mâchoire, et les dents du chat et du mouton se volaient les touchers. Quand deux zones se
+  recouvrent, c'est maintenant celle dont le doigt est le plus près du centre qui répond.
+- **Le bouton « Commencer la mission suivante »** était sous le bord de l'écran en paysage et sur
+  les petits téléphones. Il reste collé en bas.
+- **Le repas de la journée, mission 1** : l'aliment est plus grand sur la coupelle, et le
+  morceau testé reste visible dans le tube, teint en bleu-noir s'il contient de l'amidon.
+
 ## v4.54.0 — 2026-12-20
 
 🦴 **Des animaux d'un seul tenant, une respiration qui répond au doigt.**

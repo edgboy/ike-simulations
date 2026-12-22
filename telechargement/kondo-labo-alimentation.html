@@ -363,6 +363,9 @@ background:rgba(94,240,255,.07); border-left:4px solid var(--cyan);
 .p-suite b { display:block; font-size:16px; font-family:var(--font-display); font-weight:800; color:#fff; }
 .p-suite span { font-size:13px; color:var(--texte-doux); line-height:1.45; }
 .p-neuf { font-size:12.5px; color:var(--texte-doux); text-align:center; margin-top:9px; line-height:1.45; }
+@media (max-height:720px) {
+#p-go { position:sticky; bottom:2px; z-index:2; box-shadow:0 -12px 26px 6px rgba(3,8,22,.9); }
+}
 .q-question { font-family:var(--font-display); font-size:18px; font-weight:800; line-height:1.3; margin-bottom:12px; color:#fff; }
 .q-choix { display:block; }
 .q-rep, #qz-choix .q-choix {
@@ -2318,15 +2321,22 @@ b.style.width = Math.max(0, Math.round(x1 - x0)) + 'px'; b.style.height = Math.m
 }
 }
 function zoneSous(X, Y) {
-let dedans = null, aire = Infinity, proche = null, dmin = Infinity;
+const L = [];
 for (const p of posees.values()) {
 if (p.z.actif === false || X < p.x0 || X > p.x1 || Y < p.y0 || Y > p.y1) continue;
-const dx = X - p.cx, dy = Y - p.cy, d = dx * dx + dy * dy;
-const vraie = p.ronde ? d <= p.rw * p.rw / 4 : Math.abs(dx) <= p.rw / 2 && Math.abs(dy) <= p.rh / 2;
-if (vraie && p.rw * p.rh < aire) { aire = p.rw * p.rh; dedans = p.z; }
-if (d < dmin) { dmin = d; proche = p.z; }
+const dx = X - p.cx, dy = Y - p.cy;
+const s = p.ronde ? Math.hypot(dx, dy) / Math.max(1, p.rw / 2)
+: Math.max(Math.abs(dx) / Math.max(1, p.rw / 2), Math.abs(dy) / Math.max(1, p.rh / 2));
+L.push({ z: p.z, s, aire: Math.max(1, p.rw * p.rh) });
 }
-return dedans || proche;
+if (!L.length) return null;
+const dedans = L.filter(c => c.s <= 1);
+if (dedans.length) {
+const min = Math.min(...dedans.map(c => c.aire));
+const voisines = dedans.filter(c => c.aire <= min * 2.5);
+return voisines.reduce((a, c) => (c.s < a.s ? c : a)).z;
+}
+return L.reduce((a, c) => (c.s < a.s ? c : a)).z;
 }
 J.mettreEnPage = () => { aRefaire = true; };
 function refaire() {
@@ -2738,7 +2748,7 @@ const paillasse = (() => {
         let a = aff[cle];
         if (!a) a = aff[cle] = { r:null, de:T.repos, vers:T.repos, k:1, tache:0, prec:[] };
         if (r !== a.r) {
-          if (!r) { a.r = null; a.de = a.vers = T.repos; a.k = 1; a.tache = 0; a.prec = []; }
+          if (!r) { a.r = null; a.de = a.vers = T.repos; a.k = 1; a.tache = 0; a.prec = []; a.morceau = null; }
           else { a.r = r; lancerMorceau(cle, r); }
         }
         if (a.k < 1 && !(S.vol && S.vol.test === cle)) {
@@ -2770,8 +2780,9 @@ const paillasse = (() => {
       // la coupelle et l'aliment en main
       J.img(g, tl.coupelle, 1);
       if (etat.enMain) {
-        const a = S.apparition, s = .58 * (.6 + .4 * a);
-        dessinerAliment(g, etat.enMain, p.coupelle, Y - 30 + (1 - a) * -30, s, F, clamp(a * 1.5, 0, 1));
+        // assez grand pour qu'on reconnaisse l'aliment d'un coup d'œil
+        const a = S.apparition, s = .8 * (.6 + .4 * a);
+        dessinerAliment(g, etat.enMain, p.coupelle, Y - 36 + (1 - a) * -30, s, F, clamp(a * 1.5, 0, 1));
       }
       p.tests.forEach((cle, i) => { g.save(); g.translate(0, p.y[i]); dessinerStation(g, cle, p.x[i], t, F); g.restore(); });
       // le morceau qui vole jusqu'au test
@@ -2845,6 +2856,7 @@ const paillasse = (() => {
     const a = aff[v.test];
     a.de = couleurAffichee(v.test); a.vers = a.r ? (a.r.positif ? TESTS[v.test].couleur : TESTS[v.test].repos) : TESTS[v.test].repos;
     a.k = 0;
+    if (v.test !== 'papier') a.morceau = v.cle;      // le morceau reste visible au fond du tube
     if (v.test !== 'papier') { for (let i = 0; i < 8; i++) S.bulles.push({ test:v.test, x:hasard(-10, 10), y:hasard(30, 80), v:hasard(30, 60), r:hasard(1.5, 3.5) }); Son.bulle(); }
   }
   function lancerMorceau(cle, r) {
@@ -2975,6 +2987,16 @@ const paillasse = (() => {
     d.addColorStop(0, J.rgba(coul, .78)); d.addColorStop(.45, J.rgba(coul, .95)); d.addColorStop(1, J.rgba(coul, .7));
     g.fillStyle = d; g.fillRect(x - TUBE.rx, TUBE.liq, TUBE.rx * 2, TUBE.bas + TUBE.rx);
     for (const q of a.prec) J.sprite(g, J.point('#c8461e'), x + q.x, q.y, q.r * 3.4, .9);
+    // le morceau d'aliment, dans le réactif : on voit ce qu'on a testé, et
+    // l'eau iodée le teint en bleu-noir s'il contient de l'amidon
+    if (a.morceau) {
+      const my = 50;                               // au-dessus du portoir, qui cache le fond
+      dessinerAliment(g, a.morceau, x, my, .27, F, .92);
+      if (a.r && a.r.positif && cle === 'iode') {
+        g.fillStyle = J.rgba(TESTS.iode.couleur, .7 * a.k);
+        g.beginPath(); g.ellipse(x, my - 3, 15, 9, 0, 0, TAU); g.fill();
+      }
+    }
     for (const b of S.bulles) if (b.test === cle) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1; g.beginPath(); g.arc(x + b.x, b.y, b.r, 0, TAU); g.stroke(); }
     g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x - TUBE.rx + 5, TUBE.liq, 4, TUBE.bas - TUBE.liq);
     g.restore();
@@ -4474,6 +4496,13 @@ function conclure() {
   const [em, titre, objectif, phrase] = f();
   montrerBilan(em, titre, objectif, phrase);
   resoudre();
+  // Une mission gagnée mène TOUJOURS au questionnaire par le bouton du bilan, même
+  // si elle l'a déjà été plus tôt dans la partie. Sans cela, « Conclure » puis
+  // « Continuer » pouvait ne plus rien ouvrir : des testeurs sont restés bloqués.
+  if (!enLibre() && MISSIONS[etat.mission].gagne(etat) && !qcmEnAttente) {
+    qcmEnAttente = true;
+    const ok = $('bilan-ok'); if (ok) ok.textContent = '🎓 Mission réussie — continuer';
+  }
 }
 
 /* ====================== Le bilan : « que conclure ? » ====================== */

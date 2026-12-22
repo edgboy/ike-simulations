@@ -589,3 +589,37 @@ tout, dans les dix-neuf simulations. Deux choix comptent :
 
 Tester sur un vrai Android d'entrée de gamme : Chrome sans tête mesure la mise en page, pas la
 fluidité ni la chauffe d'un téléphone à 2 Go de mémoire.
+
+## Les retours des testeurs de PCT (v4.55.0)
+
+Les premiers testeurs ont rendu leurs constats le 22/12/2026. Plusieurs portaient sur une version
+d'avant le style jeu (aliments en rectangles, crâne du lion), mais quatre défauts étaient bien
+réels.
+
+### Décision : plus aucune question ne s'ouvre seule
+
+Neuf simulations ouvraient le questionnaire deux secondes après la réussite, ou même pendant que
+l'élève déplaçait encore un objet sur le banc d'optique. Les testeurs ont demandé que l'élève
+décide lui-même. La règle vaut désormais partout : à la réussite, un bouton « Terminer
+l'expérience → questions » apparaît, et rien ne s'ouvre sans lui. Sur le banc d'optique, la
+mission se vérifie quand on lâche l'objet, pas pendant le glissement.
+
+### Un blocage qui demandait deux conditions
+
+« Conclure → Continuer » pouvait ne plus rien ouvrir. Il fallait conclure trop tôt, puis réussir
+la mission sans que le bilan marque le questionnaire en attente. Une mission gagnée mène
+maintenant toujours au questionnaire par le bouton du bilan.
+
+### Toucher la bonne pièce quand les zones se recouvrent
+
+Sur un petit écran, les zones grossies à 44 px se recouvrent. L'ancienne règle donnait toujours
+le toucher à la plus petite zone : on touchait le crochet de la vipère et on obtenait la
+mâchoire. La règle de `zoneSous` est maintenant la suivante :
+
+- une zone **bien plus petite** que les autres (moins de 2,5 fois la surface) l'emporte si le
+  doigt est dedans ;
+- sinon, c'est la zone où le doigt est **le plus près du centre**, mesuré en proportion de sa
+  taille réelle.
+
+Limite connue : sur un écran de 360 px, l'incisive et la canine du lion sont à moins de 30 px
+l'une de l'autre, et aucune règle ne départage un doigt posé entre les deux.
