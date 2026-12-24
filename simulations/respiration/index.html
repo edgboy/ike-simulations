@@ -1175,6 +1175,13 @@ function peinte(cle, boite, F, peindre) {
    ========================================================================== */
 
 const Anatomie = (() => {
+// roundRect manque avant Chrome 99 et Safari 16 (vieux téléphones Android) :
+// sans lui, la maquette ne se peignait pas. On trace alors l'arrondi soi-même.
+const rectRond = (g, x, y, w, h, r) => {
+  if (g.roundRect) return g.roundRect(x, y, w, h, r);
+  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+};
 /* ---- La tête ---- */
 /* ==========================================================================
    LA TÊTE
@@ -1611,8 +1618,8 @@ function peindreFond(F, entier) {
       }
     }
     for (let y = -150; y < 460; y += 27) {
-      remplir(t, g2 => g2.roundRect(-14, y, 28, 21, 8), 'rgba(225,200,170,.18)');
-      remplir(t, g2 => g2.roundRect(-12, y + 21, 24, 6, 3), 'rgba(150,170,185,.1)');
+      remplir(t, g2 => rectRond(g2, -14, y, 28, 21, 8), 'rgba(225,200,170,.18)');
+      remplir(t, g2 => rectRond(g2, -12, y + 21, 24, 6, 3), 'rgba(150,170,185,.1)');
     }
     volume(t, OUVERTURE, 'rgba(15,0,0,.6)', 20, 30);
   });
@@ -1922,7 +1929,7 @@ function peindreTrachee(F) {
     for (let u = 0.2; u < 0.9; u += 0.12) {
       const p = bez(b, u), q = bez(b, u + 0.01);
       g.save(); g.translate(p[0], p[1]); g.rotate(Math.atan2(q[1] - p[1], q[0] - p[0]));
-      remplir(t, g2 => g2.roundRect(-1.5, -6, 3, 12, 1.5), 'rgba(240,228,210,.45)');
+      remplir(t, g2 => rectRond(g2, -1.5, -6, 3, 12, 1.5), 'rgba(240,228,210,.45)');
       g.restore();
     }
     tracer(t, decale(tr, 0, 3.5), 'rgba(90,40,35,.3)', 4);
@@ -1938,7 +1945,7 @@ function peindreTrachee(F) {
   }
   g.restore();
   // la trachée : un tube tenu ouvert par des anneaux de cartilage
-  const TUBE = g2 => g2.roundRect(-11, -188, 22, 88, 6);
+  const TUBE = g2 => rectRond(g2, -11, -188, 22, 88, 6);
   remplir(t, TUBE, TRACHEE);
   dans(t, TUBE, () => {
     for (let y = -184; y < -104; y += 7.5) {
@@ -1969,8 +1976,8 @@ function peindreTrachee(F) {
     brillance(t, 16, -182, 3, 5, -0.2, 0.25);
   });
   // larynx : le cartilage en bouclier (« pomme d'Adam »), puis l'anneau du cricoïde
-  remplir(t, g2 => g2.roundRect(-13, -194, 26, 8, 3.5), '#e6d6bd');
-  tracer(t, g2 => g2.roundRect(-13, -194, 26, 8, 3.5), 'rgba(100,70,50,.5)', 1);
+  remplir(t, g2 => rectRond(g2, -13, -194, 26, 8, 3.5), '#e6d6bd');
+  tracer(t, g2 => rectRond(g2, -13, -194, 26, 8, 3.5), 'rgba(100,70,50,.5)', 1);
   const larynx = g2 => {
     g2.moveTo(-21, -226); g2.lineTo(-7, -224); g2.lineTo(0, -215); g2.lineTo(7, -224); g2.lineTo(21, -226);
     g2.bezierCurveTo(21, -206, 14, -197, 0, -194);

@@ -389,3 +389,28 @@ décider, au lieu de corriger les cinq chiffres.
 **Vérification.** Cadrage contrôlé à trois tailles (390×780, 820×1100, 1280×800), à chaque mission,
 et en montage terminé. Contrôle de rognage : rien de visible ne sort du repère, à aucun état. Les
 quinze simulations rechargées sans erreur console.
+
+---
+
+## Les retours sur la SVT de 6ᵉ (décembre 2026)
+
+Les retours sur les simulations de SVT passées au style jeu. Le détail technique est dans
+`docs/journal-technique.md`.
+
+### Le repas de la journée — traité en v4.56.0 et v4.57.0
+
+| Constat | Traitement |
+|---|---|
+| Mission 2 : préciser qu'il faut chauffer le réactif | Le réactif chauffe avec l'aliment du tube ; la consigne dit de toucher « 🔥 Chauffer », qui clignote tant qu'il le faut (v4.56.0) |
+| L'étal n'est pas mélangé : les aliments qui réagissent viennent en premier | Étal mélangé ; l'élève teste aussi des aliments qui ne réagissent pas (v4.56.0) |
+| Missions 10 à 12 : colorer l'organe, le pourcentage et le passage dans le sang | Chaque valeur a la couleur de la scène et s'allume quand elle change (v4.56.0) |
+| Montrer un enfant atteint, juste après le diagnostic | Bouton « 📷 Voir la maladie en photo » dans le bilan ; trois photos choisies avec l'équipe, crédit complet (v4.57.0) |
+
+### Les outils pour manger — traité en v4.57.0, sauf les animations
+
+| Constat | Traitement |
+|---|---|
+| Mission 6 : l'escargot manque de fidélité | Redessiné d'après l'achatine, sur une écorce neutre ; la mâchoire cornée devient une pièce à toucher, à côté de la radula |
+| Mission 9 : les animaux ne sont pas mélangés, il suffit de les ranger dans l'ordre | Ordre tiré au hasard à chaque départ et à « Tout ressortir », lion jamais premier, pas trois du même régime à la suite |
+| Mission 11 : toucher le régime mène droit au bon outil ; l'enfant doit pouvoir se tromper | Atelier refait : l'animal est décrit par ce qu'il mange, l'élève pioche dans un tiroir mélangé et essaie ; l'essai raté explique ce qui gêne et ce qui manque |
+| Des animations légères des mâchoires et des outils en action, fournies par l'équipe | **En attente des clips.** Fiche technique pour l'équipe : `docs/animations-outils-pour-manger.md`. Au plus trois ou quatre clips tiennent dans 500 Ko : le choix du plafond revient à l'équipe |

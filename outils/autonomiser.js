@@ -8,9 +8,10 @@
 // clé perd ces ressources : il fonctionne encore — rien n'y est cassé — mais
 // il réclame un fichier absent et retombe sur les polices du système.
 //
-// Cet outil embarque donc les polices dans le fichier, en data:, et remplace
-// le lien « retour au catalogue » par l'adresse du site en ligne, qui ne mène
-// nulle part depuis un dossier de téléchargement.
+// Cet outil embarque donc les polices dans le fichier, en data:, ainsi que les
+// médias de la simulation (son dossier medias/), et remplace le lien « retour
+// au catalogue » par l'adresse du site en ligne, qui ne mène nulle part depuis
+// un dossier de téléchargement.
 //
 // Usage : node outils/autonomiser.js            (toutes les simulations)
 //         node outils/autonomiser.js triangles  (une seule)
@@ -24,10 +25,11 @@ const SIMS = path.join(RACINE, 'simulations');
 const SORTIE = path.join(RACINE, 'telechargement');
 const SITE = 'https://edgboy.github.io/ike-simulations/';
 
-/* Les quatre @font-face de assets/polices.css pointent en réalité vers deux
-   fichiers seulement : baloo2-700 et -800 sont identiques, inter-400 et -600
-   aussi. On ne lit donc chaque fichier qu'une fois, et le cache évite de
-   doubler inutilement le poids du téléchargement. */
+/* assets/polices.css n'a qu'un @font-face par famille : ce sont des polices
+   variables, un fichier couvre toutes les graisses. Jusqu'à v4.56.0, la feuille
+   en déclarait quatre, une par graisse, pour deux fichiers identiques deux à
+   deux : chaque version téléchargeable embarquait donc chaque police DEUX fois,
+   106 Ko de trop sur 500. Le cache ne lit chaque fichier qu'une fois. */
 const cache = new Map();
 function enBase64(fichier) {
   if (!cache.has(fichier)) {
@@ -112,12 +114,42 @@ function allegerBlocsJeu(html, nom) {
   return html;
 }
 
+/* Les médias d'une simulation (photos, animations) vivent dans son dossier
+   medias/ : en ligne, ils ne se chargent que si l'élève les ouvre. La version
+   téléchargeable les embarque en data:, comme les polices. Une référence est
+   une chaîne entre guillemets, 'medias/nom.ext' ou "medias/nom.ext" (un « ./ »
+   devant est admis), dans le code ou dans un attribut. Un média absent, d'un
+   type inconnu, ou une référence construite autrement (gabarit, concaténation)
+   arrête l'outil : le fichier distribué ne doit rien réclamer à côté de lui. */
+const TYPES_MEDIA = { webp:'image/webp', jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', apng:'image/png', gif:'image/gif' };
+
+function embarquerMedias(html, dossier) {
+  const motif = /(["'])(?:\.\/)?medias\/([a-z0-9][a-z0-9._-]*)\.([a-z0-9]+)\1/g;
+  // Toute mention de medias/, même dans un commentaire, doit être une référence
+  // que l'outil sait embarquer. Sinon (chemin construit, ../medias, Medias/,
+  // url( medias/…), le fichier distribué réclamerait un fichier à côté de lui.
+  // Dans un commentaire, écrire « le dossier des médias ».
+  const toutes = (html.match(/medias\//gi) || []).length, bonnes = (html.match(motif) || []).length;
+  if (toutes !== bonnes) {
+    const reste = html.replace(motif, ''), i = reste.search(/medias\//i);
+    throw new Error(dossier + ' : mention de medias/ que l\'outil ne sait pas embarquer → '
+      + reste.slice(Math.max(0, i - 24), i + 40).replace(/\s+/g, ' '));
+  }
+  return html.replace(motif, (_, q, nom, ext) => {
+    const fichier = 'medias/' + nom + '.' + ext, f = path.join(SIMS, dossier, fichier);
+    if (!TYPES_MEDIA[ext]) throw new Error(dossier + ' : type de média inconnu → ' + fichier);
+    if (!fs.existsSync(f)) throw new Error(dossier + ' : média introuvable → ' + fichier);
+    return q + 'data:' + TYPES_MEDIA[ext] + ';base64,' + fs.readFileSync(f).toString('base64') + q;
+  });
+}
+
 function autonomiser(dossier, polices) {
   const source = path.join(SIMS, dossier, 'index.html');
   // Fins de ligne ramenées à LF : une copie de travail Windows (CRLF) produit
   // ainsi exactement les mêmes fichiers que le dépôt, et le contrôle de
   // fraîcheur du rituel de publication dit la même chose sur toutes les machines.
   let html = allegerBlocsJeu(fs.readFileSync(source, 'utf8').replace(/\r\n/g, '\n'), dossier);
+  html = embarquerMedias(html, dossier);
 
   // Une simulation peut n'avoir aucun lien de polices — elle est alors déjà
   // autonome de ce côté-là. Ce n'est pas une erreur : on ne fait rien.

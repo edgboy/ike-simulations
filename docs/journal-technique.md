@@ -695,3 +695,128 @@ d'une seule pièce de -560 à 760 unités : il filait sous la colonne et jusqu'a
   s'allume un instant quand elle change. Le carnet est refait à chaque geste ; une valeur qui
   vient de changer reprend son éclat là où il en était, par un `animation-delay` négatif. Le
   thème commun gagne les classes `.val.cyan`, `.or`, `.vert`, `.co2`, `.rouge` et `.val.change`.
+
+## Le repas de la journée : la maladie en photo (v4.57.0)
+
+Un testeur a demandé de montrer, juste après le diagnostic, un enfant atteint de la maladie. Le
+guide de 6ᵉ (activité 4) prévoit des « documents sur diverses maladies d'origine alimentaire :
+kwashiorkor, marasme ».
+
+- **Le choix des photos.** Les candidates ont été cherchées sur Wikimedia Commons, puis montrées à
+  l'équipe avec leur source avant toute intégration. Elle a retenu trois enfants habillés et
+  calmes, et écarté les photos d'enfants nus. Les licences ont été relues à la source, par l'API de
+  Commons : CC BY-SA 4.0, domaine public du CDC, CC BY 2.0.
+- **La légende ne dit que ce que la source dit.** Un rapport situait le visage de 1970 aux
+  États-Unis ; la description du CDC ne donne aucun lieu (seule une catégorie ajoutée sur Commons le
+  dit), la légende n'en donne donc pas. La photo de Dolo Ado a une photographe nommée, Cate Turton,
+  et sa source demande ce crédit exact. Les signes sont nommés avec les mots du récit d'Ablawa,
+  dans le guide : « bouffie », « gros ventre », « cheveux clairsemés », « cassants ».
+- **Les fichiers vivent dans `medias/`**, en WebP de 420 à 480 px (47 Ko pour les trois). En ligne,
+  ils ne se chargent qu'à l'ouverture de la visionneuse ; `autonomiser.js` les embarque dans la
+  version téléchargeable (`embarquerMedias`). Si une photo ne se charge pas (le site, hors
+  connexion), la visionneuse le dit et renvoie à la version téléchargeable.
+- **Toute mention de `medias/` doit être embarquable.** La relecture a montré que le premier
+  garde-fou laissait passer `../medias/`, `Medias/`, `url( medias/` ou un chemin construit par
+  concaténation : le fichier distribué aurait réclamé un fichier absent. L'outil compte
+  maintenant toutes les mentions de `medias/` (casse ignorée, commentaires compris) et s'arrête
+  si une seule n'est pas une chaîne littérale qu'il sait remplacer. Un `./` devant est admis.
+- **Le bouton a sa propre classe d'appel** (`a-voir`) : `surbrillerCible()` retire « appelle » à
+  tout ce qui n'est pas la cible de l'étape, et la photo n'est la cible d'aucune étape. Elle reste
+  facultative : rien ne s'ouvre seul.
+- **Les valeurs des jauges de l'assiette** ne s'écrivent que si elles tiennent côte à côte. Sur un
+  téléphone, carnet et bilan ouverts, la scène tombe à un tiers de sa taille : deux jauges ne sont
+  plus qu'à 31 px l'une de l'autre, et « 2984 kcal » en fait 46.
+
+## Les polices embarquées une seule fois (v4.57.0)
+
+Pour faire de la place aux photos (le repas pesait 498,9 Ko sur 500), le poids des versions
+téléchargeables a été décomposé : les polices en faisaient 212 Ko, 42 %. Les quatre `@font-face`
+de `assets/polices.css` (Baloo 2 en 700 et 800, Inter en 400 et 600) pointaient vers quatre
+fichiers identiques deux à deux, et `autonomiser.js` les embarquait tous : chaque police partait
+deux fois. Le cache de l'outil évitait de relire un fichier, pas de l'écrire deux fois.
+
+- **Ce sont des polices variables** (tables `fvar` et `gvar`) : un fichier couvre toutes les
+  graisses. Un seul `@font-face` par famille, avec une plage de graisses (`700 800`, `400 600`),
+  rend exactement la même chose. La valeur seule écrite avant la plage sert aux navigateurs
+  d'avant 2018, qui ignorent les plages ; c'est la plus forte, pour qu'ils n'ajoutent pas de faux
+  gras.
+- **Vérifié au pixel près** : chaque famille, de 300 à 900, dessinée dans les 38 pages de
+  `telechargement/` avant et après. Les graisses employées rendent à l'identique. Seules les
+  graisses intermédiaires changent, et prennent enfin leur valeur : Inter 500 (l'écart « il faut
+  … » des jauges de la lampe) n'était rendu qu'en 400.
+- **Résultat** : 106 Ko de moins par fichier, 5,6 Mo au lieu de 7,5 pour les dix-neuf. Le repas
+  passe de 499 à 393 Ko avant ses photos. Les fichiers s'appellent maintenant `baloo2.woff2` et
+  `inter.woff2` ; les doublons sont supprimés.
+
+## Les outils pour manger : l'élève a le droit de se tromper (v4.57.0)
+
+Retours d'un testeur sur la SA2 de SVT 6ᵉ : l'escargot manque de fidélité (mission 6), le tri
+des douze animaux se gagne en les rangeant dans l'ordre (mission 9), et le choix des outils de
+la mission 11 menait droit au bon outil dès qu'on touchait le régime. Il demande aussi des
+animations des pièces buccales, que son équipe fournira.
+
+### Décision : rien ne montre la réponse
+
+La mission 11 désignait l'outil attendu : toucher « zoophage » faisait clignoter les canines.
+Elle est refaite en atelier. La commande décrit l'animal par ce qu'il mange, jamais par ses
+outils (le test vérifie qu'aucun nom d'outil n'apparaît dans `qui`). Le tiroir propose cinq ou
+six outils, mélangés, dont au moins deux gênants, et jamais un outil utile en premier
+(`tiroirMelange`). La cible de l'étape n'est jamais une carte : `aEssayer()` ne désigne que
+« Essayer » ou « Animal suivant ». Règle reportée dans le guide.
+
+- **L'essai** (`essayerOutils`) rend `ok`, les gênants et les travaux sans outil. L'explication
+  parle de l'animal, pas de l'outil : `pasPour()` dit « Or il ne mange pas de végétaux. »,
+  jamais « les molaires broient » une seconde fois (le carnet l'a déjà dit à la pose).
+- **Une erreur par plateau distinct** : refaire le même essai ne compte pas (`clePlateau`). Le
+  verdict ne vaut que tant que le plateau n'a pas changé (`verdictCourant`) : les cartes
+  reprennent leur couleur neutre dès qu'on en pose ou en retire une.
+- **L'indice clignote** après deux essais ratés sur le même animal, tant qu'il n'est pas équipé.
+- **Le tri de la mission 9** tire l'ordre de la réserve à chaque départ et à « Tout ressortir »
+  (`ordreReserve`) : le lion jamais en premier, jamais trois animaux du même régime à la suite.
+  Le test fait 3 000 tirages : plus de 2 900 ordres distincts, aucune contrainte violée. Au banc,
+  un joueur qui range dans l'ordre fait de 2 à 6 sur 12.
+- **L'escargot** est redessiné d'après l'achatine, sur une écorce neutre : une feuille rongée
+  autour de lui aurait trahi son régime en mission 6, et au tri de la mission 9, où le médaillon
+  aurait montré la même feuille que l'icône des phytophages. La mâchoire cornée, que cite le
+  guide, devient une pièce à toucher (`OUTILS.machoire`) ; les étiquettes de la loupe prennent
+  leur place écrite (`p.etiquette`) au lieu des deux bascules automatiques.
+
+### La disposition se décide scène découverte
+
+Le tri et l'atelier ont deux dispositions, large et étroite. Une première version figeait le
+choix à la première mesure, tant que la fenêtre ne changeait pas de taille, pour que le bilan
+qui s'ouvre ne fasse pas basculer le tiroir. Mais la première mesure tombe avant que le carnet
+ne s'affiche : sur un téléphone de 360 × 640, la place libre paraissait haute (348 × 375), le
+tiroir se rangeait sur deux lignes, et ses cartes tombaient à 44 px dans une place en réalité
+large (348 × 276). `choixDisposition` suit maintenant la forme de la place libre, avec deux
+seuils écartés (0,95 et 1,1), et ne bouge pas tant qu'un bilan ou une fenêtre la couvre. Cartes
+du tiroir : 49 px sur ce téléphone, 74 sur un téléphone ordinaire, 61 en paysage, 128 sur
+ordinateur.
+
+Le tampon « IL NE PEUT PAS MANGER » passe sur le bord bas du plateau : en haut, il cachait la
+croix rouge de la dernière carte d'une rangée pleine.
+
+### Les animations : une fiche, pas de code dormant
+
+La fiche pour l'équipe est dans `docs/animations-outils-pour-manger.md`. Poids mesurés sur deux
+clips peints par la simulation (crâne du lion, trompe du papillon) : le WebP animé est trois
+fois plus léger que le GIF ou l'APNG. Le fichier pèse 379 Ko : il reste environ 80 Ko de clips,
+soit trois ou quatre. La visionneuse sera un voile écrit dans le HTML : une fenêtre créée par le
+code fige la scène (le moteur dort tant qu'un `.voile` est visible et ne surveille que les voiles
+présents au démarrage). Elle ne sera écrite qu'avec les premiers clips, pour être essayée avec
+eux.
+
+### Au banc
+
+`test-modele.js` : 144 contrôles. Le banc joue les missions 6, 9 et 11 sur quatre formats :
+un suiveur (qui touche ce qui clignote, et n'équipe donc rien), un apprenti (une carte à la
+fois, il retire ce que l'essai désigne), un savant. Un piège du banc : toucher une carte 300 ms
+après « Je corrige », pendant que la caméra revient du bilan, la manque parfois. Un enfant est
+plus lent ; le banc attend maintenant 900 ms.
+
+## La maquette du corps sur les vieux Android (v4.57.0)
+
+`anatomie.js` appelait `roundRect`, absent avant Chrome 99 et Safari 16. Essai : la version
+publiée de « Tous respirent », dans un navigateur privé de `roundRect`, s'arrête sur
+« g2.roundRect is not a function ». Le bloc commun trace maintenant l'arrondi lui-même quand la
+méthode manque (`rectRond`, quatre `arcTo`) ; même essai, aucune erreur, la maquette se peint.

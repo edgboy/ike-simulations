@@ -599,6 +599,9 @@ main > * { pointer-events:auto; }
    touchée est le but des missions 1 à 8. Le thème la cache en paysage bas ;
    ici, elle reste visible (la colonne a la place sous le carnet). */
 @media (orientation:landscape) and (max-height:520px) { #mesures .me-quoi { display:block; } }
+/* À l'atelier, le bilan d'un essai réussi porte « Animal suivant » : le même
+   bouton de la barre se cache tant que le bilan est ouvert. */
+#atelier.avec-bilan ~ #actions #btn-suivant { display:none; }
 </style>
 </head>
 <body>
@@ -732,7 +735,8 @@ main > * { pointer-events:auto; }
       <b>Au tri :</b> touche un animal, puis le bac de son régime. Si tu hésites, ton carnet
       te rappelle ses outils — c’est là qu’est la réponse.</span></div>
     <div class="g-etape"><span class="num">3</span><span class="t">
-      <b>À l’atelier :</b> pose sur le plateau les outils qui conviennent au régime demandé :
+      <b>À l’atelier :</b> prends dans le tiroir les outils de l’animal, pose-les sur le
+      plateau, puis touche « Essayer ». S’il ne peut pas manger, on te dit pourquoi :
       c’est ainsi qu’on comprend ce qu’est une <b>adaptation</b>.</span></div>
     <p>⭐ Chaque mission rapporte jusqu’à <b>trois étoiles</b> : une de moins si tu demandes
        l’indice, une de moins si tu te trompes à la question de fin.</p>
@@ -2656,42 +2660,188 @@ function peindreAraignee(t) {
   }
 }
 
-/* ---- L'escargot : la radula, une langue râpeuse ---- */
-function peindreEscargot(t) {
-  // la coquille, derrière
-  const coq = ell(-150, -120, 110, 100, -.3);
-  modeler(t, coq, { fond:rayonne(t, -170, -150, 130, ['#e8c890', '#b07a40', '#5a3414']), trait:'rgba(40,20,5,.85)', te:1.2, ombre:'rgba(40,20,5,.55)', ro:16, rim:'rgba(255,240,200,.5)', rr:8, cote:-1 });
-  dans(t, coq, () => {
-    for (let i = 0; i < 4; i++) tracer(t, g => { for (let a = 0; a < 7; a += .1) { const r = 18 + a * 13 + i * 22, x = -150 + Math.cos(a + i) * r * .9, y = -120 + Math.sin(a + i) * r * .8; a ? g.lineTo(x, y) : g.moveTo(x, y); } }, 'rgba(90,50,15,.35)', 6);
+/* ---- L'escargot : une achatine, sa mâchoire et sa radula ----
+   L'escargot géant africain (achatine), celui que les élèves du Bénin voient
+   au marché : coquille conique, flammes brun sombre sur fond jaune ; peau en
+   petits pavés ; deux paires de tentacules, les yeux au bout des grandes.
+   Posé sur une écorce : rien ne trahit son régime, que l'élève doit lire dans
+   ses outils (principe de la mission 3). Le guide SVT 6e cite « Radula et
+   mâchoire des escargots » : la petite loupe montre les deux. Testeurs,
+   v4.56.0 : l'ancien escargot « manquait de fidélité ». */
+// la loupe dans la loupe, à droite, au-dessus de la bouche
+const ESC_Z = { x:158, y:-52, r:66 };
+// Une seule étiquette à la fois : chacune a sa place, hors des tentacules
+const ESCARGOT_PIECES = [
+  { outil:'machoire', x:ESC_Z.x, y:ESC_Z.y - 36, r:24, etiquette:{ x:112, y:-196, cote:-1 } },
+  { outil:'radula', x:ESC_Z.x, y:ESC_Z.y + 4, r:26, etiquette:{ x:212, y:40, cote:-1 } },
+];
+
+// une tentacule : une gaine souple qui s'effile, des anneaux ; au bout des grandes, un bouton et l'œil
+function tentacule(t, b, l0, l1, couleurs, oeil, loin) {
+  const f = bande(b, l0, l1, { rondFin:true });
+  modeler(t, f, { fond:degrade(t, b[0][0], b[0][1], b[3][0], b[3][1], couleurs), trait:'rgba(25,16,8,.8)', te:1,
+    ombre:'rgba(20,12,6,.45)', ro:4, rim:loin ? false : 'rgba(235,245,255,.5)', rr:3, cote:1 });
+  tracer(t, g => {
+    for (let u = .14; u < .84; u += .1) {
+      const p = bez(b, u), q = bez(b, Math.min(1, u + .01)), a = Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2;
+      const w = (l0 + (l1 - l0) * u) * .4;
+      g.moveTo(p[0] - Math.cos(a) * w, p[1] - Math.sin(a) * w); g.lineTo(p[0] + Math.cos(a) * w, p[1] + Math.sin(a) * w);
+    }
+  }, 'rgba(20,12,6,.22)', 1);
+  if (!oeil) return;
+  const [x, y] = b[3], [x2, y2] = b[2], a = Math.atan2(y - y2, x - x2), r = l1 * .85;
+  modeler(t, ell(x, y, r * 1.1, r * .95, a), { fond:rayonne(t, x - 2, y - 3, r * 1.3, [couleurs[1], couleurs[0]]), trait:'rgba(25,16,8,.8)', te:.9, ombre:'rgba(20,12,6,.35)', ro:3, rim:false });
+  const ox = x + Math.cos(a) * r * .3, oy = y + Math.sin(a) * r * .3 - r * .15;
+  remplir(t, ell(ox, oy, r * .48, r * .48), '#060302');
+  remplir(t, ell(ox - r * .15, oy - r * .18, r * .16, r * .16), 'rgba(255,255,255,.9)');
+}
+
+/* La coquille conique : une seule silhouette, des tours qui rapetissent de la
+   base au sommet, séparés par des sutures obliques ; des flammes brun sombre
+   dans le sens de la croissance, des stries fines ; le sommet pâle. */
+function coquilleConique(t, ox, oy, ang, H, W) {
+  const ax = Math.cos(ang), ay = Math.sin(ang), px = -ay, py = ax;
+  const P = (u, v) => [ox + ax * u + px * v, oy + ay * u + py * v];
+  const n = 7, q = .64, h0 = H * (1 - q) / (1 - Math.pow(q, n));
+  const s = [0]; for (let k = 0; k < n; k++) s.push(s[k] + h0 * Math.pow(q, k));
+  const larg = u => u <= h0 * .45 ? W : W * .96 * Math.pow(Math.max(0, (H - u) / (H - h0 * .45)), 1.05);
+  const cote = sg => {
+    const L = [P(-h0 * .32, sg * W * .5), P(-h0 * .08, sg * W * .9), P(h0 * .38, sg * W)];
+    for (let k = 1; k < n; k++) {
+      L.push(P(s[k] - h0 * .03, sg * larg(s[k]) * .93));
+      L.push(P((s[k] + s[k + 1]) / 2, sg * larg((s[k] + s[k + 1]) / 2) * 1.04));
+    }
+    return L;
+  };
+  const droite = cote(1), gauche = cote(-1).reverse();
+  const forme = lisse(droite.concat([P(H, 0)], gauche));
+  modeler(t, forme, { fond:degrade(t, ...P(0, W), ...P(H * .3, -W), ['#fae3a0', '#dcae5c', '#9a6428']),
+    trait:'rgba(48,24,8,.88)', te:1.1, ombre:'rgba(70,36,10,.55)', ro:10, rim:'rgba(255,248,220,.6)', rr:6, cote:1 });
+  dans(t, forme, () => {
+    // les flammes : par tour, des bandes en zigzag d'une suture à l'autre
+    for (let k = 0; k < n - 1; k++) {
+      const u0 = k ? s[k] : -h0 * .3, u1 = s[k + 1], w = larg((u0 + u1) / 2) * 1.05, nb = Math.max(2, Math.round(w / 10));
+      for (let j = -nb; j <= nb; j++) {
+        if (alea(0, 1) < .35) continue;
+        const v = (j + alea(-.3, .3)) / nb * w, ep = alea(.5, 1) * Math.max(2, w / 7);
+        tracer(t, g => {
+          for (let m = 0; m <= 6; m++) {
+            const u = u0 + (u1 - u0) * m / 6, z = (m % 2 ? 1 : -1) * Math.max(1.5, w * .05);
+            const [x, y] = P(u, v + z + (u - u0) * .22);
+            m ? g.lineTo(x, y) : g.moveTo(x, y);
+          }
+        }, k > 3 ? 'rgba(130,80,50,.3)' : 'rgba(78,36,10,.78)', ep);
+      }
+    }
+    // les stries de croissance, fines et serrées (un seul trait pour toutes)
+    tracer(t, g => { for (let v = -W; v <= W; v += 3.2) { g.moveTo(...P(-h0 * .4, v)); g.lineTo(...P(H, v + H * .22)); } }, 'rgba(70,40,12,.13)', .9);
+    // les sutures : une ligne sombre, l'ombre du tour sous elle, un liseré clair
+    for (let k = 1; k < n; k++) {
+      const w = larg(s[k]) * 1.1, d = h0 * Math.pow(q, k) * .3;
+      const su = g => { g.moveTo(...P(s[k] + d, -w)); g.quadraticCurveTo(...P(s[k] - d * .2, 0), ...P(s[k] - d, w)); };
+      flou(t, Math.max(2, 7 * Math.pow(q, k)), 'rgba(60,28,6,.6)', g => { g.save(); g.translate(-ax * 3 * Math.pow(q, k), -ay * 3 * Math.pow(q, k)); su(g); g.restore(); }, Math.max(2, 8 * Math.pow(q, k)));
+      tracer(t, su, 'rgba(50,22,6,.85)', Math.max(1, 2.2 * Math.pow(q, k * .6)));
+      tracer(t, g => { g.save(); g.translate(ax * 2, ay * 2); su(g); g.restore(); }, 'rgba(255,240,200,.45)', 1);
+    }
+    // le sommet, pâle et rosé
+    remplir(t, ell(...P(H * .93, 0), H * .12, W * .5, ang), rayonne(t, ...P(H, 0), H * .16, ['rgba(250,228,214,.95)', 'rgba(250,228,214,0)']));
   });
-  // le corps et la tête, de profil
-  const corps = lisse([[-240, 140], [-196, 40], [-136, -8], [-60, -28], [4, -20], [34, 8], [24, 46], [-40, 74], [-120, 104], [-240, 170]]);
-  modeler(t, corps, { fond:degrade(t, -240, -30, 30, 170, ['#b8a890', '#857560', '#4e4232']), trait:'rgba(30,20,10,.85)', te:1.1, ombre:'rgba(30,20,10,.5)', ro:14, rim:'rgba(240,250,255,.6)', rr:7, cote:1 });
-  dans(t, corps, () => { for (let i = 0; i < 70; i++) { const x = alea(-240, 30), y = alea(-30, 170); tracer(t, g => { g.moveTo(x, y); g.lineTo(x + alea(-12, 12), y + alea(4, 12)); g.lineTo(x + alea(-12, 12), y + alea(10, 20)); }, 'rgba(60,45,30,.25)', 1.2); } });
-  flou(t, 6, 'rgba(255,255,255,.4)', ell(-110, 0, 40, 6, -.2));
-  // les tentacules : deux longs, avec les yeux au bout, et deux courts
-  for (const [x0, y0, x1, y1, l, oeil] of [[-36, -26, 0, -186, 16, true], [-70, -28, -54, -196, 16, true], [10, -6, 54, -36, 11, false], [0, 0, 40, -16, 10, false]]) {
-    const b = [[x0, y0], [x0 + (x1 - x0) * .2, y0 + (y1 - y0) * .4], [x0 + (x1 - x0) * .7, y0 + (y1 - y0) * .8], [x1, y1]];
-    const f = bande(b, l, l * .6, { rondFin:true });
-    modeler(t, f, { fond:degrade(t, x0, y0, x1, y1, ['#8a7a62', '#b4a48a']), trait:'rgba(30,20,10,.8)', te:1, ombre:false, rim:'rgba(240,250,255,.5)', rr:3, cote:1 });
-    if (oeil) { remplir(t, ell(x1, y1, 6, 6), '#0a0604'); remplir(t, ell(x1 - 2, y1 - 2, 2, 2), '#fff'); }
-  }
-  // la bouche, et la radula qui en sort
-  remplir(t, ell(30, 30, 12, 9, .4), '#2a1408');
-  remplir(t, ell(32, 32, 7, 4, .4), '#c49a52');
-  // la loupe dans la loupe : la radula agrandie, couverte de petites dents
-  const zx = 92, zy = 70, zr = 76;
-  tracer(t, g => { g.moveTo(36, 36); g.lineTo(zx - zr * .7, zy - zr * .7); }, 'rgba(60,90,120,.7)', 2);
+  brillance(t, ...P(h0 * .55, W * .5), W * .3, W * .08, ang + 1.4, .4);
+  brillance(t, ...P(s[1] + h0 * .25, larg(s[1]) * .45), W * .14, W * .05, ang + 1.4, .3);
+  return { P, h0, W };
+}
+
+function peindreEscargot(t) {
+  const PEAU_ESC = ['#8e7e6c', '#625446', '#382c22'];
+  /* 1. le support : une écorce morte et humide. Rien ne dit ce qu'il mange. */
+  const bordSol = [[-260, 98], [-170, 84], [-60, 80], [40, 88], [130, 98], [200, 102], [270, 92]];
+  const sol = lisse(bordSol.concat([[280, 240], [-280, 240]]));
+  remplir(t, sol, degrade(t, 0, 80, 0, 230, ['#8c7a5e', '#5e4c36', '#382c1e']));
+  dans(t, sol, () => {
+    for (let i = 0; i < 15; i++) {
+      const y = 96 + i * 10 + alea(-3, 3);
+      tracer(t, g => { g.moveTo(-280, y + alea(-4, 4)); g.bezierCurveTo(-120, y + alea(-6, 6), 80, y + alea(-6, 6), 280, y + alea(-4, 4)); }, 'rgba(28,18,8,.3)', alea(1, 2.4));
+    }
+    points(t, sol, [-260, 80, 260, 230], 140, 'rgba(255,240,210,.10)', 1, 2.4);
+  });
+  tracer(t, lisse(bordSol, false), 'rgba(232,214,176,.55)', 2);
+  // le mucus : la sole glisse sur un film brillant
+  flou(t, 8, 'rgba(235,250,255,.75)', ell(-70, 141, 175, 6, -.02));
+  /* 2. derrière : la grande et la petite tentacule de l'autre côté */
+  tentacule(t, [[62, 18], [52, -34], [32, -88], [12, -136]], 17, 9, ['#4a3d31', '#6a5c4e'], true, true);
+  tentacule(t, [[104, 56], [118, 66], [128, 80], [134, 96]], 13, 8, ['#4a3d31', '#6a5c4e'], false, true);
+  /* 3. le pied, posé sur l'écorce ; la queue s'effile derrière */
+  const peau = (forme, b, sole) => dans(t, forme, () => {
+    // la peau en petits pavés irréguliers, en lignes obliques ; plus fins vers
+    // la sole. Tous en un seul chemin : un remplissage, un trait.
+    const L = [];
+    for (let y = b[1] - 6; y < b[3] + 6; y += 12.5) for (let x = b[0] - 20; x < b[2] + 20; x += 12.5) {
+      const xx = x + ((y / 12.5) % 2) * 6 + alea(-3, 3), yy = y + alea(-3, 3), k = sole && yy > sole - 14 ? .6 : 1;
+      L.push([xx, yy, alea(3.6, 6.8) * k, alea(2.4, 4) * k, -.6 + alea(-.35, .35)]);
+    }
+    const paves = ellipses(...L);
+    remplir(t, paves, 'rgba(255,238,215,.07)'); tracer(t, paves, 'rgba(18,10,5,.24)', .9);
+  });
+  const pied = lisse([[-238, 136], [-204, 114], [-150, 98], [-92, 88], [-20, 82], [60, 86], [104, 98], [126, 124], [96, 140], [0, 144], [-120, 145], [-220, 142]]);
+  modeler(t, pied, { fond:degrade(t, 0, 80, 0, 144, ['#6e604f', '#4a3d31']), trait:'rgba(22,14,8,.85)', te:1.1, ombre:'rgba(18,10,5,.5)', ro:10, rim:'rgba(240,248,255,.5)', rr:6, cote:1 });
+  peau(pied, [-240, 82, 128, 146], 140);
+  dans(t, pied, () => {
+    tracer(t, g => { for (let i = 0; i < 11; i++) { const x = -226 + i * 32 + alea(-6, 6); g.moveTo(x, 86); g.quadraticCurveTo(x + 10, 108, x + 22, 134); } }, 'rgba(18,10,5,.3)', 1.4);
+    // la bordure du pied, plus claire, frangée
+    remplir(t, g => { g.rect(-260, 128, 390, 30); }, 'rgba(206,188,154,.3)');
+    tracer(t, g => { for (let x = -238; x < 124; x += 5.5) { g.moveTo(x, 129 + alea(-1, 1)); g.lineTo(x + 1.5, 143); } }, 'rgba(40,28,16,.28)', 1);
+  });
+  /* 4. la coquille, posée sur le dos, la pointe vers l'arrière */
+  const C = coquilleConique(t, -40, 58, -2.33, 236, 60);
+  // le bord de l'ouverture (péristome), mince et clair
+  tracer(t, lisse([C.P(-C.h0 * .06, -C.W * .92), C.P(-C.h0 * .3, -C.W * .3), C.P(-C.h0 * .26, C.W * .5)], false), 'rgba(250,240,222,.85)', 2.6);
+  /* 5. le cou et la tête, qui sortent de la coquille vers l'avant */
+  const tete = lisse([[-38, 72], [-8, 46], [36, 24], [80, 10], [108, 16], [124, 40], [126, 66], [120, 90], [112, 104], [94, 112], [40, 106], [-14, 98]]);
+  modeler(t, tete, { fond:degrade(t, 0, 10, 0, 112, PEAU_ESC), trait:'rgba(22,14,8,.85)', te:1.1, ombre:'rgba(18,10,5,.5)', ro:12, rim:'rgba(240,248,255,.55)', rr:7, cote:1 });
+  peau(tete, [-38, 10, 126, 112], 0);
+  // le dessus du cou, plus sombre et ridé dans sa longueur ; un reflet humide
+  dans(t, tete, () => {
+    flou(t, 12, 'rgba(25,16,8,.45)', lisse([[-24, 60], [20, 36], [70, 20], [106, 24]], false), 10);
+    tracer(t, g => { for (let i = 0; i < 4; i++) lisse([[-20, 64 + i * 7], [24, 42 + i * 7], [72, 28 + i * 7], [104, 32 + i * 6]], false)(g); }, 'rgba(18,10,5,.25)', 1.2);
+  });
+  brillance(t, 70, 22, 22, 5, -.25, .28);
+  // les lèvres et la bouche, posées sur le support : une fente, la mâchoire brune qui dépasse en haut
+  const levres = ellipses([116, 96, 11, 9, .4], [110, 110, 13, 8, -.15]);
+  modeler(t, levres, { fond:degrade(t, 98, 86, 128, 118, ['#a8967e', '#74645a']), trait:'rgba(22,14,8,.8)', te:1, ombre:'rgba(18,10,5,.3)', ro:4, rim:'rgba(255,245,230,.3)', rr:3, cote:1 });
+  tracer(t, g => { g.moveTo(112, 103); g.quadraticCurveTo(122, 104, 130, 100); }, '#120804', 3);
+  tracer(t, g => { g.moveTo(114, 101); g.quadraticCurveTo(122, 100.5, 129, 97.5); }, '#6a3c14', 2.2);
+  /* 6. devant : la grande tentacule de ce côté (la petite vient après le trait de la loupe) */
+  tentacule(t, [[88, 14], [88, -42], [80, -98], [64, -150]], 19, 10, ['#5c4e40', '#8a7a68'], true, false);
+  /* 7. la loupe dans la loupe : la mâchoire en haut, la radula en dessous */
+  const { x:zx, y:zy, r:zr } = ESC_Z;
+  tracer(t, g => { g.moveTo(124, 100); g.lineTo(zx - zr * .5, zy + zr * .86); }, 'rgba(60,90,120,.75)', 2);
+  tentacule(t, [[114, 54], [130, 64], [142, 78], [150, 94]], 14, 8, ['#5c4e40', '#8a7a68'], false, false);
   flou(t, 10, 'rgba(0,0,0,.35)', ell(zx + 3, zy + 5, zr, zr));
   remplir(t, ell(zx, zy, zr, zr), rayonne(t, zx - 20, zy - 20, zr * 1.2, ['#fffdf4', '#efe6cc']));
   dans(t, ell(zx, zy, zr - 2, zr - 2), () => {
-    const ruban = g => { g.save(); g.translate(zx, zy); g.rotate(-.5); g.rect(-110, -30, 220, 60); g.restore(); };
-    remplir(t, ruban, '#d8b878');
-    for (let r = -100; r <= 100; r += 11) for (let c = -24; c <= 24; c += 8) {
-      const ca = Math.cos(-.5), sa = Math.sin(-.5), x = zx + r * ca - c * sa, y = zy + r * sa + c * ca;
-      remplir(t, g => { g.moveTo(x - 3 * ca, y - 3 * sa); g.lineTo(x + 4 * ca - 3 * sa, y + 4 * sa + 3 * ca); g.lineTo(x + 4 * ca + 3 * sa, y + 4 * sa - 3 * ca); g.closePath(); }, '#7a5420');
-    }
-    tracer(t, ruban, 'rgba(90,60,20,.7)', 1.5);
+    // la mâchoire : un croissant corné, brun, côtelé
+    const mac = g => { g.moveTo(zx - 40, zy - 36); g.quadraticCurveTo(zx, zy - 60, zx + 40, zy - 36); g.lineTo(zx + 34, zy - 25); g.quadraticCurveTo(zx, zy - 43, zx - 34, zy - 25); g.closePath(); };
+    brillant(t, mac, [zx - 40, zy - 60, zx + 40, zy - 25], ['#8a5426', '#4a260c', '#1e0c02'], .35);
+    tracer(t, g => { for (let i = -3; i <= 3; i++) { g.moveTo(zx + i * 9.5, zy - 47 + Math.abs(i) * 2); g.lineTo(zx + i * 10, zy - 33 + Math.abs(i) * 1.8); } }, 'rgba(255,220,170,.4)', 1.8);
+    // la radula : un ruban courbe, couvert de rangées de dents crochues
+    // tournées vers le fond de la bouche (toutes en un seul chemin)
+    const R = [[zx - 58, zy + 10], [zx - 20, zy - 6], [zx + 22, zy - 3], [zx + 56, zy + 18]];
+    const ruban = bande(R, 30, 23);
+    remplir(t, ruban, degrade(t, zx, zy - 14, zx, zy + 34, ['#f0d49a', '#c99c52']));
+    tracer(t, ruban, 'rgba(90,60,20,.8)', 1.4);
+    dans(t, ruban, () => remplir(t, g => {
+      for (let u = .02; u < 1; u += .06) {
+        const p = bez(R, u), p2 = bez(R, Math.min(1, u + .01)), a = Math.atan2(p2[1] - p[1], p2[0] - p[0]), na = a + Math.PI / 2;
+        for (let j = -2; j <= 2; j++) {
+          const x = p[0] + Math.cos(na) * j * 5.4, y = p[1] + Math.sin(na) * j * 5.4;
+          // une dent : une base large, une pointe recourbée vers l'arrière (vers la gauche)
+          g.moveTo(x + Math.cos(na) * 2.4, y + Math.sin(na) * 2.4); g.quadraticCurveTo(x + Math.cos(a) * 2, y + Math.sin(a) * 2, x - Math.cos(a) * 6.5, y - Math.sin(a) * 6.5);
+          g.lineTo(x - Math.cos(na) * 2.4, y - Math.sin(na) * 2.4); g.closePath();
+        }
+      }
+    }, '#6a4414'));
+    // en bas, le fond de la bouche : la masse charnue qui porte la radula et la fait aller et venir
+    remplir(t, lisse([[zx - 64, zy + 68], [zx - 38, zy + 38], [zx + 10, zy + 34], [zx + 54, zy + 42], [zx + 68, zy + 68]]), degrade(t, zx, zy + 34, zx, zy + 68, ['#dba696', '#9c6454']));
   });
   tracer(t, ell(zx, zy, zr, zr), '#4a6a88', 4);
   tracer(t, ell(zx, zy, zr - 3, zr - 3), 'rgba(255,255,255,.6)', 1.2);
@@ -2724,8 +2874,7 @@ const SPEC = {
   araignee:sousLoupe('araignee', 'Tête d’araignée, de face', peindreAraignee,
     [{ outil:'crochet', x:-26, y:128, r:22 }, { outil:'crochet', x:26, y:128, r:22 },
      { outil:'pedipalpe', x:-118, y:100, r:26 }, { outil:'pedipalpe', x:118, y:100, r:26 }]),
-  escargot:sousLoupe('escargot', 'Tête d’escargot, et sa radula agrandie', peindreEscargot,
-    [{ outil:'radula', x:92, y:70, r:56 }]),
+  escargot:sousLoupe('escargot', 'Tête d’escargot : sa mâchoire et sa radula, agrandies', peindreEscargot, ESCARGOT_PIECES),
   moustique:sousLoupe('moustique', 'Tête de moustique, de profil', peindreMoustique,
     [{ outil:'stylet', x:76, y:46, r:30 }]),
   papillon:sousLoupe('papillon', 'Tête de papillon, de profil', peindrePapillon,
@@ -2759,7 +2908,8 @@ const VUE_OUTIL = {
   machoireSouple:['vipere', [-230, -95, 200, 290], { ouv:.9, crochet:1 }], crochet:['vipere', [106, -46, 198, 70], { ouv:.6, crochet:1 }],
   mandibule:['criquet', [-104, 48, 104, 146]], maxille:['criquet', [-150, 88, -50, 214]], labre:['criquet', [-62, 54, 62, 132]],
   trompe:['papillon', [-30, -20, 70, 84]], stylet:['moustique', [-30, -40, 190, 140]], eponge:['mouche', [-74, 30, 74, 214]],
-  pedipalpe:['araignee', [70, -10, 150, 170]], radula:['escargot', [14, -8, 170, 148]],
+  pedipalpe:['araignee', [70, -10, 150, 170]],
+  radula:['escargot', [94, -76, 222, -24]], machoire:['escargot', [112, -106, 204, -70]],
   cuillere:['abeille', [-74, 50, 74, 124]], tube:['abeille', [-40, 90, 40, 244]],
 };
 const imageOutil = c => { const [a, b, A] = VUE_OUTIL[c]; return imageDe('ou-' + c, a, b, A, 170); };
@@ -2837,10 +2987,15 @@ const bouche = (() => {
           deja.add(p.outil);
           const taille = lisible(19, 12), nom = OUTILS[p.outil].nom, w = J.mesurer(g, nom, J.police(taille)) + taille * 1.2;
           const c = S.cadre(), droite = p.x >= 0;
-          let lx = p.x + (droite ? 70 : -70), cote = droite ? 1 : -1;
-          if (cote > 0 && lx + w > c[2] + 30) { cote = -1; lx = p.x - 70; }
-          if (cote < 0 && lx - w < c[0] - 30) { cote = 1; lx = p.x + 70; }
-          J.etiquette(g, { texte:nom, x:lx, y:p.y - 64, cx:p.x, cy:p.y, cote, couleur:COUL.or }, taille);
+          // une pièce peut fixer la place de son étiquette (l'escargot : sinon
+          // elle basculait à gauche, sur les tentacules)
+          let lx = p.x + (droite ? 70 : -70), cote = droite ? 1 : -1, ly = p.y - 64;
+          if (p.etiquette) ({ x:lx, y:ly, cote } = p.etiquette);
+          else {
+            if (cote > 0 && lx + w > c[2] + 30) { cote = -1; lx = p.x - 70; }
+            if (cote < 0 && lx - w < c[0] - 30) { cote = 1; lx = p.x + 70; }
+          }
+          J.etiquette(g, { texte:nom, x:lx, y:ly, cx:p.x, cy:p.y, cote, couleur:COUL.or }, taille);
         }
       }
       // le nom du spécimen, sur la plaque ou sous la loupe
@@ -2923,8 +3078,40 @@ function medaillon(g, a, x, y, R, mode, t) {
   }
 }
 
+/* Large ou étroite : la disposition du tri et de l'atelier suit la forme de
+   la place libre, mais jamais quand un bilan ou une fenêtre la couvre : le
+   bilan qui s'ouvre réduit la place, et le tiroir de l'atelier passait alors
+   de deux rangs à un sous les yeux de l'élève, ses cartes à 40 px. L'écart
+   entre les deux seuils évite de basculer sans cesse sur un écran presque
+   carré, ou quand le carnet gagne une ligne.
+   Pas de choix figé une fois pour toutes : à l'entrée de la mission, la place
+   est mesurée avant que le carnet ne s'affiche. Figé là, l'atelier se
+   croyait étroit sur un petit téléphone (360 × 640) et ses cartes tombaient
+   à 44 px dans une place pourtant large. */
+function choixDisposition(LARGE, ETROIT) {
+  let D = null;
+  const couverte = () => !!document.querySelector('.voile.visible, #bilan.visible');
+  return () => {
+    const L = J.libre;
+    if (!L) return D || LARGE;
+    const q = L.w / Math.max(1, L.h);
+    if (!D) return (D = q < 1.02 ? ETROIT : LARGE);
+    if (couverte()) return D;
+    if (D === ETROIT && q > 1.1) D = LARGE;
+    else if (D === LARGE && q < .95) D = ETROIT;
+    return D;
+  };
+}
+
 const tri = (() => {
-  const ORDRE = () => Object.keys(ANIMAUX);
+  // L'ordre de la réserve est tiré à chaque départ de mission et à « Tout
+  // ressortir » (ordreReserve, dans le modèle). Pris tel qu'il est écrit dans
+  // ANIMAUX, il suivait l'ordre des bacs : un testeur a gagné en rangeant les
+  // animaux dans l'ordre, sans les regarder. Le tirage est paresseux : ce script
+  // s'exécute AVANT celui qui définit ANIMAUX, que rien ne doit lire ici avant
+  // le premier dessin.
+  let ordre = null;
+  const ORDRE = () => ordre || (ordre = ordreReserve());
   const REG = ['zoophage', 'phytophage', 'liquides'];
   const LARGE = { cle:'large', cadre:[-470, -330, 470, 300], R:46, Rb:30,
     reserve:i => [-375 + (i % 6) * 150, -230 + Math.floor(i / 6) * 128],
@@ -2932,12 +3119,7 @@ const tri = (() => {
   const ETROIT = { cle:'etroit', cadre:[-310, -420, 310, 340], R:44, Rb:28,
     reserve:i => [-225 + (i % 4) * 150, -330 + Math.floor(i / 4) * 116],
     bacs:REG.map((r, i) => ({ r, x:-206 + i * 206, y:-10, w:196, h:330 })), col:2, pas:84 };
-  let D = LARGE;
-  function disposer() {
-    const L = J.libre, q = L.w / Math.max(1, L.h);
-    if (D === ETROIT && q > 1.1) D = LARGE; else if (D === LARGE && q < .95) D = ETROIT;
-    return D;
-  }
+  const disposer = choixDisposition(LARGE, ETROIT);
   const pos = {};
   function cibles() {
     const d = disposer(), res = {}, enBac = { zoophage:[], phytophage:[], liquides:[] };
@@ -2959,7 +3141,9 @@ const tri = (() => {
     ambiance:'labo',
     cadre() { const d = disposer(); if (S.peint && S.peint !== d.cle) S.F = 0; return d.cadre; },
     entrer() { for (const k in pos) delete pos[k]; S.bien = classesJustes(); },
-    reinitialiser() { for (const k in pos) delete pos[k]; S.bien = 0; },
+    reinitialiser() { for (const k in pos) delete pos[k]; S.bien = 0; ordre = null; },
+    // « Tout ressortir » : un nouvel ordre ; les médaillons glissent des bacs vers leur nouvelle place
+    melanger() { ordre = null; },
     peindre(F) {
       const d = disposer(); S.peint = d.cle; S.toiles = {};
       for (const b of d.bacs) S.toiles[b.r] = peinte('bac.' + d.cle + '.' + b.r, [b.x - b.w / 2 - 14, b.y - 14, b.x + b.w / 2 + 14, b.y + b.h + 20], F, t => {
@@ -3027,29 +3211,59 @@ const tri = (() => {
    5. L'ATELIER — équiper un animal pour un régime
    ===================================================================== */
 const atelier = (() => {
-  const LARGE = { cle:'large', cadre:[-430, -320, 430, 300], col:6, cw:120, ch:140, plateau:[-410, -120, 820, 250] };
-  const ETROIT = { cle:'etroit', cadre:[-270, -330, 270, 340], col:3, cw:140, ch:150, plateau:[-260, -150, 520, 330] };
-  let D = LARGE;
-  function disposer() {
-    const L = J.libre, q = L.w / Math.max(1, L.h);
-    if (D === ETROIT && q > 1.1) D = LARGE; else if (D === LARGE && q < .95) D = ETROIT;
-    return D;
-  }
-  // la place de la i-ième carte sur n, et sa taille : w, h
-  function carte(i, n) {
-    const d = disposer(), [px, py, pw, ph] = d.plateau;
-    const lignes = Math.max(1, Math.ceil(n / d.col)), k = Math.min(1, (ph - 30) / (lignes * (d.ch + 14)));
-    const ligne = Math.floor(i / d.col), dansLigne = ligne < lignes - 1 ? d.col : n - ligne * d.col;
-    const pas = (d.cw + 14) * k, x = px + pw / 2 + (i % d.col - (dansLigne - 1) / 2) * pas;
+  // En haut, l'animal à équiper (la commande) ; au milieu, le plateau, où l'élève
+  // pose ses outils ; en bas, le tiroir qui les propose. Large : le tiroir sur
+  // une ligne. Étroit (téléphone tenu droit) : deux lignes de trois.
+  const LARGE = { cle:'large', cadre:[-430, -320, 430, 336], col:6, cw:120, ch:136,
+    plateau:[-410, -170, 820, 210], tiroir:[-420, 66, 840, 254] };
+  const ETROIT = { cle:'etroit', cadre:[-270, -330, 270, 384], col:3, cw:140, ch:150,
+    plateau:[-260, -190, 520, 230], tiroir:[-265, 56, 530, 318] };
+  const disposer = choixDisposition(LARGE, ETROIT);
+  // la place de la i-ième carte sur n dans la boîte [px, py, pw, ph], et sa taille
+  function placer(i, n, boite) {
+    const d = disposer(), [px, py, pw, ph] = boite, col = d.col;
+    const lignes = Math.max(1, Math.ceil(n / col)), parLigne = Math.min(n, col);
+    const k = Math.min(1, (ph - 20) / (lignes * (d.ch + 14)), (pw - 10) / (parLigne * (d.cw + 14)));
+    const ligne = Math.floor(i / col), dansLigne = ligne < lignes - 1 ? col : n - ligne * col;
+    const pas = (d.cw + 14) * k, x = px + pw / 2 + (i % col - (dansLigne - 1) / 2) * pas;
     const haut = lignes * (d.ch + 14) * k - 14 * k;
     const y = py + ph / 2 - haut / 2 + d.ch * k / 2 + ligne * (d.ch + 14) * k;
     return [x, y, d.cw * k, d.ch * k];
   }
+  const carte = (i, n) => placer(i, n, disposer().plateau);
+  // le tiroir garde la place de chaque outil, même posé : rien ne se décale
+  const fente = (i, n) => { const [x, y, w, h] = disposer().tiroir; return placer(i, n, [x, y + 40, w, h - 40]); };
+  // une carte : neutre tant qu'on n'a pas essayé ; après l'essai, rouge pour un
+  // outil qui gêne, verte pour tous quand l'animal peut manger ; « vide » : la
+  // place qu'un outil posé laisse dans le tiroir
+  function dessinerCarte(g, c, x, y, w, h, mode) {
+    const u = w / 120;
+    if (mode === 'vide') {
+      g.save(); g.setLineDash([8 * u, 6 * u]); g.strokeStyle = 'rgba(255,230,190,.35)'; g.lineWidth = 2 * u;
+      g.beginPath(); arrondi(x - w / 2, y - h / 2, w, h, 14 * u)(g); g.stroke(); g.restore();
+      return;
+    }
+    g.fillStyle = mode === 'bon' ? 'rgba(20,60,50,.92)' : mode === 'faux' ? 'rgba(70,20,30,.92)' : 'rgba(16,34,62,.95)';
+    g.strokeStyle = mode === 'bon' ? J.rgba(COUL.vert, .8) : mode === 'faux' ? J.rgba(COUL.rouge, .85) : J.rgba(COUL.holo, .45);
+    g.lineWidth = 3 * u;
+    g.beginPath(); arrondi(x - w / 2, y - h / 2, w, h, 14 * u)(g); g.fill(); g.stroke();
+    const bas = 36 * u, img = imageOutil(c), k = Math.min((w - 16 * u) / img.width, (h - bas - 10 * u) / img.height);
+    g.save(); g.beginPath(); arrondi(x - w / 2 + 6 * u, y - h / 2 + 6 * u, w - 12 * u, h - bas - 6 * u, 10 * u)(g); g.clip();
+    g.fillStyle = '#0b1a30'; g.fill();
+    g.drawImage(img, x - img.width * k / 2, y - h / 2 + 6 * u + (h - bas - 6 * u - img.height * k) / 2, img.width * k, img.height * k);
+    g.restore();
+    const nom = OUTILS[c].nom, tn = Math.max((nom.length > 14 ? 12 : 14) * u, 9 / J.cam.e);
+    J.texte(g, nom, x, y + h / 2 - bas / 2, { taille:Math.min(tn, (w - 6 * u) / (nom.length * .52)), couleur:'#fff' });
+    if (mode === 'bon' || mode === 'faux') {
+      g.fillStyle = mode === 'bon' ? COUL.vert : COUL.rouge; g.beginPath(); g.arc(x + w / 2 - 12 * u, y - h / 2 + 12 * u, 13 * u, 0, TAU); g.fill();
+      J.texte(g, mode === 'bon' ? '✓' : '✗', x + w / 2 - 12 * u, y - h / 2 + 13 * u, { taille:16 * u, couleur:'#062018' });
+    }
+  }
   const S = {
     ambiance:'labo',
     cadre() { const d = disposer(); if (S.peint && S.peint !== d.cle) S.F = 0; return d.cadre; },
-    entrer() { S.ok = calc.assort && calc.assort.ok; S.regime = etat.regimeDemande; },
-    reinitialiser() { S.ok = false; S.regime = null; },
+    entrer() { S.vu = etat.verdict; },
+    reinitialiser() { S.vu = null; },
     peindre(F) {
       const d = disposer(); S.peint = d.cle;
       const [px, py, pw, ph] = d.plateau;
@@ -3060,69 +3274,81 @@ const atelier = (() => {
         for (let x = px + 30; x < px + pw; x += 40) tracer(t, g => { g.moveTo(x, py + 10); g.lineTo(x, py + ph - 10); }, 'rgba(120,200,255,.05)', 1);
         for (let y = py + 30; y < py + ph; y += 40) tracer(t, g => { g.moveTo(px + 10, y); g.lineTo(px + pw - 10, y); }, 'rgba(120,200,255,.05)', 1);
       });
+      const [tx, ty, tw, th] = d.tiroir;
+      S.tiroir = peinte('tiroir.' + d.cle, [tx - 16, ty - 16, tx + tw + 16, ty + th + 24], F, t => {
+        const f = arrondi(tx, ty, tw, th, 16);
+        flou(t, 12, 'rgba(0,0,0,.6)', decale(f, 0, 10));
+        modeler(t, f, { fond:degrade(t, 0, ty, 0, ty + th, ['#6e4a2a', '#4a2e18', '#2e1c0e']), trait:'rgba(0,0,0,.7)', te:1.2, ombre:'rgba(0,0,0,.5)', ro:8, rim:'rgba(255,215,160,.35)', rr:5, cote:-1 });
+        const fond = arrondi(tx + 12, ty + 40, tw - 24, th - 52, 10);
+        remplir(t, fond, degrade(t, 0, ty + 40, 0, ty + th, ['#3a2614', '#24160a']));
+        dans(t, fond, () => flou(t, 12, 'rgba(0,0,0,.7)', fond, 10));
+      });
     },
     zones() {
-      const n = etat.panier.length;
-      return etat.panier.map((c, i) => {
-        const [x, y, w, h] = carte(i, n);
-        return { id:'carte-' + c, nom:'Retirer : ' + OUTILS[c].nom, x:x - w / 2, y:y - h / 2, w, h, sur:() => retirerOutil(c) };
+      const z = [], n = etat.panier.length, T = etat.tiroir || [];
+      T.forEach((c, i) => {
+        if (etat.panier.includes(c)) return;
+        const [x, y, w, h] = fente(i, T.length);
+        z.push({ id:'ou-' + c, nom:'Poser : ' + OUTILS[c].nom, x:x - w / 2, y:y - h / 2, w, h, vise:!n, sur:() => poserOutil(c) });
       });
+      etat.panier.forEach((c, i) => {
+        const [x, y, w, h] = carte(i, n);
+        z.push({ id:'carte-' + c, nom:'Retirer : ' + OUTILS[c].nom, x:x - w / 2, y:y - h / 2, w, h, sur:() => retirerOutil(c) });
+      });
+      return z;
     },
     maj() {
       const d = disposer();
       if (S.peint && S.peint !== d.cle) { S.F = 0; J.recadrer(); }
-      const ok = !!(calc.assort && calc.assort.ok);
-      if (ok && !S.ok && S.regime === etat.regimeDemande) { J.popup('Adapté !', COUL.vert, .9); Son.bien(2); J.eclair(.12); }
-      S.ok = ok; S.regime = etat.regimeDemande;
+      // un essai réussi : un éclat, une fois (l'erreur a son son et son explication)
+      if (etat.verdict !== S.vu) { if (etat.verdict && etat.verdict.ok) J.eclair(.12); S.vu = etat.verdict; }
     },
     dessiner(g, t) {
       if (!S.plateau) return;
-      const d = disposer(), r = etat.regimeDemande, [px, py, pw, ph] = d.plateau;
-      // la commande : le régime à équiper
-      const by = d.cadre[1] + 58, bw = Math.min(pw, 640);
+      const d = disposer(), C = COMMANDES[etat.commande] || COMMANDES[0], [px, py, pw, ph] = d.plateau;
+      // la commande : l'animal à équiper, dit par ce qu'il mange — jamais par ses outils
+      const by = d.cadre[1] + 50, bw = Math.min(pw, 640);
       g.fillStyle = 'rgba(11,28,61,.78)'; g.strokeStyle = J.rgba(COUL.holo, .5); g.lineWidth = 2;
-      g.beginPath(); arrondi(-bw / 2, by - 50, bw, 100, 20)(g); g.fill(); g.stroke();
-      iconeRegime(g, r, -bw / 2 + 56, by, 1.05);
-      J.texte(g, 'Il mange ' + { zoophage:'d’autres animaux', phytophage:'des végétaux', liquides:'des liquides' }[r], -bw / 2 + 108, by - 14,
-        { taille:lisible(24, 13), couleur:'#fff', align:'left' });
-      J.texte(g, 'Pose les outils qui lui conviennent', -bw / 2 + 108, by + 20, { taille:lisible(16, 10), couleur:COUL.clair, align:'left', graisse:600 });
-      // les trois régimes déjà équipés
-      ['zoophage', 'phytophage', 'liquides'].forEach((q, i) => {
-        const x = (i - 1) * 64, y = py - 34, fait = etat.vus.equipe[q];
-        g.globalAlpha = fait || q === r ? 1 : .4;
-        iconeRegime(g, q, x, y, .42);
-        if (fait) J.texte(g, '✓', x + 18, y + 12, { taille:lisible(18, 11), couleur:COUL.vert });
+      g.beginPath(); arrondi(-bw / 2, by - 46, bw, 92, 20)(g); g.fill(); g.stroke();
+      iconeRegime(g, C.regime, -bw / 2 + 52, by, .95);
+      // le texte reste lisible quand la caméra recule (bilan ouvert sur téléphone),
+      // mais jamais plus large que son cadre (mesuré à la taille 100, puis mis à l'échelle)
+      const tient = (txt, taille, graisse) => Math.min(taille, (bw - 116) * 100 / J.mesurer(g, txt, J.police(100, graisse)));
+      const sous = 'Choisis ses outils dans le tiroir, puis « Essayer »';
+      J.texte(g, C.qui, -bw / 2 + 100, by - 14, { taille:tient(C.qui, lisible(bw < 600 ? 19 : 22, 12), 800), couleur:'#fff', align:'left' });
+      J.texte(g, sous, -bw / 2 + 100, by + 18, { taille:tient(sous, lisible(15, 10), 600), couleur:COUL.clair, align:'left', graisse:600 });
+      // les trois animaux : celui du moment, ceux déjà équipés
+      COMMANDES.forEach((q, i) => {
+        const x = (i - 1) * 58, y = py - 24, fait = etat.vus.equipe[q.regime];
+        g.globalAlpha = fait || i === etat.commande ? 1 : .4;
+        iconeRegime(g, q.regime, x, y, .38);
+        if (fait) J.texte(g, '✓', x + 16, y + 11, { taille:lisible(17, 11), couleur:COUL.vert });
         g.globalAlpha = 1;
       });
-      J.img(g, S.plateau);
-      const n = etat.panier.length;
-      if (!n) J.texte(g, 'Choisis des outils dans la barre du bas', px + pw / 2, py + ph / 2, { taille:lisible(19, 12), couleur:'rgba(191,239,255,.7)' });
+      J.img(g, S.plateau); J.img(g, S.tiroir);
+      const v = verdictCourant(), n = etat.panier.length;
+      if (!n) J.texte(g, 'Touche un outil du tiroir pour le poser ici', px + pw / 2, py + ph / 2, { taille:lisible(18, 11), couleur:'rgba(191,239,255,.7)' });
       etat.panier.forEach((c, i) => {
-        const [x, y, w, h] = carte(i, n), bon = convient(c, r), u = w / 120;
-        g.fillStyle = bon ? 'rgba(20,60,50,.92)' : 'rgba(70,20,30,.92)';
-        g.strokeStyle = bon ? J.rgba(COUL.vert, .8) : J.rgba(COUL.rouge, .85); g.lineWidth = 3 * u;
-        g.beginPath(); arrondi(x - w / 2, y - h / 2, w, h, 14 * u)(g); g.fill(); g.stroke();
-        const bas = 36 * u, img = imageOutil(c), k = Math.min((w - 16 * u) / img.width, (h - bas - 10 * u) / img.height);
-        g.save(); g.beginPath(); arrondi(x - w / 2 + 6 * u, y - h / 2 + 6 * u, w - 12 * u, h - bas - 6 * u, 10 * u)(g); g.clip();
-        g.fillStyle = '#0b1a30'; g.fill();
-        g.drawImage(img, x - img.width * k / 2, y - h / 2 + 6 * u + (h - bas - 6 * u - img.height * k) / 2, img.width * k, img.height * k);
-        g.restore();
-        const nom = OUTILS[c].nom, tn = Math.max((nom.length > 14 ? 12 : 14) * u, 9 / J.cam.e);
-        J.texte(g, nom, x, y + h / 2 - bas / 2, { taille:Math.min(tn, (w - 6 * u) / (nom.length * .52)), couleur:'#fff' });
-        g.fillStyle = bon ? COUL.vert : COUL.rouge; g.beginPath(); g.arc(x + w / 2 - 12 * u, y - h / 2 + 12 * u, 13 * u, 0, TAU); g.fill();
-        J.texte(g, bon ? '✓' : '✗', x + w / 2 - 12 * u, y - h / 2 + 13 * u, { taille:16 * u, couleur:'#062018' });
+        const [x, y, w, h] = carte(i, n);
+        dessinerCarte(g, c, x, y, w, h, !v ? 'neutre' : v.ok ? 'bon' : v.genants.includes(c) ? 'faux' : 'neutre');
       });
-      // le verdict, comme un tampon
-      if (n) {
-        const v = calc.assort || { ok:false, coherent:true };
-        const vy = py + ph + 50, mot = v.ok ? 'ADAPTÉ' : 'PAS ENCORE', coul = v.ok ? COUL.vert : COUL.orange;
-        g.save(); g.translate(0, vy); g.rotate(-.06);
-        const taille = lisible(30, 15), w = J.mesurer(g, mot, J.police(taille)) + 44;
-        g.strokeStyle = coul; g.lineWidth = 4; g.beginPath(); arrondi(-w / 2, -taille * .85, w, taille * 1.7, 10)(g); g.stroke();
-        J.texte(g, mot, 0, 2, { taille, couleur:coul, lueur:coul });
+      const [tx, ty, tw] = d.tiroir;
+      J.texte(g, 'Le tiroir à outils', tx + tw / 2, ty + 22, { taille:lisible(17, 11), couleur:'#fff3d6' });
+      (etat.tiroir || []).forEach((c, i) => {
+        const [x, y, w, h] = fente(i, etat.tiroir.length);
+        dessinerCarte(g, c, x, y, w, h, etat.panier.includes(c) ? 'vide' : 'neutre');
+      });
+      // le tampon, après un essai seulement, tant que le plateau n'a pas changé ;
+      // à cheval sur le bord bas du plateau : en haut, il cachait le coin (et la
+      // croix rouge) de la dernière carte d'une rangée pleine
+      if (v) {
+        const mot = v.ok ? 'IL PEUT MANGER' : 'IL NE PEUT PAS MANGER', coul = v.ok ? COUL.vert : COUL.orange;
+        g.save(); g.translate(px + pw - 14, py + ph + 2); g.rotate(-.05);
+        const l100 = J.mesurer(g, mot, J.police(100)), taille = Math.min(lisible(16, 10), (pw * .8 - 26) * 100 / l100), w = l100 * taille / 100 + 26;
+        g.fillStyle = 'rgba(6,21,41,.88)'; g.strokeStyle = coul; g.lineWidth = 3;
+        g.beginPath(); arrondi(-w, -taille * .8, w, taille * 1.6, 8)(g); g.fill(); g.stroke();
+        J.texte(g, mot, -w / 2, 1, { taille, couleur:coul, lueur:coul });
         g.restore();
-        const raison = v.ok ? 'Cet animal est adapté à son régime.' : !v.coherent ? 'Un de ces outils ne convient pas à ce régime.' : 'Ils conviennent, mais aucun n’est caractéristique du régime.';
-        J.texte(g, raison, 0, vy + lisible(30, 15) + 8, { taille:lisible(15, 10), couleur:'#eaf6ff', graisse:600 });
       }
     },
   };
@@ -3130,8 +3356,7 @@ const atelier = (() => {
 })();
 
 return { bouche, tri, atelier,
-  imageAnimal:a => url('sp-' + a, () => imageSpecimen(a)),
-  imageOutil:c => url('ou-' + c, () => imageOutil(c)) };
+  imageAnimal:a => url('sp-' + a, () => imageSpecimen(a)) };
 })();
 </script>
 <script>
@@ -3206,7 +3431,10 @@ const OUTILS = {
   pedipalpe:  { nom:'Pédipalpes', groupe:'buccal', signe:null,
                 sert:'Deux pattes courtes, devant la bouche, qui tiennent la proie.' },
   radula:     { nom:'Radula', groupe:'buccal', signe:'phytophage',
-                sert:'Une langue râpeuse couverte de dents minuscules, qui râpe la feuille.' },
+                sert:'Une langue râpeuse couverte de dents minuscules : elle va et vient, et râpe la feuille.' },
+  // le guide SVT 6e : « Radula et mâchoire des escargots » jouent le rôle des dents
+  machoire:   { nom:'Mâchoire cornée', groupe:'buccal', signe:'phytophage',
+                sert:'Une lame dure en croissant, en haut de la bouche : elle coupe un morceau de feuille.' },
 };
 
 /* ---- Les animaux, et ce qu'on trouve dans leur bouche ----
@@ -3234,8 +3462,8 @@ const ANIMAUX = {
               outils:['labre', 'mandibule', 'maxille'],
               mange:'Des feuilles, coupées et broyées.' },
   escargot: { nom:'Escargot', em:'🐌', regime:'phytophage', classe:'Mollusque',
-              outils:['radula'],
-              mange:'Des feuilles tendres, râpées.' },
+              outils:['machoire', 'radula'],
+              mange:'Des feuilles tendres, coupées par sa mâchoire, puis râpées.' },
   moustique:{ nom:'Moustique', em:'🦟', regime:'liquides', classe:'Insecte',
               outils:['stylet'],
               mange:'Du sang, aspiré après avoir percé la peau.' },
@@ -3309,6 +3537,77 @@ function assortimentValide(cles, regime) {
 }
 
 const animauxDuRegime = r => Object.keys(ANIMAUX).filter(a => ANIMAUX[a].regime === r);
+
+// Fisher-Yates : chaque ordre a la même chance
+function brasser(t) {
+  for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = t[i]; t[i] = t[j]; t[j] = x; }
+  return t;
+}
+
+/* ---- Le tri (mission 9) : l'ordre de la réserve ----
+   Tiré au hasard, avec deux règles. Le premier animal écrit (le lion) n'est
+   jamais en tête, et jamais trois animaux du même régime ne se suivent. Sans
+   elles, le hasard retombe parfois sur l'ordre des bacs (une fois sur 5 800
+   environ), et ranger dans l'ordre suffirait de nouveau. En moyenne, moins de
+   deux tirages suffisent. */
+function ordreReserve() {
+  const L = Object.keys(ANIMAUX), r = a => ANIMAUX[a].regime, o = L.slice();
+  for (let essai = 0; essai < 60; essai++) {
+    brasser(o);
+    if (o[0] !== L[0] && !o.some((a, i) => i >= 2 && r(a) === r(o[i - 1]) && r(a) === r(o[i - 2]))) break;
+  }
+  return o;
+}
+
+/* ---- L'atelier (mission 11) : trois animaux à équiper ----
+   Chacun est dit par ce qu'il mange, jamais par ses outils. Le guide parle
+   d'outils pour PRÉLEVER, puis pour CONSOMMER la nourriture : elle demande un
+   ou deux travaux, et chaque travail se fait avec certains outils. Le tiroir
+   propose ces outils parmi d'autres, qui ne conviennent pas : l'élève peut se
+   tromper, et l'essai lui dit pourquoi (retour des testeurs, v4.56.0 : la
+   page menait droit au bon outil). Un outil commun à tous (les incisives du
+   chasseur, le labre) ne gêne pas. Pas de mandibules en cuillère : l'abeille,
+   qui se nourrit de liquides, en a (mission 10), et le modèle les range du
+   côté phytophage. */
+const COMMANDES = [
+  { regime:'zoophage', qui:'Un mammifère qui chasse des rongeurs', nom:'le chasseur de rongeurs',
+    travaux:[{ quoi:'percer et retenir la proie', outils:['canine'] },
+             { quoi:'découper la chair', outils:['carnassiere'] }],
+    tiroir:['canine', 'carnassiere', 'incisive', 'molaire', 'diasteme'] },
+  { regime:'phytophage', qui:'Un mammifère qui broute l’herbe', nom:'le brouteur d’herbe',
+    travaux:[{ quoi:'couper l’herbe', outils:['incisive'] },
+             { quoi:'broyer l’herbe', outils:['molaire'] }],
+    tiroir:['canine', 'carnassiere', 'incisive', 'molaire', 'diasteme'] },
+  { regime:'liquides', qui:'Un insecte qui ne se nourrit que de liquides', nom:'l’insecte mangeur de liquides',
+    travaux:[{ quoi:'aspirer un liquide', outils:['trompe', 'stylet'] }],
+    tiroir:['trompe', 'stylet', 'mandibule', 'labre', 'crochet', 'radula'] },
+];
+
+// L'essai : l'animal ainsi équipé peut-il manger ? Un outil gêne s'il ne
+// convient pas à son régime ; un travail manque si aucun outil posé ne le fait.
+function essayerOutils(cles, C) {
+  const genants = cles.filter(c => !convient(c, C.regime));
+  const manquants = C.travaux.filter(w => !w.outils.some(c => cles.includes(c)));
+  return { ok:cles.length > 0 && !genants.length && !manquants.length, genants, manquants };
+}
+
+// Pourquoi un outil gêne : une phrase sur ce que l'animal mange, toujours
+// vraie, jamais sur ce que l'outil ferait (le diastème ne broie rien).
+function pasPour(cleOutil, regime) {
+  const s = OUTILS[cleOutil] && OUTILS[cleOutil].signe;
+  if (s === 'zoophage') return 'Or il ne chasse pas de proie.';
+  if (s === 'liquides') return 'Or sa nourriture est solide : il n’a rien à aspirer.';
+  return regime === 'liquides' ? 'Or sa nourriture est liquide : rien à couper, à broyer ni à râper.'
+    : 'Or il ne mange pas de végétaux.';
+}
+
+// Le tiroir, mélangé : jamais un outil utile en tête, sans quoi l'élève qui
+// prend la première carte tomberait juste.
+function tiroirMelange(C) {
+  const utile = c => C.travaux.some(w => w.outils.includes(c)), o = C.tiroir.slice();
+  for (let essai = 0; essai < 40; essai++) { brasser(o); if (!utile(o[0])) break; }
+  return o;
+}
 /*__FIN MODELE__*/
 
 /* ============================ Les missions ============================
@@ -3322,9 +3621,19 @@ const classesJustes = () => Object.keys(etat.tri)
   .filter(a => etat.tri[a] === ANIMAUX[a].regime).length;
 // la cible d'une étape : le bouton de l'animal à examiner, tant qu'il n'est pas à l'écran
 const voir = a => e => e.animal === a ? null : 'an-' + a;
-// à l'atelier : le bouton du régime à équiper, mais seulement quand le régime en
-// cours est réussi (sinon la rangée reviendrait au début pendant que l'élève choisit)
-const equiper = r => e => e.regimeDemande === r || !e.vus.equipe[e.regimeDemande] ? null : 'rg-' + r;
+// À l'atelier, le verdict du dernier essai ne vaut que pour le plateau essayé,
+// tel qu'il était (l'ordre des outils n'y change rien).
+const clePlateau = p => p.slice().sort().join();
+const verdictCourant = () => etat.verdict && etat.verdict.cle === clePlateau(etat.panier) ? etat.verdict : null;
+// L'appel va à « Essayer » quand le plateau a changé depuis le dernier essai, à
+// « Animal suivant » quand l'animal est équipé. JAMAIS à un outil : ce serait
+// donner la réponse. Jusqu'en v4.56.0, la rangée du bas glissait jusqu'au bon
+// outil dès qu'on choisissait un régime ; un testeur l'a relevé.
+const aEssayer = e => {
+  const C = COMMANDES[e.commande];
+  if (e.vus.equipe[C.regime]) return COMMANDES.some(q => !e.vus.equipe[q.regime]) ? 'btn-suivant' : null;
+  return e.panier.length && !verdictCourant() ? 'btn-essayer' : null;
+};
 
 const MISSIONS = [
   /* ---- 1. Avec quels outils les zoophages capturent-ils leur proie ? ---- */
@@ -3421,12 +3730,12 @@ const MISSIONS = [
       { t:'Conclus', cible:'btn-tester', ok:e => e.vus.luPhyto },
     ],
     gagne:e => e.vus.luPhyto,
-    indice:'L’escargot n’a qu’une seule pièce : la radula, une langue râpeuse. Touche-la.',
-    retenir:'Des <b>molaires plates</b>, un <b>diastème</b>, des <b>mandibules</b> broyeuses, une <b>radula</b> râpeuse : tous ces outils servent à découper et écraser un végétal. Ils annoncent un régime <b>phytophage</b>, chez un mammifère comme chez un insecte ou un mollusque.',
+    indice:'L’escargot a deux pièces, agrandies dans la petite loupe : en haut, sa mâchoire cornée ; en dessous, sa radula, une langue râpeuse. Touche-les.',
+    retenir:'Des <b>molaires plates</b>, un <b>diastème</b>, des <b>mandibules</b> broyeuses, la <b>mâchoire cornée</b> et la <b>radula</b> râpeuse de l’escargot : tous ces outils servent à couper puis écraser ou râper un végétal. Ils annoncent un régime <b>phytophage</b>, chez un mammifère comme chez un insecte ou un mollusque.',
     qcm:{ q:'Qu’est-ce que la radula de l’escargot ?',
       r:['Une langue râpeuse couverte de dents minuscules',
          'Une dent unique et pointue', 'Un tube pour aspirer'], bonne:0,
-      pourquoi:'L’escargot n’a ni dents ni mandibules : il râpe la feuille avec sa radula, une langue couverte de milliers de petites dents, comme une lime.' } },
+      pourquoi:'L’escargot n’a pas de dents plantées dans des mâchoires, comme le bœuf, ni de mandibules, comme le criquet. Sa mâchoire cornée coupe un morceau de feuille, et sa radula, une langue couverte de milliers de petites dents, le râpe comme une lime.' } },
 
   /* ---- 3. Quels outils pour les aliments liquides ? ---- */
   { titre:'Le moustique pique et aspire',
@@ -3496,17 +3805,16 @@ const MISSIONS = [
       pourquoi:'Le nom ne suffit pas : les mandibules de l’abeille ont la forme d’une cuillère et broient du pollen, celles du criquet coupent des feuilles. Son aliment principal, le nectar, est un liquide aspiré par le tube que forment ses mâchoires et ses lèvres allongées. Pour conclure, on regarde l’outil qui prélève l’aliment principal.' } },
 
   { titre:'Équiper un animal',
-    but:'À toi de choisir les outils. Un régime t’est donné : trouve ce qu’il faut.',
+    but:'Trois animaux ont faim. Choisis dans le tiroir les outils qui leur permettent de manger, puis essaie.',
     scene:'atelier',
     etapes:[
-      // le bouton du régime à choisir clignote, tant qu'il n'est pas choisi
-      { t:'Équipe un zoophage', cible:equiper('zoophage'), ok:e => e.vus.equipe.zoophage },
-      { t:'Équipe un phytophage', cible:equiper('phytophage'), ok:e => e.vus.equipe.phytophage },
-      { t:'Équipe un mangeur de liquides', cible:equiper('liquides'), ok:e => e.vus.equipe.liquides },
+      { t:'Équipe le chasseur de rongeurs', cible:aEssayer, ok:e => e.vus.equipe.zoophage },
+      { t:'Équipe le brouteur d’herbe', cible:aEssayer, ok:e => e.vus.equipe.phytophage },
+      { t:'Équipe l’insecte mangeur de liquides', cible:aEssayer, ok:e => e.vus.equipe.liquides },
       { t:'Conclus', cible:'btn-tester', ok:e => e.vus.luAdaptation },
     ],
     gagne:e => e.vus.luAdaptation,
-    indice:'Touche les outils pour les ajouter. Il faut au moins un outil caractéristique du régime demandé, et aucun outil qui le contredise.',
+    indice:'Demande-toi ce que l’animal doit faire pour manger : percer puis découper une proie, couper puis broyer l’herbe, ou aspirer un liquide. Pose un outil : ton carnet dit à quoi il sert. Ne garde que ceux qui font ce travail.',
     retenir:'On appelle <b>adaptation</b> l’accord entre les outils d’un animal et ce qu’il mange. Des canines chez un mangeur d’herbe ne serviraient à rien ; des molaires plates ne permettraient pas de découper une proie. Chaque régime va avec des outils qui lui conviennent — c’est ce qu’on observe chez tous les animaux.',
     qcm:{ q:'Que veut dire « un animal est adapté à son régime alimentaire » ?',
       r:['Ses outils correspondent à ce qu’il mange',
@@ -3533,7 +3841,8 @@ const LEXIQUE = [
   ['Appareil piqueur-suceur', 'Un stylet qui perce et aspire. Celui du moustique.'],
   ['Appareil lécheur-suceur', 'Des mandibules en cuillère qui broient le pollen, et des mâchoires et des lèvres allongées qui forment un tube aspirateur du nectar. Celui de l’abeille.'],
   ['Trompe', 'Un tube long et souple pour aspirer un liquide. Celle du papillon s’enroule au repos.'],
-  ['Radula', 'La langue râpeuse de l’escargot, couverte de dents minuscules.'],
+  ['Radula', 'La langue râpeuse de l’escargot, couverte de dents minuscules. Elle va et vient, et râpe la feuille.'],
+  ['Mâchoire cornée', 'La lame dure en croissant, en haut de la bouche de l’escargot : elle coupe la feuille, que la radula râpe ensuite.'],
   ['Adaptation', 'L’accord entre les outils d’un animal et ce qu’il mange : chaque outil convient au travail qu’il a à faire.'],
 ];
 
@@ -3551,7 +3860,9 @@ const vusVierge = () => ({
 const vierge = () => ({
   scene:'bouche', animal:'lion', piece:null,
   tri:{}, enMain:null,
-  regimeDemande:'zoophage', panier:[],
+  // l'atelier : l'animal à équiper, son tiroir mélangé, le plateau, le dernier
+  // essai, et les essais ratés (pour la mission, et pour l'animal en cours)
+  commande:0, tiroir:[], panier:[], verdict:null, erreurs:0, erreursIci:0, outilVu:null,
   indiceVu:false, qcmRate:false,
   recompense:false,       // le questionnaire de cette partie est lancé
   vus:vusVierge(),
@@ -3592,6 +3903,14 @@ function reprendre() {
   etat.scene = enLibre() ? 'bouche' : (M.scene || 'bouche');
   etat.animal = animauxDeLaMission()[0] || 'lion';
   etat.etoilesGagnees = 0;
+  if (etat.scene === 'atelier') preparerCommande(0);
+}
+
+// un animal à équiper : plateau vide, tiroir mélangé, compteur d'essais ratés à zéro
+function preparerCommande(i) {
+  etat.commande = i;
+  etat.panier = []; etat.verdict = null; etat.erreursIci = 0; etat.outilVu = null;
+  etat.tiroir = tiroirMelange(COMMANDES[i]);
 }
 
 function passerEnLibre() {
@@ -3619,15 +3938,8 @@ function resoudre() {
   calc = {};
   if (etat.scene === 'bouche' && etat.animal)
     calc.deduit = deduireRegime(ANIMAUX[etat.animal].outils, etat.animal);
-  if (etat.scene === 'atelier')
-    calc.assort = assortimentValide(etat.panier, etat.regimeDemande);
-  memoriser();
+  // à l'atelier, rien ne se juge en posant les outils : seulement à l'essai
   dessiner(); majCarnet(); rendreEtapes(); rendreActions(); verifierProgres();
-}
-
-function memoriser() {
-  if (etat.scene === 'atelier' && calc.assort && calc.assort.ok)
-    etat.vus.equipe[etat.regimeDemande] = true;
 }
 
 /* ========================= Le carnet d’observation ========================= */
@@ -3665,14 +3977,19 @@ function majCarnet() {
       ? 'Ses outils sont rappelés ci-dessus.'
       : 'Touche un animal pour voir ses outils.';
   } else {
-    h += ligne('Régime demandé', REGIMES[etat.regimeDemande].nom);
-    h += ligne('Outils choisis', etat.panier.length);
-    const v = calc.assort || { coherent:true, suffisant:false };
-    h += '<div class="me-sep"></div>';
-    h += '<div class="me-egalite ' + (v.ok ? 'juste' : 'faux') + '"><span class="memb">' +
-      (v.ok ? 'adapté' : !v.coherent ? 'un outil ne convient pas' : 'il manque un outil caractéristique') +
-      '</span></div>';
-    $('me-quoi').textContent = REGIMES[etat.regimeDemande].quoi;
+    // l'atelier : rien qui juge avant l'essai ; seulement à quoi sert l'outil touché
+    h += ligne('Animal', (etat.commande + 1) + ' / ' + COMMANDES.length);
+    h += ligne('Outils posés', etat.panier.length);
+    h += ligne('Essais ratés', etat.erreurs);
+    const v = verdictCourant();
+    if (v) {
+      h += '<div class="me-sep"></div>';
+      h += '<div class="me-egalite ' + (v.ok ? 'juste' : 'faux') + '"><span class="memb">' +
+        (v.ok ? 'il peut manger' : 'il ne peut pas manger') + '</span></div>';
+    }
+    const o = etat.outilVu && OUTILS[etat.outilVu];
+    $('me-quoi').innerHTML = o ? '<b>' + o.nom + '</b> : ' + o.sert
+      : 'Touche un outil du tiroir pour le poser : ton carnet te dira à quoi il sert.';
   }
   z.innerHTML = h;
 }
@@ -3697,24 +4014,9 @@ function rendreOutils() {
       bouton('an-' + a, vignette(SCENES.imageAnimal(a)) + ANIMAUX[a].nom,
         etat.animal === a,
         () => { etat.animal = a; etat.piece = null; rendreOutils(); resoudre(); });
-  } else if (etat.scene === 'atelier') {
-    for (const r in REGIMES)
-      bouton('rg-' + r, '<span class="em">' + REGIMES[r].em + '</span>' + REGIMES[r].nom,
-        etat.regimeDemande === r,
-        () => {
-          etat.regimeDemande = r; etat.panier = []; rendreOutils(); resoudre();
-          // le régime choisi : la rangée glisse jusqu'au premier outil qui le signe
-          const c = Object.keys(OUTILS).find(k => OUTILS[k].signe === r);
-          if (c && $('ou-' + c)) Jeu.montrerBouton($('ou-' + c));
-        });
-    for (const c in OUTILS)
-      bouton('ou-' + c, vignette(SCENES.imageOutil(c)) + OUTILS[c].nom, etat.panier.indexOf(c) >= 0, () => {
-        const i = etat.panier.indexOf(c);
-        if (i >= 0) etat.panier.splice(i, 1); else etat.panier.push(c);
-        rendreOutils(); resoudre();
-      });
   }
-  $('ot-titre').textContent = etat.scene === 'atelier' ? 'Régime, puis outils :' : 'La collection :';
+  // à l'atelier, la rangée reste vide, donc cachée : le tiroir est dans la scène
+  $('ot-titre').textContent = 'La collection :';
   $('outils').hidden = z.children.length === 0;
   z.dataset.cle = cle; z.scrollLeft = sl;
 }
@@ -3730,12 +4032,20 @@ function rendreActions() {
   };
   if (etat.scene === 'tri')
     bouton('btn-vider', '↺ Tout ressortir', 'btn-fantome', () => {
-      etat.tri = {}; etat.enMain = null; resoudre();
+      etat.tri = {}; etat.enMain = null; SCENES.tri.melanger(); resoudre();
     });
-  if (etat.scene === 'atelier')
+  if (etat.scene === 'atelier') {
     bouton('btn-vider', '↺ Vider', 'btn-fantome', () => {
-      etat.panier = []; rendreOutils(); resoudre();
+      if (etat.panier.length) Son.clic();
+      etat.panier = []; resoudre();
     });
+    // « Essayer » tant que l'animal n'est pas équipé, puis « Animal suivant ».
+    // Tous deux en contour : « Conclure » reste le seul bouton plein. Le bilan
+    // d'un essai réussi porte déjà « Animal suivant » : celui-ci se cache tant
+    // que le bilan est ouvert (feuille de style).
+    if (!etat.vus.equipe[COMMANDES[etat.commande].regime]) bouton('btn-essayer', '🍽️ Essayer', 'btn-contour', essayer);
+    else if (COMMANDES.some(q => !etat.vus.equipe[q.regime])) bouton('btn-suivant', 'Animal suivant →', 'btn-contour', commandeSuivante);
+  }
   if (!enLibre()) bouton('btn-tester', '✅ Conclure', '', conclure);
   surbrillerCible();
 }
@@ -3763,10 +4073,58 @@ function toucherPanier(r) {
   if (ANIMAUX[a].regime === r) Son.bien(0); else Son.erreur();
   resoudre();
 }
+// À l'atelier, poser et retirer un outil, c'est chercher : ni verdict ni
+// son juste ou faux. Le carnet dit à quoi sert l'outil touché.
+function poserOutil(c) {
+  if (etat.panier.includes(c)) return;
+  etat.panier.push(c); etat.outilVu = c;
+  Son.clic();
+  resoudre();
+}
 function retirerOutil(c) {
   const i = etat.panier.indexOf(c);
   if (i >= 0) etat.panier.splice(i, 1);
-  rendreOutils(); resoudre();
+  etat.outilVu = c;
+  Son.clic();
+  resoudre();
+}
+
+// « Essayer » : l'animal ainsi équipé peut-il manger ? Un essai raté compte une
+// erreur, une seule par plateau différent : toucher deux fois « Essayer » sans
+// rien changer ne compte pas deux fois. Les erreurs se montrent (carnet, bilan)
+// mais ne coûtent pas d'étoile : l'élève a le droit de se tromper.
+function essayer() {
+  const C = COMMANDES[etat.commande];
+  if (!etat.panier.length) { toast('Pose d’abord au moins un outil sur le plateau.'); return; }
+  const deja = verdictCourant(), v = Object.assign({ cle:clePlateau(etat.panier) }, essayerOutils(etat.panier, C));
+  etat.verdict = v;
+  if (v.ok) { etat.vus.equipe[C.regime] = true; Son.bien(2); }
+  else { if (!deja) { etat.erreurs++; etat.erreursIci++; } Son.erreur(); }
+  const nom = c => '<b>' + OUTILS[c].nom + '</b>';
+  const majuscule = s => s.charAt(0).toUpperCase() + s.slice(1);
+  if (v.ok) {
+    const reste = COMMANDES.some(q => !etat.vus.equipe[q.regime]);
+    montrerBilan('✅', 'Il peut manger', C.qui,
+      C.travaux.map(w => '✓ ' + majuscule(w.quoi) + ' : ' +
+        w.outils.filter(c => etat.panier.includes(c)).map(nom).join(', ') + '.').join('<br>') +
+      '<br>Ses outils font le travail que demande sa nourriture : il est <b>adapté</b> à son régime.' +
+      (reste ? '' : '<br><b>Les trois animaux sont équipés.</b> Touche « Conclure ».'),
+      reste ? 'Animal suivant →' : 'Continuer');
+    if (reste) $('bilan-ok').onclick = commandeSuivante;
+  } else {
+    const lignes = v.genants.map(c => '✗ ' + nom(c) + ' : ' + OUTILS[c].sert + ' ' + pasPour(c, C.regime))
+      .concat(v.manquants.map(w => '✗ Il lui manque un outil pour <b>' + w.quoi + '</b>.'));
+    const suite = v.genants.length && v.manquants.length ? 'Retire ce qui ne lui sert pas, ajoute ce qui manque, puis essaie encore.'
+      : v.genants.length ? 'Retire ce qui ne lui sert pas, puis essaie encore.'
+      : 'Cherche dans le tiroir l’outil qui fait ce travail, puis essaie encore.';
+    montrerBilan('🍽️', 'Il ne peut pas manger', C.qui, lignes.join('<br>') + '<br>' + suite, 'Je corrige');
+  }
+  resoudre();
+}
+function commandeSuivante() {
+  const i = COMMANDES.findIndex(q => !etat.vus.equipe[q.regime]);
+  if (i < 0) return;
+  cacherBilan(); preparerCommande(i); resoudre();
 }
 
 function montrerIndice() {
@@ -3835,7 +4193,7 @@ const BILANS = [
       'Le bœuf et l’escargot : touche toutes leurs pièces.'];
     etat.vus.luPhyto = true;
     return ['🌿', 'Découper, écraser, râper', '',
-      'Molaires plates, mandibules broyeuses, <b>radula</b> râpeuse : trois outils très différents pour un même travail — réduire un végétal. Ils annoncent tous un régime <b>phytophage</b>.']; },
+      'Les molaires plates du bœuf, les mandibules du criquet, la <b>mâchoire cornée</b> et la <b>radula</b> râpeuse de l’escargot : des outils très différents pour un même travail — couper puis réduire un végétal. Ils annoncent tous un régime <b>phytophage</b>.']; },
 
   () => { if (!toutVu('moustique')) return ['🦟', 'Touche son stylet', '',
       'Le moustique n’a qu’une pièce visible : le long tube pointu.'];
@@ -3864,12 +4222,13 @@ const BILANS = [
     return ['🐝', 'Une pièce ne dit pas toujours ce qu’on croit', '',
       'L’abeille a des <b>mandibules</b> comme le criquet, mais en forme de <b>cuillère</b> : elles broient le <b>pollen</b> des fleurs, pas des feuilles. Son aliment principal, le <b>nectar</b>, elle l’aspire avec le <b>tube</b> que forment ses mâchoires et ses lèvres allongées. Pour conclure sur un régime, regarde la <b>forme</b> des outils, et celui qui prélève l’aliment principal.']; },
 
-  () => { const n = Object.keys(etat.vus.equipe).length;
-    if (n < 3) return ['🔧', 'Il reste des régimes à équiper', n + ' régime(s) réussi(s) sur 3',
-      'Change de régime avec les trois premiers boutons, puis choisis les outils qui lui conviennent.'];
+  () => { const n = COMMANDES.filter(C => etat.vus.equipe[C.regime]).length, e = etat.erreurs;
+    if (n < 3) return ['🔧', 'Il reste des animaux à équiper', n + (n > 1 ? ' animaux équipés' : ' animal équipé') + ' sur 3',
+      'Pose ses outils sur le plateau, puis touche « Essayer ». S’il ne peut pas manger, l’essai te dit pourquoi.'];
     etat.vus.luAdaptation = true;
-    return ['🔧', 'L’adaptation', '',
-      'Tu viens de le faire trois fois : à chaque régime correspondent des outils qui lui <b>conviennent</b>. Des canines chez un mangeur d’herbe ne serviraient à rien ; des molaires plates ne découperaient aucune proie. Cet accord entre l’outil et l’aliment s’appelle l’<b>adaptation</b>.']; },
+    return ['🔧', 'L’adaptation',
+      'Trois animaux équipés' + (e ? ', après ' + e + (e > 1 ? ' essais ratés' : ' essai raté') : ' du premier coup'),
+      'Tu viens de le faire trois fois : la nourriture d’un animal demande un travail — percer et découper une proie, couper et broyer l’herbe, aspirer un liquide —, et seuls certains outils savent le faire. Des canines chez un mangeur d’herbe ne serviraient à rien ; des molaires plates ne découperaient aucune proie. Cet accord entre l’outil et l’aliment s’appelle l’<b>adaptation</b>.']; },
 ];
 
 function conclure() {
@@ -3975,6 +4334,10 @@ function cibleEffective() {
 let cibleMontree = '';
 function surbrillerCible() {
   document.querySelectorAll('.appelle').forEach(n => n.classList.remove('appelle'));
+  // deux essais ratés sur le même animal : l'indice se propose. Il coûte une
+  // étoile ; l'élève reste libre de le prendre ou non.
+  if (!enLibre() && etat.scene === 'atelier' && etat.erreursIci >= 2 && !etat.indiceVu &&
+      !etat.vus.equipe[COMMANDES[etat.commande].regime]) $('btn-indice').classList.add('appelle');
   const c = cibleEffective();
   if (!c || !$(c)) { cibleMontree = ''; return; }
   $(c).classList.add('appelle');
@@ -4401,7 +4764,7 @@ const BANQUE = {
     { q:'Qu’est-ce que la radula de l’escargot ?',
       choix:['Une langue râpeuse couverte de dents minuscules',
              'Un crochet à venin', 'Une trompe'], bonne:0, mission:5,
-      expl:"L’escargot n’a ni dents ni mandibules : il râpe la feuille avec sa radula, comme avec une lime." },
+      expl:"L’escargot n’a ni dents ni mandibules : sa mâchoire cornée coupe la feuille, et sa radula la râpe, comme une lime." },
     { q:'Comment appelle-t-on un animal qui mange des végétaux ?',
       choix:['Un phytophage', 'Un zoophage', 'Un prédateur'], bonne:0, mission:3,
       expl:"« Phyto- » désigne la plante. On dit aussi herbivore pour les mammifères qui broutent." },

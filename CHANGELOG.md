@@ -5,6 +5,68 @@ https://github.com/edgboy/ike-simulations/releases
 
 Revenir à une version pour la consulter : `git checkout v1.5.0` (puis `git checkout main` pour revenir au présent).
 
+## v4.57.0 — 2026-12-24
+
+📷 **Le repas de la journée montre la maladie en photo, l'atelier des outils pour manger laisse
+l'élève se tromper, et les téléchargements perdent un quart de leur poids.**
+
+### Le repas de la journée : la maladie en photo
+
+- **Après le diagnostic**, dans les missions « Le kwashiorkor » et « Le marasme », le bilan propose
+  « 📷 Voir la maladie en photo ». Le guide de 6ᵉ fait travailler sur des documents sur ces deux
+  maladies : la simulation montre de vrais enfants, deux pour le kwashiorkor (Burkina Faso, 1982 ;
+  un visage photographié par le CDC en 1970), une pour le marasme (Éthiopie, 2011).
+- **Les photos ont été choisies avec l'équipe** : des enfants habillés et calmes. La légende nomme
+  ce qu'on voit avec les mots du guide (« gros ventre », visage « bouffi », « cheveux
+  clairsemés », muscles fondus, rien d'enflé), puis dit comment l'enfant guérit. Chaque photo
+  porte son auteur, sa licence et sa source.
+- **Rien ne s'ouvre seul** : le bouton clignote tant que la photo n'a pas été vue, et l'élève
+  revient au bilan quand il veut.
+- **Sur un téléphone**, les valeurs écrites au-dessus des jauges de l'assiette se chevauchaient
+  quand le carnet et le bilan étaient ouverts. Elles ne s'écrivent plus quand la place manque : le
+  carnet les donne.
+
+### Les outils pour manger : l'élève a le droit de se tromper
+
+Les retours d'un testeur, mission par mission.
+
+- **Mission 11, l'atelier, est refaite.** Trois animaux ont faim. Chacun est décrit par ce qu'il
+  mange, jamais par ses outils : « un mammifère qui chasse des rongeurs », « un mammifère qui
+  broute l'herbe », « un insecte qui ne se nourrit que de liquides ». L'élève pioche dans un
+  tiroir de cinq ou six outils mélangés, les pose sur un plateau, puis touche « 🍽️ Essayer ».
+  Rien ne le mène à la bonne carte : seul le bouton « Essayer » s'allume.
+- **Un essai raté explique.** Pour chaque outil en trop, à quoi il sert et pourquoi cet animal
+  n'en a pas besoin (« Or il ne mange pas de végétaux. »). Pour chaque travail sans outil :
+  « Il lui manque un outil pour découper la chair. » Un essai réussi dit quel outil fait quel
+  travail. Le carnet compte les essais ratés ; après deux essais ratés sur le même animal,
+  l'indice clignote. Refaire le même essai ne compte pas deux fois.
+- **Mission 9, le tri** : les douze animaux arrivent dans un ordre tiré au hasard, à chaque
+  départ et à « Tout ressortir ». Le lion n'est jamais le premier, et jamais trois animaux du
+  même régime ne se suivent : les ranger dans l'ordre ne suffit plus.
+- **Mission 6, l'escargot, est redessiné** d'après l'achatine, l'escargot géant des marchés, sur
+  une écorce : rien autour de lui ne trahit son régime. La loupe montre ses deux outils, ceux que
+  cite le guide : la mâchoire cornée, nouvelle pièce à toucher, qui coupe la feuille, et la
+  radula, qui la râpe. L'indice, la question, le bilan, le quiz et le lexique suivent.
+- **Sur un petit téléphone** (360 × 640), l'atelier se croyait à l'étroit et serrait ses cartes
+  à 44 px. Il prend maintenant la disposition qui lui laisse le plus de place : 49 px.
+- **Les animations demandées par les testeurs** : la fiche technique pour l'équipe qui les
+  fournit est dans `docs/animations-outils-pour-manger.md` (formats, dimensions, poids, droits,
+  priorités). La fenêtre « Voir en action » sera écrite à l'arrivée des premiers clips.
+
+### Des téléchargements plus légers
+
+- **Chaque version téléchargeable embarquait ses polices deux fois.** Elle ne les embarque plus
+  qu'une fois : 106 Ko de moins par fichier, et 5,6 Mo au lieu de 7,5 pour les dix-neuf
+  simulations. Le rendu des polices a été comparé au pixel près : rien ne change, sauf la mention
+  « / il faut … » sous les jauges de la lampe de poche, qui prend enfin la graisse prévue.
+- **En ligne aussi**, chaque page charge deux fichiers de polices au lieu de quatre : 81 Ko de
+  moins au premier passage.
+
+### Tous respirent
+
+- **Sur un vieux téléphone Android** (navigateur antérieur à Chrome 99), la maquette du corps
+  humain s'arrêtait sur une erreur au premier dessin. Elle se peint maintenant.
+
 ## v4.56.0 — 2026-12-24
 
 🔦 **La lampe de poche passe au style jeu, et le repas de la journée suit les retours d'un testeur.**

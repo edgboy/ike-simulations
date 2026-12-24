@@ -112,6 +112,10 @@ Règles d'or :
 - l'**indice** dit *comment*, le **diagnostic** dit *pourquoi ça bloque* — deux choses différentes ;
 - la **leçon** (tableau `LECONS`, une entrée par mission) pose le vocabulaire *avant* de manipuler ;
 - séquence type : notion nouvelle → manipulation guidée → variation → défi final ;
+- toute **liste à classer ou à choisir est mélangée** à chaque départ et à chaque « recommencer »,
+  avec des contraintes : jamais la réponse évidente en premier, jamais une longue série de la
+  même catégorie. Sinon l'élève gagne en rangeant dans l'ordre (retour d'un testeur sur le tri
+  des régimes). Le test du modèle vérifie ces contraintes sur des milliers de tirages ;
 - l'état n'est pas effacé entre missions quand la continuité a du sens.
 
 ### Étape 5 — Le panneau 📐 et le lexique
@@ -223,8 +227,15 @@ fichier absent et retombe sur les polices du système.
 `outils/autonomiser.js` produit donc, dans `telechargement/`, une version **réellement autonome**
 de chaque simulation :
 
-- les polices y sont embarquées en `data:` — les quatre `@font-face` ne pointent en fait que vers
-  **deux** fichiers, `baloo2-700` et `-800` étant identiques, `inter-400` et `-600` aussi ;
+- les polices y sont embarquées en `data:`, **une seule fois chacune**. `assets/polices.css` n'a
+  qu'un `@font-face` par famille : ce sont des polices **variables**, un fichier couvre toutes les
+  graisses, et la plage (`font-weight:700 800`) laisse le navigateur régler la graisse demandée.
+  Jusqu'à v4.56.0, quatre `@font-face` pour deux fichiers identiques deux à deux faisaient
+  embarquer chaque police deux fois : 106 Ko de trop dans chaque fichier ;
+- les **médias** de la simulation (photos, animations) sont rangés dans son dossier `medias/` et
+  appelés par une chaîne entre guillemets, `'medias/nom.ext'`. En ligne, ils ne se chargent que
+  lorsque l'élève les ouvre ; la version téléchargeable les embarque en `data:`. Une référence
+  construite autrement (gabarit, concaténation) arrête l'outil ;
 - le lien « retour au catalogue » est réécrit vers l'adresse du site, puisqu'il ne mène nulle part
   depuis un dossier de téléchargement ;
 - l'outil **échoue** s'il reste la moindre référence `../../` : c'est le garde-fou ;
@@ -472,9 +483,12 @@ coupé. Les autres simulations gardent la règle du README.
 - **Le téléphone en portrait a sa propre disposition.** On y entre quand la place libre a un
   rapport largeur/hauteur inférieur à 0,95 ; on n'en sort qu'au-dessus de 1,1. Sans cet écart, un
   clavier qui s'ouvre ou une barre d'adresse qui se replie fait osciller la mise en page. La scène
-  retient la disposition qu'elle a peinte et repeint si elle change. Dans la lampe de poche, la
-  décision ne se reprend que si l'écran lui-même change de taille : le bilan qui s'ouvre ne fait
-  plus basculer la lampe.
+  retient la disposition qu'elle a peinte et repeint si elle change. Le bilan qui s'ouvre réduit
+  la place libre : la disposition ne bouge pas tant qu'un bilan ou une fenêtre couvre la scène
+  (`choixDisposition` dans « Les outils pour manger »). Mais ne figez pas le choix à la première
+  mesure : elle tombe avant que le carnet ne s'affiche, et un petit téléphone (360 × 640) se
+  croyait alors en portrait dans une place en réalité large. La lampe de poche fige encore son
+  choix jusqu'au prochain changement de taille de l'écran.
 - **Les décors débordent du cadre et s'estompent** sur les bords (`estomper`) : un écran plus
   large que prévu ne montre jamais une coupure nette.
 - **Rien ne sort de la place libre.** Retour sur la lampe de poche : l'établi filait sous les
@@ -503,8 +517,22 @@ coupé. Les autres simulations gardent la règle du README.
   du criquet, puis observer au microscope les outils des mangeurs de liquides. Dans la simulation,
   les crânes sont donc posés sur un socle de collection. Les petits animaux sont vus dans un champ
   rond éclairé, avec une bague de métal, comme sous une loupe binoculaire ou un microscope.
-- **Une étape peut désigner une cible qui dépend de l'état** : `cible: e => …`. Dans la
-  mission 11 des régimes, le bouton du régime à choisir clignote tant qu'il n'est pas choisi.
+- **Une vraie photo de personne** (un enfant malade dans « Le repas de la journée ») se choisit
+  avec l'équipe : une personne habillée et calme, jamais une image choquante. Sa légende ne dit que
+  ce que la source en dit et ce qu'on voit sur l'image, avec les mots du guide. Licence vérifiée à
+  la source, crédit complet (auteur, licence et son lien, source, « image réduite »). Elle ne
+  s'ouvre jamais seule : un bouton du bilan la propose. La visionneuse du repas (`PHOTOS`,
+  `ouvrirPhotos`) sert de modèle.
+- **Une étape peut désigner une cible qui dépend de l'état** : `cible: e => …`. Mais une cible
+  ne désigne **jamais une réponse**, seulement un bouton d'action (« Essayer », « Animal
+  suivant »). Dans l'ancienne mission 11 des régimes, toucher le régime faisait clignoter l'outil
+  attendu : l'élève ne pouvait plus se tromper, donc plus apprendre (retour d'un testeur). Une
+  mission où l'on compose une réponse se joue par essais : l'essai raté dit ce qui gêne et ce qui
+  manque, en parlant de l'animal (« Or il ne mange pas de végétaux. ») ; le même essai refait ne
+  compte qu'une fois.
+- **Le script des scènes s'exécute avant le script principal.** Une scène ne lit les tables du
+  modèle (`ANIMAUX`, `COMMANDES`) qu'au moment de peindre ou de répondre, jamais à sa création :
+  à ce moment-là, elles n'existent pas encore.
 - **Étoiles** : chaque mission en rapporte `max(1, 3 − indice vu − quiz raté)`. Elles sont
   gardées dans `etat.etoiles` et montrées dans la liste des missions.
 

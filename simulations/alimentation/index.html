@@ -596,6 +596,33 @@ main > * { pointer-events:auto; }
 }
 /* ▲ fin du thème jeu */
 </style>
+<style>
+/* ---- Propre au repas : la maladie en photo, depuis le bilan du kwashiorkor et du marasme ---- */
+#bilan .actions.deux { flex-wrap:wrap; }
+#bilan .actions.deux .btn { flex:1 1 auto; }
+/* son propre appel : surbrillerCible() retire « appelle » à tout ce qui n'est pas la cible de l'étape */
+#bilan-photos.a-voir, #ph-suiv.a-voir { animation:appelOutil 1.4s infinite; }
+#v-photos .carte-modale { max-width:500px; }
+.ph-intro { font-size:14px; line-height:1.55; color:var(--texte-doux); margin:0 0 10px; }
+.ph-intro b { color:#fff; }
+.ph-cadre { margin:0 0 6px; border-radius:16px; overflow:hidden; background:rgba(0,0,0,.35); border:1px solid var(--bord); }
+.ph-cadre img { display:block; width:100%; height:auto; max-height:min(58vh, 560px); object-fit:contain; }
+.ph-lieu { font-size:12.5px; line-height:1.45; color:var(--texte-doux); margin:0 0 10px; }
+.ph-voir { font-family:var(--font-display); font-weight:800; font-size:15.5px; color:#fff; margin:0 0 3px; }
+.ph-signes { margin:0 0 10px; padding-left:20px; font-size:14px; line-height:1.5; color:var(--texte); }
+.ph-signes li { margin:2px 0; }
+.ph-signes li::marker { color:var(--rouge); }
+.ph-signes b { color:var(--rouge); }
+.ph-nav { display:flex; align-items:center; gap:8px; margin:0 0 10px; }
+.ph-nav .btn { flex:1 1 0; min-height:40px; font-size:14.5px; padding:0 10px; }
+.ph-compte { flex:none; min-width:42px; text-align:center; font-size:13px; color:var(--texte-doux); }
+.ph-fin { font-size:14px; line-height:1.55; margin:0 0 10px; padding:9px 12px; border-radius:12px; color:var(--texte);
+  background:rgba(109,255,176,.08); border:1px solid rgba(109,255,176,.32); }
+.ph-fin b { color:var(--vert); }
+.ph-credit { font-size:11px; line-height:1.5; color:var(--texte-doux); margin:0 0 12px; }
+.ph-credit a { color:var(--cyan); }
+.ph-manque { padding:48px 16px; text-align:center; font-size:14px; line-height:1.5; color:var(--texte-doux); }
+</style>
 </head>
 <body>
 <canvas id="plan" role="img"
@@ -742,6 +769,9 @@ main > * { pointer-events:auto; }
 
 <div class="voile" id="v-qcm"><div class="carte-modale" id="qcm-carte"></div></div>
 <div class="voile" id="v-passage"><div class="carte-modale" id="passage-carte"></div></div>
+<div class="voile" id="v-photos">
+  <div class="carte-modale" id="photos-carte" role="dialog" aria-modal="true" aria-labelledby="ph-titre"></div>
+</div>
 
 <!-- ▼ MODE TESTEUR — bloc commun posé par outils/testeur.js, ne pas le modifier ici -->
 <script>
@@ -1132,6 +1162,13 @@ function peinte(cle, boite, F, peindre) {
    ========================================================================== */
 
 const Anatomie = (() => {
+// roundRect manque avant Chrome 99 et Safari 16 (vieux téléphones Android) :
+// sans lui, la maquette ne se peignait pas. On trace alors l'arrondi soi-même.
+const rectRond = (g, x, y, w, h, r) => {
+  if (g.roundRect) return g.roundRect(x, y, w, h, r);
+  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+};
 /* ---- La tête ---- */
 /* ==========================================================================
    LA TÊTE
@@ -1568,8 +1605,8 @@ function peindreFond(F, entier) {
       }
     }
     for (let y = -150; y < 460; y += 27) {
-      remplir(t, g2 => g2.roundRect(-14, y, 28, 21, 8), 'rgba(225,200,170,.18)');
-      remplir(t, g2 => g2.roundRect(-12, y + 21, 24, 6, 3), 'rgba(150,170,185,.1)');
+      remplir(t, g2 => rectRond(g2, -14, y, 28, 21, 8), 'rgba(225,200,170,.18)');
+      remplir(t, g2 => rectRond(g2, -12, y + 21, 24, 6, 3), 'rgba(150,170,185,.1)');
     }
     volume(t, OUVERTURE, 'rgba(15,0,0,.6)', 20, 30);
   });
@@ -1879,7 +1916,7 @@ function peindreTrachee(F) {
     for (let u = 0.2; u < 0.9; u += 0.12) {
       const p = bez(b, u), q = bez(b, u + 0.01);
       g.save(); g.translate(p[0], p[1]); g.rotate(Math.atan2(q[1] - p[1], q[0] - p[0]));
-      remplir(t, g2 => g2.roundRect(-1.5, -6, 3, 12, 1.5), 'rgba(240,228,210,.45)');
+      remplir(t, g2 => rectRond(g2, -1.5, -6, 3, 12, 1.5), 'rgba(240,228,210,.45)');
       g.restore();
     }
     tracer(t, decale(tr, 0, 3.5), 'rgba(90,40,35,.3)', 4);
@@ -1895,7 +1932,7 @@ function peindreTrachee(F) {
   }
   g.restore();
   // la trachée : un tube tenu ouvert par des anneaux de cartilage
-  const TUBE = g2 => g2.roundRect(-11, -188, 22, 88, 6);
+  const TUBE = g2 => rectRond(g2, -11, -188, 22, 88, 6);
   remplir(t, TUBE, TRACHEE);
   dans(t, TUBE, () => {
     for (let y = -184; y < -104; y += 7.5) {
@@ -1926,8 +1963,8 @@ function peindreTrachee(F) {
     brillance(t, 16, -182, 3, 5, -0.2, 0.25);
   });
   // larynx : le cartilage en bouclier (« pomme d'Adam »), puis l'anneau du cricoïde
-  remplir(t, g2 => g2.roundRect(-13, -194, 26, 8, 3.5), '#e6d6bd');
-  tracer(t, g2 => g2.roundRect(-13, -194, 26, 8, 3.5), 'rgba(100,70,50,.5)', 1);
+  remplir(t, g2 => rectRond(g2, -13, -194, 26, 8, 3.5), '#e6d6bd');
+  tracer(t, g2 => rectRond(g2, -13, -194, 26, 8, 3.5), 'rgba(100,70,50,.5)', 1);
   const larynx = g2 => {
     g2.moveTo(-21, -226); g2.lineTo(-7, -224); g2.lineTo(0, -215); g2.lineTo(7, -224); g2.lineTo(21, -226);
     g2.bezierCurveTo(21, -206, 14, -197, 0, -194);
@@ -3503,11 +3540,19 @@ const assiette = (() => {
       // le diagnostic, sur la nappe
       const d = calc.diag;
       if (d) J.texte(g, d.titre, P.x, D.titre, { taille:tx, couleur:d.cle === 'equilibre' ? COUL.vert : (d.cle === 'kwashiorkor' || d.cle === 'marasme') ? '#ff6b81' : COUL.or });
-      JAUGES.forEach((j, i) => dessinerJauge(g, j, D.jx[i], S.niveaux[j.cle], t));
+      // Les valeurs au-dessus des jauges ne s'écrivent que si elles tiennent côte à
+      // côte. Sur un téléphone, carnet et bilan ouverts, la scène rétrécit tant que
+      // « 2984 kcal » mordait sur la jauge voisine ; le carnet donne déjà ces valeurs.
+      // Largeurs mesurées à la taille 100, puis à la règle de trois : la taille suit
+      // le zoom, et chaque taille nouvelle remplirait le cache des largeurs.
+      const tv = lisible(17, 11), vals = JAUGES.map(j => j.val());
+      const larg = vals.map(v => J.mesurer(g, v, J.police(100)) * tv / 100);
+      const tiennent = larg.every((l, i) => !i || (larg[i - 1] + l) / 2 + tv * .4 <= D.jx[i] - D.jx[i - 1]);
+      JAUGES.forEach((j, i) => dessinerJauge(g, j, D.jx[i], S.niveaux[j.cle], t, tiennent ? vals[i] : null, tv));
     },
   };
 
-  function dessinerJauge(g, j, x, part, t) {
+  function dessinerJauge(g, j, x, part, t, valeur, tv) {
     const w = 36, plein = clamp(part / MAX, 0, 1);
     J.sprite(g, J.lueur(j.coul), x, Y1 + 26, 110, .4, true, .3);
     g.fillStyle = '#1b2b3f'; g.beginPath(); g.ellipse(x, Y1 + 26, 30, 7, 0, 0, TAU); g.fill();
@@ -3536,7 +3581,7 @@ const assiette = (() => {
     g.save(); g.translate(x - w / 2 - tn * .75, Y1 - 6); g.rotate(-Math.PI / 2);
     J.texte(g, j.nom, 0, 0, { taille:tn, couleur:j.coul, align:'left' });
     g.restore();
-    J.texte(g, j.val(), x, Y0 - 20, { taille:lisible(17, 11), couleur:'#eaf6ff' });
+    if (valeur) J.texte(g, valeur, x, Y0 - 20, { taille:tv, couleur:'#eaf6ff' });
     if (part >= .8) {
       J.sprite(g, J.lueur(COUL.vert), x, Y0 - 50, 60, .5 + .15 * Math.sin(t * 4), true);
       J.texte(g, '✓', x, Y0 - 50, { taille:lisible(24, 14), couleur:COUL.vert });
@@ -4527,6 +4572,7 @@ const vusVierge = () => ({
   dent:{},                   // parties de la dent déjà touchées
   essaiFroid:false, vuAbsorption:false, carieVue:false, brossageVu:false,
   vuKwash:false, vuMarasme:false,
+  photos:{},                 // les maladies déjà vues en photo : leur bouton ne clignote plus
   luIode:false, luSucres:false, luProteines:false, luLipides:false, luMelange:false,
   luGroupes:false, luEquilibre:false, luKwash:false, luMarasme:false,
   luTrajet:false, luSoluble:false, luAbsorption:false, luDent:false,
@@ -4909,14 +4955,16 @@ const BILANS = [
         : '') + 'Il faut <b>beaucoup d’énergie</b> et <b>très peu de protéines</b> : vide l’assiette, mets du <b>gari</b> en quantité et un peu d’<b>huile</b>, mais aucun bâtisseur.'];
     etat.vus.luKwash = true;
     return ['🩺', 'Le kwashiorkor', '',
-      'Assez d’<b>énergie</b>, pas assez de <b>protéines</b>. L’enfant mange à sa faim, son ventre est plein — et pourtant son corps ne peut plus se construire. Une part de niébé, de poisson ou d’œuf par repas l’évite.']; },
+      'Assez d’<b>énergie</b>, pas assez de <b>protéines</b>. L’enfant mange à sa faim, son ventre est plein — et pourtant son corps ne peut plus se construire. Une part de niébé, de poisson ou d’œuf par repas l’évite.',
+      { photos:'kwashiorkor' }]; },
 
   () => { const d = calc.diag;
     if (d.cle !== 'marasme' && !etat.vus.luMarasme) return ['🤔', 'Ce n’est pas encore ce cas-là', '',
       'Vide l’assiette et ne remets presque rien : il faut que <b>tout</b> manque à la fois.'];
     etat.vus.luMarasme = true;
     return ['🩺', 'Le marasme', '',
-      'Ici, ni l’énergie ni les protéines ne suffisent : l’enfant maigrit sans arrêt. La différence est utile : dans le <b>kwashiorkor</b>, c’est la <b>qualité</b> qui manque ; dans le <b>marasme</b>, c’est la <b>quantité</b>.']; },
+      'Ici, ni l’énergie ni les protéines ne suffisent : l’enfant maigrit sans arrêt. La différence est utile : dans le <b>kwashiorkor</b>, c’est la <b>qualité</b> qui manque ; dans le <b>marasme</b>, c’est la <b>quantité</b>.',
+      { photos:'marasme' }]; },
 
   () => { if (etat.etape < 4) return ['🤔', 'Le trajet n’est pas fini', '',
       'Touche <b>Avancer</b> jusqu’au gros intestin, et lis à chaque organe ce qui s’y passe.'];
@@ -4951,8 +4999,8 @@ function conclure() {
   const b = $('btn-tester'); if (b) b.classList.remove('appelle');
   const f = BILANS[etat.mission];
   if (!f) return;
-  const [em, titre, objectif, phrase] = f();
-  montrerBilan(em, titre, objectif, phrase);
+  const [em, titre, objectif, phrase, plus] = f();
+  montrerBilan(em, titre, objectif, phrase, null, plus);
   resoudre();
   // Une mission gagnée mène TOUJOURS au questionnaire par le bouton du bilan, même
   // si elle l'a déjà été plus tôt dans la partie. Sans cela, « Conclure » puis
@@ -4974,22 +5022,124 @@ function fermerBilan() {
   cacherBilan();
   if (qcmEnAttente) { qcmEnAttente = false; setTimeout(ouvrirQcm, 180); }
 }
-function montrerBilan(em, titre, objectif, phrase, suite) {
+// plus : ce que le bilan offre en plus (facultatif). { photos:'kwashiorkor' }
+// y ajoute « Voir la maladie en photo ».
+function montrerBilan(em, titre, objectif, phrase, suite, plus) {
   const b = $('bilan');
+  const photos = plus && PHOTOS[plus.photos] ? plus.photos : null;
   b.innerHTML =
     '<div class="verdict"><span class="em">' + em + '</span><h3>' + titre + '</h3>' +
     '<button class="reduire" id="bilan-x" aria-label="Réduire">✕</button></div>' +
     (objectif ? '<div class="objectif">' + objectif + '</div>' : '') +
     '<p class="phrase">' + phrase + '</p>' +
-    // C'est la seule action de la modale : elle doit ressembler à un bouton.
+    // C'est l'action principale de la modale : elle doit ressembler à un bouton.
     // En `btn-fantome`, fond transparent sur le fond du bilan, elle passait
-    // pour du texte cliquable — pas pour un appel à agir.
-    '<div class="actions"><button class="btn" id="bilan-ok">' +
-      (suite || 'Continuer') + '</button></div>';
+    // pour du texte cliquable — pas pour un appel à agir. La photo, quand il y
+    // en a une, passe avant et clignote (classe a-voir) tant que l'élève ne l'a
+    // pas ouverte : elle ne s'ouvre jamais seule.
+    '<div class="actions' + (photos ? ' deux' : '') + '">' +
+    (photos ? '<button class="btn btn-contour' + (etat.vus.photos[photos] ? '' : ' a-voir') +
+      '" id="bilan-photos">📷 Voir la maladie en photo</button>' : '') +
+    '<button class="btn" id="bilan-ok">' + (suite || 'Continuer') + '</button></div>';
   b.classList.add('visible');
   $('atelier').classList.add('avec-bilan');
   $('bilan-x').onclick = fermerBilan;
   $('bilan-ok').onclick = fermerBilan;
+  if (photos) $('bilan-photos').onclick = () => ouvrirPhotos(photos);
+}
+
+/* ============= La maladie en photo (bilans du kwashiorkor et du marasme) =============
+   Le guide de 6e fait travailler sur des « documents sur diverses maladies
+   d'origine alimentaire : kwashiorkor, marasme » (activité 4). Le bilan propose
+   donc de voir la maladie sur de vraies photos d'enfants. Elles ont été choisies
+   avec l'équipe : des enfants habillés et calmes. La légende nomme ce qu'on voit
+   avec les mots du guide (« bouffie », « gros ventre », « cheveux clairsemés »,
+   « cassants »), et ne dit d'une photo que ce que sa source en dit. Les fichiers
+   sont dans le dossier medias de la simulation : en ligne, ils ne se chargent
+   qu'à l'ouverture ; la version téléchargeable les embarque. Licences vérifiées
+   sur Wikimedia Commons le 24/12/2026 ; photos réduites et réencodées en WebP. */
+const PHOTOS = {
+  kwashiorkor: {
+    titre:'📷 Le kwashiorkor, en vrai',
+    intro:'Ce sont de vraies photos d’enfants malades. Observe ce que le manque de <b>protéines</b> fait à leur corps.',
+    fin:'Nourri avec des <b>bâtisseurs</b> à chaque repas — niébé, soja, arachide, poisson, œuf —, l’enfant va mieux en quelques semaines.',
+    images:[
+      { src:'medias/kwashiorkor-burkina-1982.webp', l:420, h:630,
+        alt:'Une fillette debout sur le seuil d’une maison. Son ventre est très gonflé ; ses bras et ses jambes sont minces.',
+        lieu:'Burkina Faso, 1982.',
+        signes:['un <b>gros ventre</b>, très gonflé', 'des bras et des jambes <b>minces</b>'],
+        credit:'Photo : Fred van der Kraaij, collection de l’ASC Leiden', licence:'CC BY-SA 4.0',
+        lienLicence:'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
+        source:'https://commons.wikimedia.org/wiki/File:ASC_Leiden_-_F._van_der_Kraaij_Collection_-_21_-_059_-_Une_fille_avec_un_ventre_gonfl%C3%A9_nu_-_Boucle_du_Mouhoun,_Burkina_Faso,_1982.tif' },
+      { src:'medias/kwashiorkor-visage-1970.webp', l:420, h:630,
+        alt:'Le visage d’une petite fille. Ses joues sont gonflées, ses cheveux clairs et clairsemés, les coins de sa bouche abîmés.',
+        lieu:'1970. Une photo de la bibliothèque d’images médicales du CDC, l’agence de santé des États-Unis.',
+        signes:['un visage <b>bouffi</b> : les joues sont gonflées d’eau', 'des <b>cheveux clairsemés</b>, pâles et cassants',
+                'les coins de la bouche abîmés : il lui manque aussi des vitamines'],
+        credit:'Photo : CDC (Centers for Disease Control and Prevention), Public Health Image Library, n° 6180',
+        licence:'domaine public', lienLicence:null,
+        source:'https://commons.wikimedia.org/wiki/File:Kwashiorkor_6180.jpg' },
+    ] },
+  marasme: {
+    titre:'📷 Le marasme, en vrai',
+    intro:'C’est une vraie photo d’une enfant malade. Observe ce que le manque de <b>tout</b> — énergie et protéines — fait à son corps.',
+    fin:'Soigné dans un centre de santé, puis nourri peu à peu en quantité suffisante, l’enfant reprend du poids.',
+    images:[
+      { src:'medias/marasme-ethiopie-2011.webp', l:480, h:407,
+        alt:'Une fillette très maigre, assise sur une natte dans une tente de soins. Ses bras et ses jambes sont très minces.',
+        lieu:'Éthiopie, camp de Dolo Ado, 2011. Elle est soignée par Médecins sans frontières.',
+        signes:['un corps <b>très maigre</b> : ses muscles ont fondu', 'des bras et des jambes <b>très minces</b>',
+                'un visage creusé', '<b>rien n’est enflé</b>, ni les pieds ni le visage : c’est la différence avec le kwashiorkor'],
+        credit:'Photo : Cate Turton / Department for International Development (DFID)', licence:'CC BY 2.0',
+        lienLicence:'https://creativecommons.org/licenses/by/2.0/deed.fr',
+        source:'https://commons.wikimedia.org/wiki/File:A_malnourished_child_in_an_MSF_treatment_tent_in_Dolo_Ado.jpg' },
+    ] },
+};
+let vision = null;                  // { cle, n } : la maladie montrée, la photo affichée
+function ouvrirPhotos(cle) {
+  vision = { cle, n:0 };
+  etat.vus.photos[cle] = true;
+  const b = $('bilan-photos'); if (b) b.classList.remove('a-voir');
+  rendrePhotos();
+  ouvrir('v-photos');
+  $('ph-fermer').focus();
+}
+// navigation : vrai quand l'élève passe d'une photo à l'autre (la fenêtre garde
+// alors son défilement) ; à l'ouverture, elle repart du haut.
+function rendrePhotos(navigation) {
+  const P = PHOTOS[vision.cle], im = P.images[vision.n], nb = P.images.length;
+  const lien = (href, txt) => '<a href="' + href + '" target="_blank" rel="noopener">' + txt + '</a>';
+  const c = $('photos-carte');
+  c.innerHTML =
+    '<button class="fermer-x" id="ph-fermer" data-ferme="v-photos" aria-label="Fermer">✕</button>' +
+    '<h2 id="ph-titre">' + P.titre + '</h2>' +
+    '<p class="ph-intro">' + P.intro + '</p>' +
+    '<div class="ph-cadre"><img src="' + im.src + '" width="' + im.l + '" height="' + im.h + '" alt="' + im.alt + '"></div>' +
+    '<p class="ph-lieu">' + im.lieu + '</p>' +
+    '<p class="ph-voir">Ce que tu peux voir :</p>' +
+    '<ul class="ph-signes">' + im.signes.map(s => '<li>' + s + '</li>').join('') + '</ul>' +
+    (nb > 1 ? '<div class="ph-nav">' +
+      '<button class="btn btn-contour" id="ph-prec"' + (vision.n ? '' : ' disabled') + '>← Précédente</button>' +
+      '<span class="ph-compte">' + (vision.n + 1) + ' / ' + nb + '</span>' +
+      '<button class="btn btn-contour' + (vision.n < nb - 1 ? ' a-voir' : '') + '" id="ph-suiv"' +
+        (vision.n < nb - 1 ? '' : ' disabled') + '>Suivante →</button></div>' : '') +
+    '<p class="ph-fin">' + P.fin + '</p>' +
+    '<p class="ph-credit">' + im.credit + ' · ' + (im.lienLicence ? lien(im.lienLicence, im.licence) : im.licence) +
+      ' · image réduite · ' + lien(im.source, 'source') + '</p>' +
+    '<button class="btn btn-large" data-ferme="v-photos">Retour au bilan</button>';
+  // hors ligne, sur le site, une photo jamais ouverte ne peut pas se charger
+  const img = c.querySelector('img');
+  img.onerror = () => { img.parentNode.innerHTML =
+    '<div class="ph-manque">La photo n’a pas pu s’afficher : il faut une connexion à internet. ' +
+    'La version téléchargeable de la simulation, elle, contient les photos.</div>'; };
+  const aller = d => {
+    vision.n += d; rendrePhotos(true);
+    const s = $('ph-suiv'), p = $('ph-prec');
+    (s && !s.disabled ? s : p).focus();
+  };
+  if ($('ph-prec')) $('ph-prec').onclick = () => aller(-1);
+  if ($('ph-suiv')) $('ph-suiv').onclick = () => aller(1);
+  if (!navigation) $('v-photos').scrollTop = 0;
 }
 
 /* ============================== Les missions ============================== */

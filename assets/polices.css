@@ -1,5 +1,7 @@
-/* Polices du design system KONDO LABO — sous-ensemble latin, servies localement */
-@font-face{font-family:'Baloo 2';font-style:normal;font-weight:700;font-display:swap;src:url('polices/baloo2-700.woff2') format('woff2');}
-@font-face{font-family:'Baloo 2';font-style:normal;font-weight:800;font-display:swap;src:url('polices/baloo2-800.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('polices/inter-400.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('polices/inter-600.woff2') format('woff2');}
+/* Polices du design system KONDO LABO — sous-ensemble latin, servies localement.
+   Ce sont des polices VARIABLES : un seul fichier couvre toutes les graisses d'une famille.
+   La plage (« 700 800 ») laisse le navigateur régler la graisse demandée. La valeur seule qui
+   la précède sert aux navigateurs d'avant 2018, qui ignorent les plages : c'est la plus forte
+   de la plage, pour qu'ils n'ajoutent pas de faux gras. */
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:800;font-weight:700 800;font-display:swap;src:url('polices/baloo2.woff2') format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-weight:400 600;font-display:swap;src:url('polices/inter.woff2') format('woff2');}
