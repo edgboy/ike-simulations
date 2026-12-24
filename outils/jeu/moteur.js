@@ -27,10 +27,13 @@
 
    Ce que le moteur fait seul, sans rien demander à la simulation :
    - Zones : une zone trop petite est grossie à 44 px pour le doigt, sans sortir
-     de la place libre. Quand deux zones grossies se chevauchent, le toucher va à
-     celle dont la forme réelle contient le doigt, sinon à celle dont le centre
-     est le plus proche. Le clavier et les clics par programme (visite guidée)
-     visent toujours le bouton lui-même.
+     de la place libre. Quand deux zones grossies se chevauchent, on mesure où
+     tombe le doigt dans chacune, en proportion de sa forme réelle (0 au centre,
+     1 au bord). Parmi celles dont la forme contient le doigt, une zone bien plus
+     petite que les autres l'emporte ; entre zones de taille voisine (2,5 fois au
+     plus), c'est celle où le doigt est le plus au cœur. Si aucune ne contient le
+     doigt, c'est la plus proche, toujours en proportion. Le clavier et les clics
+     par programme (visite guidée) visent toujours le bouton lui-même.
    - Rangée #liste-outils : la molette verticale la fait défiler de côté, une
      barre fine apparaît avec une souris, et des flèches ‹ › se montrent au bord
      tant qu'il reste des boutons cachés de ce côté (on peut les toucher).

@@ -156,6 +156,16 @@ text-transform:uppercase; color:var(--cyan); margin-bottom:3px;
 .me-ligne { display:inline-flex; align-items:baseline; gap:7px; font-size:12.5px; line-height:1.65; }
 .me-ligne .nom { color:var(--texte-doux); font-weight:600; }
 .me-ligne .val { font-family:var(--font-display); font-weight:800; font-size:15px; color:#fff; }
+.me-ligne .val.cyan { color:var(--cyan); }
+.me-ligne .val.or { color:var(--or); }
+.me-ligne .val.vert { color:var(--vert); }
+.me-ligne .val.co2 { color:var(--co2); }
+.me-ligne .val.rouge { color:var(--rouge); }
+.me-ligne .val.change { animation:valChange .9s var(--ease) both; transform-origin:0 60%; }
+@keyframes valChange {
+0% { transform:scale(1.35); text-shadow:0 0 12px currentColor, 0 0 3px currentColor; }
+100% { transform:none; text-shadow:0 0 0 transparent, 0 0 0 transparent; }
+}
 .me-sep { flex-basis:100%; height:0; }
 .me-egalite { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; line-height:1.6; margin-right:14px; }
 .me-egalite .memb { font-family:var(--font-display); font-weight:800; }
@@ -2749,6 +2759,11 @@ const paillasse = (() => {
         if (!a) a = aff[cle] = { r:null, de:T.repos, vers:T.repos, k:1, tache:0, prec:[] };
         if (r !== a.r) {
           if (!r) { a.r = null; a.de = a.vers = T.repos; a.k = 1; a.tache = 0; a.prec = []; a.morceau = null; }
+          else if (r.rechauffe) {
+            // le tube chauffe avec l'aliment déjà dedans : sa couleur change sur place
+            a.r = r;
+            if (!(S.vol && S.vol.test === cle)) { a.de = couleurAffichee(cle); a.vers = r.positif ? T.couleur : T.repos; a.k = 0; }
+          }
           else { a.r = r; lancerMorceau(cle, r); }
         }
         if (a.k < 1 && !(S.vol && S.vol.test === cle)) {
@@ -2756,7 +2771,7 @@ const paillasse = (() => {
           if (cle === 'papier' && a.r && a.r.positif) a.tache = a.k;
           if (a.k >= 1) arrivee(cle, a.r);
         }
-        if (cle === 'fehling' && a.r && a.r.positif && a.k > .3 && a.prec.length < 26 && Math.random() < dt * 30)
+        if (cle === 'fehling' && a.r && a.r.positif && a.k > .3 && !(S.vol && S.vol.test === cle) && a.prec.length < 26 && Math.random() < dt * 30)
           a.prec.push({ x:hasard(-12, 12), y:hasard(-30, 40), v:hasard(14, 30), r:hasard(1.4, 2.6) });
         for (const q of a.prec) q.y = Math.min(TUBE.bas - 6 - q.r - Math.abs(q.x) * .3, q.y + q.v * dt);
       }
@@ -2857,6 +2872,7 @@ const paillasse = (() => {
     a.de = couleurAffichee(v.test); a.vers = a.r ? (a.r.positif ? TESTS[v.test].couleur : TESTS[v.test].repos) : TESTS[v.test].repos;
     a.k = 0;
     if (v.test !== 'papier') a.morceau = v.cle;      // le morceau reste visible au fond du tube
+    if (v.test === 'fehling') a.prec = [];
     if (v.test !== 'papier') { for (let i = 0; i < 8; i++) S.bulles.push({ test:v.test, x:hasard(-10, 10), y:hasard(30, 80), v:hasard(30, 60), r:hasard(1.5, 3.5) }); Son.bulle(); }
   }
   function lancerMorceau(cle, r) {
@@ -3719,6 +3735,7 @@ const TESTS = {
 };
 
 // Le test réagit-il à cet aliment ? Et, s'il faut chauffer, a-t-on chauffé ?
+// À froid, le réactif des sucres ne dit rien, pour TOUS les aliments.
 function reaction(cleAliment, cleTest, chauffe) {
   const a = ALIMENTS[cleAliment], t = TESTS[cleTest];
   if (!a || !t) return { positif:false, manqueChaleur:false, quantite:0 };
@@ -3726,7 +3743,7 @@ function reaction(cleAliment, cleTest, chauffe) {
   const assez = q >= t.seuil;
   return {
     quantite: q,
-    manqueChaleur: assez && t.chauffe && !chauffe,
+    manqueChaleur: t.chauffe && !chauffe,
     positif: assez && (!t.chauffe || !!chauffe),
   };
 }
@@ -3863,14 +3880,16 @@ const MISSIONS = [
     scene:'paillasse', tests:['fehling'],
     aliments:['canne', 'mangue', 'riz', 'poisson'],
     etapes:[
-      { t:'Essaie le réactif sur la canne à sucre sans chauffer', ok:e => e.vus.essaiFroid },
-      { t:'Chauffe, puis recommence', cible:'btn-chauffer', ok:() => nbEssaisPositifs('fehling') >= 1 },
+      { t:'Essaie le réactif sur la canne à sucre sans chauffer', voir:'al-canne', ok:e => e.vus.essaiFroid },
+      // chauffage déjà allumé : le bouton ne clignote plus (le toucher l'éteindrait)
+      { t:'Chauffe le réactif avec la canne à sucre : touche « 🔥 Chauffer », puis regarde le tube',
+        cible:e => e.chauffe ? null : 'btn-chauffer', voir:'al-canne', ok:() => nbEssaisPositifs('fehling') >= 1 },
       { t:'Trouve un deuxième aliment qui contient des sucres',
         ok:() => nbEssaisPositifs('fehling') >= 2 },
       { t:'Conclus', cible:'btn-tester', ok:e => e.vus.luSucres },
     ],
     gagne:e => e.vus.luSucres,
-    indice:'Touche « Chauffer » avant de reposer l’aliment dans le réactif. La canne à sucre et la mangue contiennent toutes les deux des sucres.',
+    indice:'Le réactif ne réagit que chaud : touche « 🔥 Chauffer ». L’aliment déjà dans le tube chauffe avec lui ; tu peux aussi chauffer d’abord, puis déposer l’aliment. La canne à sucre et la mangue contiennent toutes les deux des sucres.',
     retenir:'Le <b>réactif des sucres</b> est bleu. <b>Chauffé</b> en présence de sucres, il vire au <b>rouge brique</b>. Sans chaleur, il ne se passe rien : un test qui échoue ne prouve donc pas toujours l’absence — il faut d’abord vérifier qu’on l’a bien conduit.',
     qcm:{ q:'On verse le réactif des sucres sur du jus de canne à sucre, sans chauffer : il reste bleu. Que faut-il en conclure ?',
       r:['Rien pour l’instant : il faut chauffer, puis regarder', 'Que la canne ne contient pas de sucres',
@@ -3882,7 +3901,7 @@ const MISSIONS = [
     scene:'paillasse', tests:['nitrique'],
     aliments:['poisson', 'oeuf', 'niebe', 'riz'],
     etapes:[
-      { t:'Teste le poisson à l’acide nitrique', ok:() => aTeste('poisson', 'nitrique') },
+      { t:'Teste le poisson à l’acide nitrique', voir:'al-poisson', ok:() => aTeste('poisson', 'nitrique') },
       { t:'Trouve deux autres aliments qui jaunissent', ok:() => nbEssaisPositifs('nitrique') >= 3 },
       { t:'Trouve un aliment qui ne jaunit pas',
         ok:e => Object.keys(e.vus.essais).some(k => k.split('/')[1] === 'nitrique' && e.vus.essais[k] === 'negatif') },
@@ -3918,7 +3937,7 @@ const MISSIONS = [
     scene:'paillasse', tests:['iode', 'fehling', 'nitrique', 'papier'],
     aliments:['arachide', 'oeuf', 'igname', 'mangue'],
     etapes:[
-      { t:'Fais passer les quatre tests à l’arachide',
+      { t:'Fais passer les quatre tests à l’arachide', voir:'al-arachide',
         ok:() => ['iode', 'fehling', 'nitrique', 'papier'].every(t => aTeste('arachide', t)) },
       { t:'Analyse complètement un deuxième aliment',
         ok:e => ['oeuf', 'igname', 'mangue'].some(a =>
@@ -4177,11 +4196,24 @@ function passerEnLibre() {
 }
 
 // Les aliments et les tests posés sur la paillasse pour cette mission
+// Sur la paillasse, l'étal est mélangé à chaque mission : les listes écrites
+// mettent en tête les aliments qui réagissent.
+let etal = { mission:-1, ordre:[] };
+function melangerEtal(L) {
+  let o = L.slice();
+  for (let essai = 0; essai < 8; essai++) {
+    for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    if (o[0] !== L[0]) break;                    // jamais le premier de la liste écrite en tête
+  }
+  return o;
+}
 function alimentsDeLaMission() {
   if (enLibre()) return Object.keys(ALIMENTS);
   const M = MISSIONS[etat.mission];
   if (!M.aliments || M.aliments === 'tous') return Object.keys(ALIMENTS);
-  return M.aliments;
+  if (M.scene !== 'paillasse') return M.aliments;
+  if (etal.mission !== etat.mission) etal = { mission:etat.mission, ordre:melangerEtal(M.aliments) };
+  return etal.ordre;
 }
 function testsDeLaMission() {
   if (enLibre()) return Object.keys(TESTS);
@@ -4242,9 +4274,11 @@ function majCarnet() {
     $('me-quoi').textContent = calc.diag.quoi;
   } else if (etat.scene === 'corps') {
     const av = avancement(etat.etape);
-    h += ligne('Organe', av.etape.organe);
-    h += ligne('Transformé', Math.round(av.solubilise * 100) + ' %');
-    h += ligne('Passé dans le sang', av.danssang ? 'oui' : 'pas encore');
+    // les couleurs reprennent celles de la scène : la jauge « transformé » est
+    // cyan, la goutte de sang rouge ; l'organe, en or, se repère d'un coup d'œil
+    h += ligne('Organe', av.etape.organe, 'or');
+    h += ligne('Transformé', Math.round(av.solubilise * 100) + ' %', 'cyan');
+    h += ligne('Passé dans le sang', av.danssang ? 'oui' : 'pas encore', av.danssang ? 'rouge' : 'co2');
     $('me-quoi').textContent = av.etape.quoi;
   } else {
     const u = usureDent(etat.jours, etat.brossage, etat.sucreEntreRepas);
@@ -4258,8 +4292,17 @@ function majCarnet() {
   }
   z.innerHTML = h;
 }
-const ligne = (n, v) => '<div class="me-ligne"><span class="nom">' + n +
-  '</span><span class="val">' + v + '</span></div>';
+// Une ligne du carnet. Quand sa valeur change, elle s'allume un instant : l'élève
+// voit ce qui vient de bouger. Le carnet est refait à chaque geste : une valeur
+// qui vient de changer reprend son éclat là où il en était, sans repartir à zéro.
+const carnetVu = {};
+const ligne = (n, v, couleur) => {
+  const avant = carnetVu[n], ici = performance.now();
+  if (!avant || avant.v !== String(v)) carnetVu[n] = { v:String(v), t:avant ? ici : -1e9 };
+  const age = ici - carnetVu[n].t;
+  return '<div class="me-ligne"><span class="nom">' + n + '</span><span class="val' + (couleur ? ' ' + couleur : '') +
+    (age < 900 ? ' change" style="animation-delay:-' + Math.round(age) + 'ms' : '') + '">' + v + '</span></div>';
+};
 const motSubstance = s => ({ amidon:'de l’amidon', sucres:'des sucres',
   proteines:'des protéines', lipides:'des corps gras' })[s] || s;
 
@@ -4286,8 +4329,7 @@ function rendreOutils() {
         () => { etat.enMain = etat.enMain === cle ? null : cle; rendreOutils(); resoudre(); });
     }
     if (testsDeLaMission().some(c => TESTS[c].chauffe))
-      bouton('btn-chauffer', '🔥 Chauffer', etat.chauffe,
-        () => { etat.chauffe = !etat.chauffe; rendreOutils(); resoudre(); });
+      bouton('btn-chauffer', '🔥 Chauffer', etat.chauffe, basculerChauffe);
   } else if (etat.scene === 'assiette') {
     for (const cle of alimentsDeLaMission()) {
       const a = ALIMENTS[cle], n = etat.parts[cle] || 0;
@@ -4347,12 +4389,26 @@ function toucherDent(cle) {
   resoudre();
 }
 
+// Chauffer le bain-marie chauffe aussi le tube : l'aliment déjà dans le réactif réagit.
+function basculerChauffe() {
+  etat.chauffe = !etat.chauffe;
+  if (etat.chauffe) for (const cle in etat.resultats) {
+    const d = etat.resultats[cle];
+    if (!d || !d.manqueChaleur) continue;
+    const r = reaction(d.aliment, cle, true);
+    etat.resultats[cle] = etat.dernier = Object.assign({ aliment:d.aliment, test:cle, rechauffe:true }, r);
+    etat.vus.essais[d.aliment + '/' + cle] = r.positif ? 'positif' : 'negatif';
+  }
+  rendreOutils(); resoudre();
+}
+
 function appliquerTest(cleTest) {
   if (!etat.enMain) { toast('Choisis d’abord un aliment.'); return; }
   const r = reaction(etat.enMain, cleTest, etat.chauffe);
   etat.dernier = Object.assign({ aliment:etat.enMain, test:cleTest }, r);
   etat.resultats[cleTest] = etat.dernier;
-  if (r.manqueChaleur) etat.vus.essaiFroid = true;
+  // la mission 2 fait essayer la canne à sucre à froid : c'est elle que l'étape nomme
+  if (r.manqueChaleur && etat.enMain === 'canne') etat.vus.essaiFroid = true;
   // un essai fait à froid sur un test qui exige la chaleur ne compte pas comme
   // une observation : il n'a rien montré
   if (!r.manqueChaleur)
@@ -4370,11 +4426,12 @@ function montrerIndice() {
   $('btn-indice').classList.remove('appelle');
   etat.indiceVu = true;
   // l'élève bloque : le bouton attendu, s'il est caché dans la rangée, revient dans le champ
-  const e = etapeCourante(), v = e && (e.cible || e.voir);
+  const e = etapeCourante(), v = e && (cibleDe(e) || e.voir);
   if (v && $(v)) Jeu.montrerBouton($(v));
 }
 
 function demarrerMission() {
+  etal.mission = -1;                             // un nouvel étal, mélangé autrement
   cacherBilan();
   qcmEnAttente = false; dejaMontre = '';
   replierSiPetitEcran();
@@ -4388,7 +4445,8 @@ function demarrerMission() {
   dernieresEtapes = { mission:-1, n:0 };
   // les étapes lisent calc : il doit exister avant le premier affichage
   calc = { total:apports(etat.parts), diag:diagnostic(etat.parts) };
-  rendreMission(); rendreOutils(); resoudre();
+  // l'étal d'abord : l'étape montre du doigt un bouton de la nouvelle rangée
+  rendreOutils(); rendreMission(); resoudre();
 }
 
 /* ====================== Le bilan : « que conclure ? » ====================== */
@@ -4400,9 +4458,12 @@ const BILANS = [
     return ['💧', 'L’eau iodée révèle l’amidon', '',
       'L’eau iodée devient <b>bleu-noir</b> au contact de l’<b>amidon</b>, et ne change pas sinon. C’est un <b>test</b> : il rend visible une substance qu’on ne voyait pas.']; },
 
-  () => { if (!nbEssaisPositifs('fehling')) return ['🔥', 'Le réactif est resté bleu', '',
-      etat.vus.essaiFroid ? 'Tu as vu qu’à froid, il ne se passe rien. Touche <b>Chauffer</b>, puis recommence.'
-                          : 'Essaie le réactif sur la <b>canne à sucre</b>, d’abord sans chauffer, puis en chauffant.'];
+  () => { if (!nbEssaisPositifs('fehling')) { const d = etat.resultats.fehling;
+      return ['🔥', 'Le réactif est resté bleu', '',
+        d && d.manqueChaleur ? 'Tu as vu qu’à froid, il ne se passe rien. Touche <b>Chauffer</b> : le réactif chauffe avec ' +
+          (d.aliment === 'canne' ? 'la canne à sucre qui est dans le tube.' : 'l’aliment qui est dans le tube. Essaie aussi la <b>canne à sucre</b>.')
+        : etat.chauffe ? 'Le réactif est chaud : dépose la <b>canne à sucre</b> dans le tube, et regarde sa couleur.'
+        : 'Essaie le réactif sur la <b>canne à sucre</b>, d’abord sans chauffer, puis en chauffant.']; }
     etat.vus.luSucres = true;
     return ['🔥', 'Le réactif des sucres, à chaud', '',
       'Le réactif bleu vire au <b>rouge brique</b> en présence de sucres — <b>mais seulement chauffé</b>. Retiens la leçon de méthode : un test qui ne donne rien ne prouve l’absence que si on l’a bien conduit.']; },
@@ -4586,11 +4647,13 @@ function etapeCourante() {
   if (enLibre()) return null;              // rien à montrer du doigt : l'élève explore
   return MISSIONS[etat.mission].etapes.find(e => !e.ok(etat)) || null;
 }
-function cibleEffective() { const e = etapeCourante(); return (e && e.cible) || null; }
+// la cible d'une étape : un id, ou une fonction de l'état qui rend un id (ou rien)
+const cibleDe = e => (e && (typeof e.cible === 'function' ? e.cible(etat) : e.cible)) || null;
+function cibleEffective() { return cibleDe(etapeCourante()); }
 let dejaMontre = '';
 function surbrillerCible() {
   document.querySelectorAll('.appelle').forEach(n => n.classList.remove('appelle'));
-  const e = etapeCourante(), c = e && e.cible;
+  const e = etapeCourante(), c = cibleDe(e);
   if (c && $(c)) $(c).classList.add('appelle');
   // le bouton attendu (la cible, ou « voir » quand le désigner donnerait la réponse),
   // s'il est caché dans l'étal, y glisse dans le champ une fois, au début de l'étape

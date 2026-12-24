@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fabrique ta lampe de poche — KONDO LABO</title>
-<meta name="theme-color" content="#F7F5F0">
+<meta name="theme-color" content="#071230">
 <!-- Polices embarquées : ce fichier ne dépend de rien. -->
 <style>
 /* Polices du design system KONDO LABO — sous-ensemble latin, servies localement */
@@ -15,702 +15,602 @@
 
 </style>
 <style>
-/* ===== Jetons du design system KONDO LABO (intégrés : fichier autonome) ===== */
+/* ▼ THÈME JEU — bloc commun posé par outils/jeu.js, ne pas le modifier ici */
 :root {
-  --primary:#C4D94E; --accent:#5BC5F2; --accent-doux:#D6F0FB;
-  --tertiary:#F7A430; --destructive:#E83A4B; --success:#2A9D8F;
-  --neutral:#3A3632; --background:#F7F5F0; --surface:#FFFFFF; --surface-muted:#F0EEE9;
-  --border:#D3CFC8; --border-strong:#B0ABA3; --ring:#5BC5F2;
-  --font-display:'Baloo 2','Segoe UI',system-ui,sans-serif;
-  --font-body:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
-  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:24px; --radius-full:9999px;
-  --shadow-soft:0 4px 16px rgba(58,54,50,.05);
-  --shadow-raised:0 6px 20px rgba(58,54,50,.06);
-  --ease:cubic-bezier(.4,0,.2,1);
-  --metal:#B0ABA3; --cuivre:#C9885A;
+--fond:#071230; --verre:rgba(10,24,52,.86); --verre-fort:rgba(9,21,46,.96);
+--bord:rgba(120,225,255,.22); --bord-fort:rgba(120,225,255,.42);
+--texte:#eaf6ff; --texte-doux:rgba(234,246,255,.74);
+--cyan:#5ef0ff; --o2:#4fd8ff; --co2:#ff9440; --vert:#6dffb0; --or:#ffd166; --rouge:#ff6b81;
+--font-display:'Baloo 2','Segoe UI',system-ui,sans-serif;
+--font-body:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+--ease:cubic-bezier(.4,0,.2,1); --rebond:cubic-bezier(.3,1.8,.5,1);
+--ombre:0 10px 30px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07);
+--neutral:#eaf6ff; --surface:#0b1a36; --surface-muted:#132a4f; --border:rgba(120,225,255,.22);
+--border-strong:rgba(120,225,255,.42); --accent:#5ef0ff; --accent-doux:rgba(94,240,255,.12);
+--accent-texte:#5ef0ff; --success:#6dffb0; --destructive:#ff6b81; --primary:#1de9b6; --sur-primary:#052a2a;
 }
-body.sombre {
-  --neutral:#ECEFF1; --background:#14181C; --surface:#1C232A; --surface-muted:#232C34;
-  --border:#333E47; --border-strong:#4A5762; --accent-doux:#17323F;
-  --shadow-soft:0 4px 16px rgba(0,0,0,.28); --shadow-raised:0 6px 20px rgba(0,0,0,.34);
-  --metal:#8A9299;
-}
-
 *,*::before,*::after { box-sizing:border-box; }
+html, body { margin:0; height:100%; overflow:hidden; }
 body {
-  margin:0; font-family:var(--font-body); font-size:16px; color:var(--neutral);
-  background:var(--background); overflow:hidden;
-  height:100dvh; display:flex; flex-direction:column;
-  -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%;
+font-family:var(--font-body); font-size:15px; color:var(--texte); background:var(--fond);
+-webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%;
+-webkit-user-select:none; user-select:none;
 }
 h1,h2,h3,h4 { font-family:var(--font-display); margin:0; line-height:1.2; }
 p { margin:0; }
-:focus-visible { outline:2px solid var(--ring); outline-offset:2px; border-radius:var(--radius-sm); }
-
-/* ============================ En-tête ============================ */
-header {
-  display:flex; align-items:center; gap:8px; flex:none;
-  padding:6px 10px; background:var(--surface); border-bottom:1px solid var(--border);
+b { font-weight:700; }
+:focus-visible { outline:3px solid var(--cyan); outline-offset:2px; border-radius:10px; }
+button { font-family:inherit; }
+::-webkit-scrollbar { width:8px; height:8px; }
+::-webkit-scrollbar-thumb { background:rgba(120,225,255,.25); border-radius:8px; }
+#plan { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:0; touch-action:none; }
+#zones { position:fixed; inset:0; z-index:2; pointer-events:none; }
+.zone {
+position:absolute; left:0; top:0; pointer-events:auto; padding:0; margin:0;
+background:transparent; border:0; border-radius:16px; cursor:pointer;
+transition:box-shadow .2s var(--ease);
 }
-header h1 { font-size:15px; font-weight:800; line-height:1.15; }
-header .sous { font-size:10.5px; opacity:.6; }
+.zone.ronde { border-radius:50%; }
+.zone[disabled] { pointer-events:none; }
+.zone.vise { animation:viseZone 1.4s infinite; }
+@keyframes viseZone {
+0%,100% { box-shadow:0 0 0 2px rgba(94,240,255,.85), 0 0 18px rgba(94,240,255,.55); }
+50% { box-shadow:0 0 0 5px rgba(94,240,255,.25), 0 0 30px rgba(94,240,255,.8); }
+}
+@media (hover:hover) { .zone:hover:not(.vise) { box-shadow:0 0 0 2px rgba(255,255,255,.55), 0 0 16px rgba(255,255,255,.25); } }
+#cadre-scene { position:fixed; z-index:1; pointer-events:none; border-radius:18px; }
+.verre, header, #mission, #mesures, #outils, #bilan {
+background:var(--verre); border:1px solid var(--bord); border-radius:18px; box-shadow:var(--ombre);
+}
+#colonne {
+position:fixed; z-index:5; top:max(8px, env(safe-area-inset-top)); left:8px; right:8px;
+display:flex; flex-direction:column; gap:7px; pointer-events:none;
+max-height:calc(100dvh - 16px);
+}
+#colonne > * { pointer-events:auto; }
+header { display:flex; align-items:center; gap:6px; padding:5px 6px 5px 4px; flex:none; }
+header h1 { font-size:17px; font-weight:800; line-height:1.1; color:#fff; }
+header .sous {
+font-family:var(--font-display); font-size:10.5px; font-weight:700; letter-spacing:.14em;
+text-transform:uppercase; color:var(--cyan);
+}
 .icone-btn {
-  width:40px; height:40px; flex:none; display:grid; place-items:center;
-  border:none; background:none; border-radius:var(--radius-md);
-  font-size:18px; color:inherit; cursor:pointer; text-decoration:none;
+width:40px; height:40px; flex:none; display:grid; place-items:center;
+border:1px solid transparent; background:rgba(255,255,255,.04); border-radius:13px;
+font-size:18px; color:var(--texte); cursor:pointer; text-decoration:none;
+transition:background .15s var(--ease), border-color .15s var(--ease);
 }
-.icone-btn:hover { background:var(--surface-muted); }
-.tete-fin { margin-left:auto; display:flex; gap:2px; align-items:center; }
-
-/* ===================== Bandeau de mission (EN HAUT) ===================== */
-#mission {
-  flex:none; background:var(--surface); border-bottom:1px solid var(--border);
-  padding:8px 12px 9px;
-}
-.m-haut { display:flex; align-items:center; gap:9px; }
+.icone-btn:hover { background:rgba(94,240,255,.12); border-color:var(--bord); }
+.tete-fin { margin-left:auto; display:flex; gap:3px; align-items:center; }
+#btn-son.muet { opacity:.55; }
+#mission { padding:9px 11px 10px; flex:none; }
+.m-haut { display:flex; align-items:center; gap:10px; }
 .m-pastille {
-  width:30px; height:30px; flex:none; border-radius:var(--radius-sm);
-  display:grid; place-items:center; background:var(--accent-doux);
-  font-family:var(--font-display); font-weight:800; font-size:13px;
+width:40px; height:40px; flex:none; border-radius:13px; display:grid; place-items:center;
+background:linear-gradient(145deg, #1de9b6, #0a8f9e); box-shadow:0 0 16px rgba(29,233,182,.45);
+font-family:var(--font-display); font-weight:800; font-size:19px; color:#052a2a;
 }
 .m-titres { flex:1; min-width:0; }
-.m-titres b { display:block; font-size:14px; font-weight:600; line-height:1.2; }
-.m-titres span { font-size:11.5px; opacity:.65; line-height:1.35; display:block; }
 .m-rang {
-  font-size:10.5px !important; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-  color:var(--accent); opacity:1 !important; margin-bottom:1px;
+display:block; font-family:var(--font-display); font-size:10.5px; font-weight:700;
+letter-spacing:.14em; text-transform:uppercase; color:var(--cyan);
 }
+.m-titres b { display:block; font-family:var(--font-display); font-size:18px; font-weight:800; line-height:1.15; color:#fff; }
+#m-but {
+display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+font-size:12.5px; line-height:1.4; color:var(--texte-doux); margin-top:1px;
+}
+#mission.ouvert #m-but { display:block; }
 .m-plier {
-  width:34px; height:34px; flex:none; border:none; background:none; cursor:pointer;
-  border-radius:var(--radius-sm); font-size:14px; color:inherit;
-  transition:transform .2s var(--ease);
+width:36px; height:36px; flex:none; border:1px solid var(--bord); background:rgba(255,255,255,.04);
+border-radius:11px; cursor:pointer; font-size:13px; color:var(--texte); transition:transform .2s var(--ease);
 }
-.m-plier:hover { background:var(--surface-muted); }
 #mission.ouvert .m-plier { transform:rotate(180deg); }
-/* Replié, on ne montre que l'étape en cours : la lampe reste visible */
+.m-jauge { height:6px; border-radius:6px; background:rgba(201,214,242,.16); margin-top:9px; overflow:hidden; }
+.m-jauge i {
+display:block; height:100%; border-radius:6px; background:linear-gradient(90deg, #1de9b6, var(--cyan));
+box-shadow:0 0 10px rgba(94,240,255,.8); transition:width .5s var(--ease);
+}
+#etapes { margin-top:8px; }
 #mission:not(.ouvert) .etape:not(.a-montrer) { display:none; }
-#mission:not(.ouvert) .m-indice { display:none; }
-.m-jauge { height:5px; border-radius:var(--radius-full); background:var(--surface-muted); margin-top:8px; overflow:hidden; }
-.m-jauge i { display:block; height:100%; background:var(--accent); transition:width .4s var(--ease); }
-
-/* ---- Liste des étapes : le guidage pas à pas ---- */
-#etapes { margin-top:9px; }
-.etape {
-  display:flex; align-items:flex-start; gap:9px; padding:5px 0;
-  font-size:13px; line-height:1.4;
+@media (max-width:879px) {
+#mission:not(.ouvert) #m-but { display:none; }
+#mission:not(.ouvert) .m-indice { margin-top:6px; padding:5px 9px; font-size:12px; line-height:1.4; max-height:4.4em; overflow-y:auto; }
 }
+.etape { display:flex; align-items:flex-start; gap:9px; padding:4px 0; font-size:13.5px; line-height:1.4; }
 .etape .coche {
-  width:21px; height:21px; flex:none; margin-top:1px; border-radius:var(--radius-full);
-  display:grid; place-items:center; font-size:11px; font-weight:700;
-  border:2px solid var(--border-strong); color:transparent; background:none;
+width:22px; height:22px; flex:none; margin-top:1px; border-radius:50%; display:grid; place-items:center;
+font-family:var(--font-display); font-size:11.5px; font-weight:800;
+border:2px solid rgba(234,246,255,.35); color:rgba(234,246,255,.6);
 }
-.etape.faite .coche { background:var(--success); border-color:var(--success); color:#fff; }
-.etape.faite .t { opacity:.5; text-decoration:line-through; }
-.etape.courante .coche { border-color:var(--accent); animation:pulseCoche 1.5s infinite; }
-.etape.courante .t { font-weight:600; }
-@keyframes pulseCoche { 50% { box-shadow:0 0 0 5px var(--accent-doux); } }
 .etape .t { flex:1; }
+.etape.faite .coche { background:var(--vert); border-color:var(--vert); color:#053a26; box-shadow:0 0 10px rgba(109,255,176,.6); }
+.etape.faite .t { opacity:.5; text-decoration:line-through; }
+.etape.courante .coche { border-color:var(--cyan); color:var(--cyan); animation:pulseCoche 1.5s infinite; }
+.etape.courante .t { font-weight:700; color:#fff; }
+.etape.juste-faite .coche { animation:coche .6s var(--rebond); }
+@keyframes pulseCoche { 50% { box-shadow:0 0 0 5px rgba(94,240,255,.18), 0 0 14px rgba(94,240,255,.6); } }
+@keyframes coche { 40% { transform:scale(1.5); } }
 .m-indice {
-  margin-top:8px; padding:9px 11px; border-radius:var(--radius-md);
-  background:var(--accent-doux); font-size:12.5px; line-height:1.5;
+margin-top:8px; padding:9px 11px; border-radius:12px; font-size:12.5px; line-height:1.5;
+background:rgba(255,209,102,.1); border:1px solid rgba(255,209,102,.35); color:#fff4d6;
 }
-.m-indice b { font-weight:600; }
-
-/* ============================ Atelier ============================ */
-main { flex:1; min-height:0; display:flex; flex-direction:column; }
-#atelier { flex:1; min-height:0; position:relative; display:flex; }
-#plan { flex:1; min-height:0; width:100%; display:block; touch-action:manipulation; }
-
-/* Emplacements sur la lampe */
-.slot { cursor:pointer; }
-.slot .zone {
-  fill:var(--surface); fill-opacity:.5; stroke:var(--border-strong); stroke-width:2;
-  stroke-dasharray:6 5; rx:7;
+.m-indice[hidden] { display:none; }
+.m-actions { display:flex; flex:none; }
+.m-actions[hidden] { display:none; }
+#btn-indice {
+width:40px; height:40px; min-height:0; padding:0; border-radius:12px; font-size:18px;
+color:var(--texte); background:rgba(255,209,102,.1); border:1px solid rgba(255,209,102,.45); box-shadow:none;
 }
-.slot:hover .zone, .slot:focus-visible .zone { stroke:var(--accent); fill:var(--accent-doux); fill-opacity:1; }
-.slot.plein .zone { display:none; }
-/* Surbrillance de l'emplacement attendu par l'étape en cours */
-.slot.vise .zone { stroke:var(--accent); stroke-width:3; stroke-dasharray:none;
-  fill:var(--accent-doux); fill-opacity:1; animation:viseur 1.5s infinite; }
-@keyframes viseur { 50% { stroke-opacity:.35; } }
-.slot.vise .etiq-slot { opacity:1; font-weight:700; }
-.etiq-slot {
-  font-family:var(--font-body); font-size:11px; font-weight:600;
-  fill:var(--neutral); opacity:.55; text-anchor:middle; pointer-events:none;
+#btn-indice:active { transform:scale(.94); }
+#btn-indice.appelle { animation:appelleIndice 1.3s infinite; }
+@keyframes appelleIndice { 50% { box-shadow:0 0 0 6px rgba(255,209,102,.25); } }
+#mesures { padding:8px 11px 9px; flex:none; pointer-events:auto; }
+#mesures .me-titre {
+font-family:var(--font-display); font-size:10.5px; font-weight:700; letter-spacing:.14em;
+text-transform:uppercase; color:var(--cyan); margin-bottom:3px;
 }
-.txt-piece {
-  font-family:var(--font-body); font-size:11px; font-weight:700;
-  fill:var(--neutral); text-anchor:middle; pointer-events:none;
+#me-corps { display:flex; flex-wrap:wrap; gap:0 16px; }
+.me-ligne { display:inline-flex; align-items:baseline; gap:7px; font-size:12.5px; line-height:1.65; }
+.me-ligne .nom { color:var(--texte-doux); font-weight:600; }
+.me-ligne .val { font-family:var(--font-display); font-weight:800; font-size:15px; color:#fff; }
+.me-ligne .val.cyan { color:var(--cyan); }
+.me-ligne .val.or { color:var(--or); }
+.me-ligne .val.vert { color:var(--vert); }
+.me-ligne .val.co2 { color:var(--co2); }
+.me-ligne .val.rouge { color:var(--rouge); }
+.me-ligne .val.change { animation:valChange .9s var(--ease) both; transform-origin:0 60%; }
+@keyframes valChange {
+0% { transform:scale(1.35); text-shadow:0 0 12px currentColor, 0 0 3px currentColor; }
+100% { transform:none; text-shadow:0 0 0 transparent, 0 0 0 transparent; }
 }
-.retirer { cursor:pointer; }
-.retirer circle { fill:var(--border-strong); transition:fill .15s var(--ease); }
-.retirer:hover circle, .retirer:focus-visible circle { fill:var(--destructive); }
-.retirer text { fill:#fff; font-size:13px; font-weight:700; text-anchor:middle; font-family:var(--font-body); }
-
-/* ============ Bouton d'accès aux mesures, sur le plan de travail ============ */
-#btn-mesures {
-  position:absolute; right:12px; bottom:12px; z-index:5;
-  display:flex; align-items:center; gap:7px;
-  min-height:44px; padding:0 16px;
-  background:var(--surface); color:var(--neutral);
-  border:2px solid var(--border-strong); border-radius:var(--radius-full);
-  box-shadow:var(--shadow-raised);
-  font-family:var(--font-body); font-size:13.5px; font-weight:600; cursor:pointer;
-  transition:border-color .15s var(--ease), background .15s var(--ease);
+.me-sep { flex-basis:100%; height:0; }
+.me-egalite { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; line-height:1.6; margin-right:14px; }
+.me-egalite .memb { font-family:var(--font-display); font-weight:800; }
+.me-egalite::before { content:''; width:9px; height:9px; border-radius:50%; background:currentColor; box-shadow:0 0 8px currentColor; }
+.me-egalite.juste { color:var(--vert); }
+.me-egalite.faux { color:var(--co2); }
+.me-outil { font-size:12.5px; line-height:1.55; margin-right:12px; }
+.me-outil b { color:var(--vert); }
+#mesures .me-quoi { font-size:12px; line-height:1.45; color:var(--texte-doux); margin-top:3px; }
+main {
+position:fixed; z-index:5; left:8px; right:8px; bottom:max(8px, env(safe-area-inset-bottom));
+display:flex; flex-direction:column; gap:7px; pointer-events:none;
 }
-#btn-mesures:hover { background:var(--surface-muted); border-color:var(--neutral); }
-#btn-mesures[hidden] { display:none; }
-#btn-mesures.appelle { border-color:var(--accent); animation:appelleMesures 1.4s infinite; }
-@keyframes appelleMesures { 50% { box-shadow:0 0 0 8px var(--accent-doux), var(--shadow-raised); } }
-
-/* ============================ Bilan ============================ */
-#bilan {
-  position:absolute; left:8px; right:8px; bottom:8px; z-index:6;
-  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
-  box-shadow:var(--shadow-raised); padding:13px 15px;
-  display:none; max-width:520px; margin:0 auto;
+main > * { pointer-events:auto; }
+#atelier { display:contents; }
+#outils { position:relative; display:flex; gap:7px; align-items:center; padding:7px 8px; }
+#outils[hidden] { display:none; }
+.ot-titre {
+flex:none; font-family:var(--font-display); font-size:10.5px; font-weight:700; letter-spacing:.12em;
+text-transform:uppercase; color:var(--cyan); margin:0 2px 0 4px;
 }
-#bilan.visible { display:block; animation:monte .3s var(--ease); }
-#atelier.avec-bilan #plan { align-self:flex-start; max-height:48%; }
-@keyframes monte { from { opacity:0; transform:translateY(10px); } }
-#bilan .verdict { display:flex; align-items:center; gap:9px; margin-bottom:4px; }
-#bilan .verdict .em { font-size:23px; line-height:1; }
-#bilan .verdict h3 { font-size:16px; flex:1; }
-#bilan .reduire {
-  width:32px; height:32px; flex:none; margin:-4px -6px 0 0;
-  border:none; background:none; border-radius:var(--radius-sm);
-  font-size:17px; color:inherit; cursor:pointer; opacity:.6;
+#liste-outils { display:flex; gap:6px; min-width:0; overflow-x:auto; scrollbar-width:none; padding:2px 10px; margin:0 -6px;
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);
+mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent); }
+#liste-outils::-webkit-scrollbar { display:none; }
+@media (pointer:fine) {
+#liste-outils { scrollbar-width:thin; scrollbar-color:rgba(94,240,255,.55) transparent; padding-bottom:5px; }
+#liste-outils::-webkit-scrollbar { display:block; height:5px; }
+#liste-outils::-webkit-scrollbar-thumb { background:rgba(94,240,255,.55); border-radius:5px; }
 }
-#bilan .reduire:hover { background:var(--surface-muted); opacity:1; }
-#bilan .objectif {
-  margin-top:10px; padding:9px 11px; border-radius:var(--radius-md);
-  background:var(--accent-doux); font-size:12.5px; line-height:1.5;
+.ot-fleche {
+position:absolute; top:50%; width:30px; height:38px; margin-top:-19px; padding:0; z-index:1; cursor:pointer;
+border:1px solid var(--bord-fort); border-radius:12px; background:rgba(11,28,61,.92); color:var(--cyan);
+font-size:22px; font-weight:800; line-height:1; box-shadow:0 0 12px rgba(94,240,255,.35);
 }
-#bilan .phrase { font-size:12.5px; opacity:.78; line-height:1.5; margin:0 0 10px; }
-.jauges { display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:8px 14px; }
-.jauge .haut { display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px; }
-.jauge .haut b { font-weight:600; }
-.jauge .haut span { opacity:.65; }
-.barre { height:7px; border-radius:var(--radius-full); background:var(--surface-muted); overflow:hidden; }
-.barre i { display:block; height:100%; background:var(--accent); border-radius:inherit; transition:width .5s var(--ease); }
-.barre.faible i { background:var(--tertiary); }
-.barre.mauvais i { background:var(--destructive); }
-/* une mesure qui atteint ce que la mission demande passe au vert, avec une coche */
-.barre.bon i { background:#2FA84F; }
-.jauge .haut .atteint { color:#2FA84F; font-weight:800; }
-.jauge .haut .besoin { font-weight:500; opacity:.75; font-size:.9em; }
-#bilan .actions { display:flex; gap:8px; margin-top:11px; }
-
-/* ============================ Barre d'action ============================ */
-#actions {
-  flex:none; display:flex; gap:8px; align-items:center; justify-content:flex-end;
-  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
-  background:var(--surface); border-top:1px solid var(--border);
+.ot-fleche[hidden] { display:none; }
+.ot {
+flex:none; display:flex; align-items:center; gap:6px; cursor:pointer; min-height:42px;
+padding:6px 13px 6px 10px; border-radius:999px; border:1.5px solid var(--bord);
+background:rgba(255,255,255,.05); color:var(--texte);
+font-family:var(--font-display); font-size:14px; font-weight:700; white-space:nowrap;
+transition:background .16s var(--ease), border-color .16s var(--ease), box-shadow .16s var(--ease), transform .08s;
 }
+.ot:active { transform:scale(.96); }
+.ot .em { font-size:17px; line-height:1; }
+.ot img.vignette { width:34px; height:24px; object-fit:contain; margin:-4px -3px -4px -7px;
+filter:drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+.ot .compte { margin-left:3px; background:var(--cyan); color:#052a3a; border-radius:999px; padding:0 7px; font-size:12px; }
+.ot[aria-pressed="true"] {
+border-color:var(--cyan); background:rgba(94,240,255,.16); color:#fff;
+box-shadow:0 0 14px rgba(94,240,255,.45), inset 0 0 10px rgba(94,240,255,.15);
+}
+.ot:disabled { opacity:.4; cursor:not-allowed; }
+.ot.action { border-color:rgba(255,209,102,.45); background:rgba(255,209,102,.1); }
+.ot.appelle, .btn.appelle { animation:appelOutil 1.4s infinite; }
+@keyframes appelOutil {
+0%,100% { box-shadow:0 0 0 0 rgba(94,240,255,.7), 0 0 10px rgba(94,240,255,.4); }
+60% { box-shadow:0 0 0 9px rgba(94,240,255,0), 0 0 22px rgba(94,240,255,.6); }
+}
+#actions { display:flex; gap:8px; align-items:center; justify-content:flex-end; flex-wrap:wrap; }
+#actions:empty { display:none; }
 .btn {
-  display:inline-flex; align-items:center; justify-content:center; gap:7px;
-  min-height:44px; padding:0 18px; border:none; border-radius:var(--radius-lg);
-  font-family:var(--font-body); font-size:14px; font-weight:600;
-  color:var(--neutral); background:var(--primary); cursor:pointer;
-  transition:filter .15s var(--ease);
+display:inline-flex; align-items:center; justify-content:center; gap:7px;
+min-height:46px; padding:0 20px; border:none; border-radius:15px; cursor:pointer;
+font-family:var(--font-display); font-size:16px; font-weight:800; color:#052a2a;
+background:linear-gradient(180deg, #7dffd0, #1de9b6);
+box-shadow:0 4px 0 #0a8f74, 0 10px 22px rgba(29,233,182,.28);
+transition:transform .08s, box-shadow .08s, filter .15s;
 }
-.btn:hover { filter:brightness(.94); }
-.btn:active { filter:brightness(.88); }
-.btn[disabled] { opacity:.45; cursor:not-allowed; filter:none; }
-.btn-contour { background:var(--surface); border:2px solid var(--neutral); }
-.btn-contour:hover { background:var(--surface-muted); filter:none; }
-.btn-fantome { background:transparent; }
-.btn-fantome:hover { background:var(--surface-muted); filter:none; }
+.btn:hover { filter:brightness(1.06); }
+.btn:active { transform:translateY(3px); box-shadow:0 1px 0 #0a8f74, 0 4px 12px rgba(29,233,182,.25); }
+.btn[disabled] { opacity:.45; cursor:not-allowed; filter:grayscale(.5); }
+.btn-contour {
+color:var(--texte); background:rgba(255,255,255,.06); border:1.5px solid var(--bord-fort);
+box-shadow:0 4px 0 rgba(0,0,0,.35);
+}
+.btn-fantome {
+color:var(--texte); background:var(--verre); border:1px solid var(--bord);
+box-shadow:0 4px 0 rgba(0,0,0,.35), var(--ombre);
+}
+.btn-contour:active, .btn-fantome:active { box-shadow:0 1px 0 rgba(0,0,0,.35); }
 .btn-large { width:100%; }
-#btn-tester.appelle { animation:appelle 1.3s infinite; }
-@keyframes appelle { 50% { box-shadow:0 0 0 7px rgba(196,217,78,.35); } }
-
-/* ================== Feuille de choix d'un composant ================== */
-#feuille {
-  position:fixed; inset:0; z-index:35; display:none;
-  background:rgba(38,50,56,.5);
+#bilan { display:none; padding:12px 14px; max-width:560px; width:100%; margin:0 auto; }
+#bilan.visible { display:block; animation:monte .35s var(--rebond); }
+@keyframes monte { from { opacity:0; transform:translateY(14px) scale(.97); } }
+#bilan .verdict { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+#bilan .verdict .em { font-size:26px; line-height:1; filter:drop-shadow(0 0 8px rgba(94,240,255,.5)); }
+#bilan .verdict h3 { font-size:18px; flex:1; color:#fff; }
+#bilan .reduire {
+width:34px; height:34px; flex:none; border:1px solid var(--bord); background:rgba(255,255,255,.04);
+border-radius:11px; font-size:15px; color:var(--texte); cursor:pointer;
 }
-#feuille.visible { display:block; }
-.f-carte {
-  position:absolute; left:0; right:0; bottom:0;
-  max-height:82dvh; overflow-y:auto;
-  background:var(--surface); border-radius:var(--radius-xl) var(--radius-xl) 0 0;
-  padding:8px 16px calc(18px + env(safe-area-inset-bottom));
-  box-shadow:var(--shadow-raised);
-  animation:glisse .28s var(--ease);
+#bilan .objectif {
+margin:8px 0; padding:8px 11px; border-radius:11px; font-family:var(--font-display); font-weight:700;
+background:rgba(94,240,255,.1); border:1px solid var(--bord); color:var(--cyan); font-size:14px;
 }
-@keyframes glisse { from { transform:translateY(100%); } }
-.f-poignee { width:40px; height:4px; border-radius:2px; background:var(--border); margin:2px auto 12px; }
-.f-tete { display:flex; align-items:center; gap:9px; margin-bottom:4px; }
-.f-tete h2 { font-size:18px; flex:1; }
-.f-role { font-size:12.5px; line-height:1.5; opacity:.75; margin-bottom:13px; }
-.f-liste { display:grid; gap:9px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
-.option {
-  display:flex; flex-direction:column; gap:3px; text-align:left; position:relative;
-  padding:12px 13px; min-height:62px;
-  background:var(--surface); border:2px solid var(--border); border-radius:var(--radius-md);
-  font-family:var(--font-body); color:var(--neutral); cursor:pointer;
-  transition:border-color .15s var(--ease), background .15s var(--ease);
-}
-.option:hover { border-color:var(--border-strong); background:var(--surface-muted); }
-.option.pose { border-color:var(--accent); background:var(--accent-doux); }
-.option.conseil { border-color:var(--primary); }
-.option.conseil::after {
-  content:'conseillé'; position:absolute; top:-9px; right:9px;
-  padding:1px 8px; border-radius:var(--radius-full);
-  background:var(--primary); color:var(--neutral);
-  font-size:9.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
-}
-.option b { font-size:13.5px; font-weight:600; }
-.option span { font-size:11.5px; opacity:.68; line-height:1.4; }
-.option[disabled] { opacity:.42; cursor:not-allowed; }
-.f-vide { text-align:center; padding:18px 0; font-size:13px; opacity:.6; }
-
-/* ============================ Voiles ============================ */
+#bilan .phrase { font-size:13.5px; line-height:1.55; color:var(--texte); margin:0 0 10px; }
+#bilan .phrase b { color:var(--cyan); }
+#bilan .actions { display:flex; gap:8px; margin-top:10px; }
 .voile {
-  position:fixed; inset:0; z-index:40; display:none;
-  background:rgba(14,18,23,.93); padding:14px; overflow-y:auto;
+position:fixed; inset:0; z-index:40; display:none; padding:14px; overflow-y:auto;
+background:radial-gradient(ellipse at 50% 40%, rgba(7,18,48,.72), rgba(3,8,22,.93));
 }
 .voile.visible { display:flex; align-items:center; justify-content:center; }
 .carte-modale {
-  position:relative; width:100%; max-width:470px; margin:auto;
-  background:var(--surface); border-radius:var(--radius-lg); padding:22px 20px;
-  box-shadow:var(--shadow-raised);
+position:relative; width:100%; max-width:480px; margin:auto; padding:22px 20px;
+background:var(--verre-fort); border:1px solid var(--bord-fort); border-radius:22px;
+box-shadow:0 20px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.03), inset 0 1px 0 rgba(255,255,255,.08);
+animation:entree .4s var(--rebond);
 }
-.carte-modale h2 { font-size:20px; margin-bottom:9px; padding-right:34px; }
-.carte-modale > p { font-size:13.5px; line-height:1.6; opacity:.8; margin-bottom:10px; }
+@keyframes entree { from { opacity:0; transform:translateY(24px) scale(.94); } }
+.carte-modale h2 { font-size:23px; font-weight:800; color:#fff; margin-bottom:9px; padding-right:38px; }
+.carte-modale > p { font-size:14px; line-height:1.6; color:var(--texte-doux); margin-bottom:12px; }
+.carte-modale p b, .carte-modale p strong { color:#fff; }
 .fermer-x {
-  position:absolute; top:8px; right:10px; width:36px; height:36px;
-  border:none; background:none; font-size:20px; color:inherit; cursor:pointer;
-  border-radius:var(--radius-md);
+position:absolute; top:10px; right:10px; width:38px; height:38px; border:1px solid var(--bord);
+background:rgba(255,255,255,.05); border-radius:12px; font-size:17px; color:var(--texte); cursor:pointer;
 }
-.fermer-x:hover { background:var(--surface-muted); }
-
-/* Cartes de mission */
-.d-carte {
-  display:flex; align-items:center; gap:11px; width:100%; text-align:left;
-  padding:11px 13px; margin-bottom:8px;
-  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
-  font-family:var(--font-body); color:inherit; cursor:pointer;
-  transition:border-color .15s var(--ease), background .15s var(--ease);
-}
-.d-carte:hover:not([disabled]) { border-color:var(--border-strong); background:var(--surface-muted); }
-.d-carte[disabled] { opacity:.5; cursor:not-allowed; }
-.d-carte .num {
-  width:30px; height:30px; flex:none; border-radius:var(--radius-sm);
-  display:grid; place-items:center; background:var(--accent-doux);
-  font-family:var(--font-display); font-weight:800; font-size:13px;
-}
-.d-carte.fait .num { background:var(--success); color:#fff; }
-.d-carte .txt { flex:1; min-width:0; }
-.d-carte .txt b { display:block; font-size:13.5px; font-weight:600; }
-.d-carte .txt span { font-size:11.5px; opacity:.65; line-height:1.4; }
-
-/* Guide d'accueil */
-.g-etape { display:flex; gap:11px; margin-bottom:13px; }
-.g-etape .num {
-  width:26px; height:26px; flex:none; border-radius:var(--radius-full);
-  display:grid; place-items:center; background:var(--accent-doux);
-  font-family:var(--font-display); font-weight:800; font-size:12.5px;
-}
-.g-etape .t { font-size:13.5px; line-height:1.5; opacity:.85; flex:1; }
-.g-etape .t b { opacity:1; }
-
-/* Lexique */
-.lex-entree {
-  padding:11px 0; border-bottom:1px solid var(--border);
-}
-.lex-entree:last-child { border-bottom:none; }
-.lex-entree b { display:block; font-size:14px; font-weight:600; margin-bottom:2px; }
-.lex-entree span { font-size:12.5px; line-height:1.55; opacity:.78; }
-.lex-entree em { font-style:normal; color:var(--accent); font-weight:600; }
-
-/* Écran de passage d'une mission à la suivante */
-.p-fanion {
-  display:flex; align-items:center; gap:10px; margin-bottom:12px;
-}
-.p-fanion .rond {
-  width:44px; height:44px; flex:none; border-radius:var(--radius-full);
-  display:grid; place-items:center; background:var(--success); font-size:22px;
-}
-.p-fanion b { display:block; font-size:17px; font-family:var(--font-display); font-weight:800; }
-.p-fanion span { font-size:12px; opacity:.65; }
-.p-acquis {
-  padding:12px 14px; border-radius:var(--radius-md); background:var(--accent-doux);
-  font-size:13px; line-height:1.55; margin-bottom:14px;
-}
-.p-acquis b { font-weight:600; }
-.p-suite {
-  border:2px dashed var(--border-strong); border-radius:var(--radius-md);
-  padding:12px 14px; margin-bottom:14px;
-}
-.p-suite .etiq {
-  font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-  color:var(--accent); margin-bottom:3px;
-}
-.p-suite b { display:block; font-size:15px; font-family:var(--font-display); font-weight:800; }
-.p-suite span { font-size:12.5px; opacity:.7; line-height:1.45; }
-.p-neuf { font-size:12px; opacity:.6; text-align:center; margin-top:9px; line-height:1.45; }
-
-/* QCM */
-.q-question { font-size:15px; font-weight:600; line-height:1.4; margin-bottom:12px; }
-.q-choix {
-  display:block; width:100%; text-align:left; margin-bottom:8px;
-  padding:12px 14px; min-height:46px;
-  background:var(--surface); border:2px solid var(--border); border-radius:var(--radius-md);
-  font-family:var(--font-body); font-size:13.5px; color:var(--neutral); cursor:pointer;
-  transition:border-color .15s var(--ease), background .15s var(--ease);
-}
-.q-choix:hover:not([disabled]) { border-color:var(--border-strong); background:var(--surface-muted); }
-.q-choix.bon { border-color:var(--success); background:rgba(42,157,143,.12); font-weight:600; }
-.q-choix.mauvais { border-color:var(--destructive); background:rgba(232,58,75,.1); }
-.q-choix[disabled] { cursor:default; }
-.q-expl {
-  margin-top:4px; padding:11px 13px; border-radius:var(--radius-md);
-  background:var(--accent-doux); font-size:12.5px; line-height:1.55;
-  display:none;
-}
-.q-expl.visible { display:block; }
-.q-avance { font-size:11.5px; opacity:.55; margin-bottom:10px; letter-spacing:.04em; text-transform:uppercase; font-weight:600; }
-
-/* ============================ Toast ============================ */
-#toast {
-  position:fixed; left:50%; bottom:calc(70px + env(safe-area-inset-bottom));
-  transform:translateX(-50%);
-  max-width:calc(100vw - 28px); padding:10px 16px; z-index:45;
-  background:var(--neutral); color:var(--background);
-  border-radius:var(--radius-full); font-size:13px; font-weight:600;
-  opacity:0; pointer-events:none; transition:opacity .2s var(--ease); text-align:center;
-}
-#toast.visible { opacity:1; }
-#toast.alerte { background:var(--destructive); color:#fff; }
-
-/* ================= Adaptations d'écran ================= */
-
-/* Paysage sur téléphone : chaque pixel de hauteur compte */
-@media (orientation:landscape) and (max-height:520px) {
-  header { padding:3px 8px; }
-  header h1 { font-size:13px; }
-  header .sous { display:none; }
-  .icone-btn { width:34px; height:34px; font-size:16px; }
-  #mission { padding:5px 10px 6px; }
-  .m-pastille { width:24px; height:24px; font-size:11px; }
-  .m-titres b { font-size:12.5px; }
-  .m-titres span { display:none; }
-  #mission.ouvert .m-titres span { display:block; }
-  .m-jauge { margin-top:5px; }
-  #actions { padding:5px 10px calc(5px + env(safe-area-inset-bottom)); }
-  .btn { min-height:38px; padding:0 14px; font-size:13px; }
-  #atelier.avec-bilan #plan { max-height:none; }
-  #bilan { max-width:none; right:8px; left:auto; width:min(58%,420px); bottom:6px; }
-  .f-carte { max-height:96dvh; }
-}
-
-/* Écran large : la mission passe en colonne, l'atelier prend le reste */
-@media (min-width:880px) {
-  body { flex-direction:row; }
-  #colonne {
-    width:330px; flex:none; display:flex; flex-direction:column;
-    background:var(--surface); border-right:1px solid var(--border);
-    overflow-y:auto;
-  }
-  /* la colonne est étroite : les icônes passent sous le titre au lieu de l'écraser */
-  header { border-bottom:1px solid var(--border); flex-wrap:wrap; }
-  header h1 { font-size:16px; }
-  .tete-fin { width:100%; justify-content:flex-end; }
-  #mission { border-bottom:none; padding:12px 16px; }
-  /* la place ne manque pas : toutes les étapes restent visibles */
-  #mission:not(.ouvert) .etape:not(.a-montrer) { display:flex; }
-  #mission:not(.ouvert) .m-indice { display:block; }
-  .m-plier { display:none; }
-  main { flex:1; min-width:0; }
-  #actions { justify-content:center; }
-  #bilan { left:16px; right:16px; }
-  .f-carte {
-    position:absolute; top:50%; left:50%; right:auto; bottom:auto;
-    transform:translate(-50%,-50%); width:min(560px,92vw);
-    border-radius:var(--radius-lg); max-height:86dvh;
-    animation:apparait .2s var(--ease);
-  }
-  @keyframes apparait { from { opacity:0; } }
-  .f-poignee { display:none; }
-}
-
-/* Paysage sur téléphone : la scène passe avant tout le reste.
-   Replié, le plan de mission occupe encore une centaine de pixels, et les
-   barres de commandes autant. Sur 380 px de haut, chaque bloc doit rendre ce
-   qu'il peut — sinon il ne reste rien à regarder, ce qui était le cas.
-   Le but de la mission et le rang disparaissent : ils sont dans la modale des
-   missions, et l'étape en cours suffit à savoir quoi faire. */
-@media (orientation:landscape) and (max-height:520px) {
-  #mission { padding:4px 10px 5px; }
-  #mission:not(.ouvert) #m-but { display:none; }
-  #mission:not(.ouvert) .m-rang { font-size:9.5px; }
-  #mission .m-haut { gap:8px; }
-  .m-pastille { width:26px; height:26px; font-size:12px; }
-  .m-jauge { margin-top:4px; }
-  #etapes { margin-top:5px; }
-  .etape { padding:3px 0; font-size:12px; }
-  .m-actions { margin-top:6px; }
-  .m-actions .btn { min-height:32px; font-size:12px; }
-  #actions { padding:5px 8px; }
-  #actions .btn { min-height:36px; }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
-}
-
-/* ===== Accessibilité : contraste des textes colorés =====
-   L'accent (#5BC5F2) est une couleur de fond. Sur blanc, il tombe à 2,0 de
-   contraste : illisible. On lui adjoint une variante foncée pour le texte. */
-:root { --accent-texte:#0F6E93; --vert-fonce:#1F7A6F; --orange-fonce:#A85F00; --rouge-fonce:#C62828; }
-body.sombre { --accent-texte:#7FD4F5; --vert-fonce:#2A9D8F; --orange-fonce:#F7A430; --rouge-fonce:#EF5350; }
-.m-rang, .a-qui, .p-suite .etiq, .chgt-etat, .q-avance,
-#mchip, .iq-titre, .l-titre span, .etiq { color:var(--accent-texte) !important; }
-
-/* ===================== L'accueil : « Que veux-tu faire ? » ===================== */
+.fermer-x:hover { background:rgba(94,240,255,.14); }
 #v-accueil .carte-modale { max-width:520px; }
-.ac-intro { font-size:13.5px; line-height:1.6; opacity:.8; margin-bottom:14px; }
+#v-accueil h2 {
+font-size:30px; background:linear-gradient(180deg, #fff, #8eeaff 60%, #3fb6ff);
+-webkit-background-clip:text; background-clip:text; color:transparent;
+filter:drop-shadow(0 3px 14px rgba(79,216,255,.35));
+}
+.ac-intro { font-size:14px; line-height:1.6; color:var(--texte-doux); margin-bottom:16px; }
+.ac-intro b { color:#fff; }
 .ac-choix {
-  display:flex; align-items:center; gap:13px; width:100%; text-align:left;
-  padding:15px 16px; margin-bottom:11px;
-  background:var(--surface); border:2px solid var(--border); border-radius:var(--radius-lg);
-  font-family:var(--font-body); color:inherit; cursor:pointer;
-  transition:border-color .15s var(--ease), background .15s var(--ease);
+display:flex; align-items:center; gap:14px; width:100%; text-align:left; padding:14px 15px; margin-bottom:11px;
+background:rgba(255,255,255,.04); border:1.5px solid var(--bord); border-radius:18px;
+color:inherit; cursor:pointer; transition:border-color .15s, background .15s, transform .1s, box-shadow .15s;
 }
-.ac-choix:hover:not([disabled]) { border-color:var(--accent); background:var(--accent-doux); }
-.ac-choix[disabled] { opacity:.55; cursor:not-allowed; }
+.ac-choix:hover:not([disabled]) { border-color:var(--cyan); background:rgba(94,240,255,.09); box-shadow:0 0 22px rgba(94,240,255,.2); }
+.ac-choix:active:not([disabled]) { transform:scale(.985); }
+.ac-choix[disabled] { opacity:.5; cursor:not-allowed; }
 .ac-choix .ac-em {
-  width:46px; height:46px; flex:none; border-radius:var(--radius-md);
-  display:grid; place-items:center; background:var(--surface-muted); font-size:25px;
+width:50px; height:50px; flex:none; border-radius:15px; display:grid; place-items:center; font-size:26px;
+background:linear-gradient(145deg, rgba(94,240,255,.25), rgba(143,107,255,.22)); border:1px solid var(--bord-fort);
 }
+#ac-apprendre .ac-em { background:linear-gradient(145deg, #1de9b6, #0a8f9e); box-shadow:0 0 18px rgba(29,233,182,.4); }
 .ac-choix .ac-txt { flex:1; min-width:0; }
-.ac-choix .ac-txt b { display:block; font-family:var(--font-display); font-size:17px; font-weight:800; }
-.ac-choix .ac-txt span { display:block; font-size:12.5px; opacity:.7; line-height:1.45; margin-top:1px; }
-.ac-choix .ac-etat { font-size:11.5px; font-weight:700; opacity:.75; flex:none; text-align:right; max-width:34%; }
-.ac-pied { font-size:12px; opacity:.6; line-height:1.5; margin-top:2px; }
-.g-titre { font-family:var(--font-display); font-weight:800; font-size:14px;
-  margin:14px 0 7px; color:var(--accent-texte); }
-.g-titre:first-of-type { margin-top:8px; }
-
-/* ===================== La visite guidée de l'interface =====================
-   Un halo encadre la zone dont on parle et assombrit tout le reste ; la carte
-   se pose à côté. Une liste écrite ne montrait rien : ici, on regarde. */
-#visite { position:fixed; inset:0; z-index:48; display:none; }
-#visite.visible { display:block; }
-#visite-halo {
-  position:absolute; border-radius:var(--radius-md);
-  border:3px solid var(--primary);
-  box-shadow:0 0 0 9999px rgba(12,16,20,.91);
-  transition:left .3s var(--ease), top .3s var(--ease),
-             width .3s var(--ease), height .3s var(--ease);
-  pointer-events:none;
+.ac-choix .ac-txt b { display:block; font-family:var(--font-display); font-size:19px; font-weight:800; color:#fff; }
+.ac-choix .ac-txt span { display:block; font-size:13px; color:var(--texte-doux); line-height:1.45; margin-top:1px; }
+.ac-choix .ac-etat {
+flex:none; text-align:right; max-width:36%; font-family:var(--font-display); font-size:13px; font-weight:700; color:var(--cyan);
 }
-#visite-carte {
-  position:absolute; background:var(--surface); border-radius:var(--radius-lg);
-  padding:15px 16px 13px; width:min(320px, calc(100vw - 24px));
-  box-shadow:0 12px 44px rgba(0,0,0,.34);
-  transition:left .3s var(--ease), top .3s var(--ease);
+.ac-pied { font-size:12.5px; color:var(--texte-doux); line-height:1.5; margin-top:4px; }
+.d-carte {
+display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:11px 13px; margin-bottom:8px;
+background:rgba(255,255,255,.04); border:1px solid var(--bord); border-radius:15px;
+color:inherit; cursor:pointer; transition:border-color .15s, background .15s;
 }
-.v-titre { font-family:var(--font-display); font-size:16px; font-weight:800; margin-bottom:5px; }
-.v-texte { font-size:13px; line-height:1.55; opacity:.85; }
-.v-texte b { opacity:1; }
-.v-bas { display:flex; align-items:center; gap:8px; margin-top:13px; }
-.v-prog { flex:1; font-size:11.5px; font-weight:700; opacity:.5; letter-spacing:.04em; }
-#visite-passer {
-  background:none; border:none; color:inherit; opacity:.6;
-  font-family:var(--font-body); font-size:12.5px; text-decoration:underline;
-  cursor:pointer; padding:6px;
+.d-carte:hover:not([disabled]) { border-color:var(--cyan); background:rgba(94,240,255,.08); }
+.d-carte[disabled] { opacity:.45; cursor:not-allowed; }
+.d-carte .num {
+width:34px; height:34px; flex:none; border-radius:11px; display:grid; place-items:center;
+font-family:var(--font-display); font-weight:800; font-size:15px; color:#fff;
+background:rgba(94,240,255,.14); border:1px solid var(--bord-fort);
 }
-#visite-passer:hover { opacity:1; }
-#visite-suivant {
-  border:none; background:var(--primary); color:var(--neutral);
-  font-family:var(--font-body); font-weight:700; font-size:13.5px;
-  padding:10px 18px; border-radius:var(--radius-md); cursor:pointer; min-height:40px;
+.d-carte.fait .num { background:linear-gradient(145deg, #7dffd0, #1de9b6); color:#053a26; border-color:transparent; box-shadow:0 0 10px rgba(109,255,176,.45); }
+.d-carte .txt { flex:1; min-width:0; }
+.d-carte .txt b { display:block; font-family:var(--font-display); font-size:15.5px; font-weight:800; color:#fff; }
+.d-carte .txt span { display:block; font-size:12.5px; color:var(--texte-doux); line-height:1.4; }
+.d-carte .mini-etoiles { flex:none; font-size:13px; letter-spacing:1px; color:var(--or); text-shadow:0 0 8px rgba(255,209,102,.6); }
+.d-carte .mini-etoiles .vide { color:rgba(255,255,255,.2); text-shadow:none; }
+.g-titre { font-family:var(--font-display); font-weight:800; font-size:15px; margin:14px 0 8px; color:var(--cyan); }
+.g-etape { display:flex; gap:11px; margin-bottom:12px; }
+.g-etape .num {
+width:28px; height:28px; flex:none; border-radius:50%; display:grid; place-items:center;
+background:rgba(94,240,255,.14); border:1px solid var(--bord-fort); font-family:var(--font-display); font-weight:800; font-size:13px;
 }
-
-/* ===================== Le quiz libre : m'exercer =====================
-   Refonte : les trois niveaux se ressemblaient trait pour trait — même carte
-   blanche, même texte, et trois médailles que rien ne distingue à cette taille.
-   Rien ne disait qu'il s'agit d'une échelle de difficulté, ni qu'un niveau pèse
-   plus lourd qu'un autre. Chacun reçoit donc sa teinte (bronze, argent, or),
-   portée par un rail à gauche et par le disque de la médaille, et son poids est
-   écrit. Le score de maîtrise devient le personnage principal de l'écran. */
+.g-etape .t { font-size:13.5px; line-height:1.55; color:var(--texte-doux); flex:1; }
+.g-etape .t b { color:#fff; }
+.lex-entree { padding:11px 0; border-bottom:1px solid var(--bord); }
+.lex-entree:last-child { border-bottom:none; }
+.lex-entree b { display:block; font-family:var(--font-display); font-size:16px; font-weight:800; color:var(--cyan); margin-bottom:2px; }
+.lex-entree span { font-size:13px; line-height:1.55; color:var(--texte-doux); }
+.p-sur {
+text-align:center; font-family:var(--font-display); font-size:12.5px; font-weight:700; letter-spacing:.22em;
+text-transform:uppercase; color:var(--cyan);
+}
+.etoiles { display:flex; justify-content:center; gap:10px; margin:8px 0 12px; }
+.etoiles i {
+width:54px; height:54px; background:rgba(255,255,255,.14);
+clip-path:polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+transition:all .45s var(--rebond); transform:scale(.8);
+}
+.etoiles i.on { background:linear-gradient(180deg, #fff3b0, var(--or) 60%, #ff9f1c); transform:scale(1.1); filter:drop-shadow(0 0 12px rgba(255,209,102,.8)); }
+.etoiles-quoi { text-align:center; font-size:12.5px; color:var(--texte-doux); margin:-4px 0 12px; }
+.p-fanion { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.p-fanion .rond {
+width:46px; height:46px; flex:none; border-radius:50%; display:grid; place-items:center; font-size:22px;
+background:linear-gradient(145deg, #7dffd0, #1de9b6); box-shadow:0 0 16px rgba(29,233,182,.5);
+}
+.p-fanion b { display:block; font-size:18px; font-family:var(--font-display); font-weight:800; color:#fff; }
+.p-fanion span { font-size:12.5px; color:var(--texte-doux); }
+.p-acquis {
+padding:11px 13px; border-radius:12px; margin-bottom:14px; font-size:14px; line-height:1.6;
+background:rgba(94,240,255,.07); border-left:4px solid var(--cyan);
+}
+.p-acquis b { color:var(--cyan); }
+.p-acquis .titre-r { display:block; font-family:var(--font-display); font-size:12.5px; font-weight:800; letter-spacing:.12em; color:var(--cyan); margin-bottom:2px; }
+.p-suite { border:1.5px dashed var(--bord-fort); border-radius:14px; padding:11px 13px; margin-bottom:14px; }
+.p-suite .etiq { font-family:var(--font-display); font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan); margin-bottom:2px; }
+.p-suite b { display:block; font-size:16px; font-family:var(--font-display); font-weight:800; color:#fff; }
+.p-suite span { font-size:13px; color:var(--texte-doux); line-height:1.45; }
+.p-neuf { font-size:12.5px; color:var(--texte-doux); text-align:center; margin-top:9px; line-height:1.45; }
+@media (max-height:720px) {
+#p-go { position:sticky; bottom:2px; z-index:2; box-shadow:0 -12px 26px 6px rgba(3,8,22,.9); }
+}
+.q-question { font-family:var(--font-display); font-size:18px; font-weight:800; line-height:1.3; margin-bottom:12px; color:#fff; }
+.q-choix { display:block; }
+.q-rep, #qz-choix .q-choix {
+position:relative; display:flex; align-items:center; width:100%; text-align:left; margin-bottom:9px;
+padding:12px 14px 12px 50px; min-height:54px; line-height:1.4;
+background:rgba(255,255,255,.04); border:1.5px solid var(--bord); border-radius:14px;
+font-size:14px; color:var(--texte); cursor:pointer; transition:border-color .15s, background .15s, transform .1s;
+}
+#q-choix, #qz-choix { counter-reset:choix; }
+.q-rep::before, #qz-choix .q-choix::before {
+counter-increment:choix; content:counter(choix, upper-alpha);
+position:absolute; left:12px; top:50%; transform:translateY(-50%); width:28px; height:28px; border-radius:50%;
+display:grid; place-items:center; background:rgba(94,240,255,.12); border:1.5px solid var(--bord-fort);
+font-family:var(--font-display); font-size:13px; font-weight:800; color:var(--cyan);
+}
+.q-rep:hover:not([disabled]), #qz-choix .q-choix:hover:not([disabled]) { border-color:var(--cyan); background:rgba(94,240,255,.08); }
+.q-rep:active:not([disabled]) { transform:scale(.99); }
+.q-rep[disabled], #qz-choix .q-choix[disabled] { cursor:default; }
+.q-rep.juste, #qz-choix .q-choix.bon { border-color:var(--vert); background:rgba(109,255,176,.12); box-shadow:0 0 16px rgba(109,255,176,.25); font-weight:700; }
+.q-rep.faux, #qz-choix .q-choix.mauvais { border-color:var(--rouge); background:rgba(255,107,129,.1); }
+.q-rep.juste::before, #qz-choix .q-choix.bon::before { background:var(--vert); border-color:var(--vert); color:#053a26; }
+.q-rep.faux::before, #qz-choix .q-choix.mauvais::before { background:var(--rouge); border-color:var(--rouge); color:#fff; }
+.q-mot, .q-expl {
+margin:4px 0 12px; padding:11px 13px; border-radius:12px; font-size:13.5px; line-height:1.55;
+background:rgba(94,240,255,.08); border:1px solid var(--bord);
+}
+.q-mot b, .q-expl b { color:var(--cyan); }
+.q-mot.ok { background:rgba(109,255,176,.1); border-color:rgba(109,255,176,.35); }
+.q-expl { display:none; }
+.q-expl.visible { display:block; }
+.q-avance { font-family:var(--font-display); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--cyan); margin-bottom:10px; }
 #v-quiz .carte-modale { max-width:520px; }
-
-/* ---- Le bandeau de maîtrise : c'est LE chiffre qu'on vient voir ---- */
 .qz-maitrise {
-  margin:4px 0 18px; padding:15px 16px; border-radius:var(--radius-lg);
-  background:linear-gradient(135deg, var(--accent-doux), var(--surface-muted));
-  border:1px solid var(--border);
+margin:4px 0 18px; padding:15px 16px; border-radius:18px;
+background:linear-gradient(135deg, rgba(94,240,255,.14), rgba(143,107,255,.12)); border:1px solid var(--bord-fort);
 }
-.qz-m-haut { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; }
-.qz-m-haut span { opacity:.75; font-weight:600; }
-.qz-m-haut b {
-  font-family:var(--font-display); font-size:34px; font-weight:800; line-height:1;
-  letter-spacing:-.02em;
-}
-.qz-m-barre {
-  height:12px; border-radius:var(--radius-full); background:var(--surface);
-  overflow:hidden; margin-top:10px; border:1px solid var(--border);
-}
-.qz-m-barre i {
-  display:block; height:100%; border-radius:inherit;
-  background:linear-gradient(90deg, #B87333 0%, #8A9BA8 45%, var(--primary) 100%);
-  transition:width .6s var(--ease);
-}
-.qz-m-mot {
-  font-size:11px; font-weight:800; opacity:.7; margin-top:7px;
-  letter-spacing:.08em; text-transform:uppercase;
-}
-
-/* ---- Les trois niveaux : une échelle, pas une liste ---- */
+.qz-m-haut { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px; }
+.qz-m-haut span { color:var(--texte-doux); font-weight:600; }
+.qz-m-haut b { font-family:var(--font-display); font-size:36px; font-weight:800; line-height:1; color:#fff; text-shadow:0 0 18px rgba(94,240,255,.5); }
+.qz-m-barre { height:12px; border-radius:12px; background:rgba(0,0,0,.3); overflow:hidden; margin-top:10px; border:1px solid var(--bord); }
+.qz-m-barre i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg, #d19a5c 0%, #a6b3be 45%, var(--or) 100%); box-shadow:0 0 12px rgba(255,209,102,.5); transition:width .6s var(--ease); }
+.qz-m-mot { font-family:var(--font-display); font-size:12px; font-weight:800; color:var(--cyan); margin-top:7px; letter-spacing:.12em; text-transform:uppercase; }
 .qz-niveau {
-  position:relative; display:flex; align-items:center; gap:13px;
-  width:100%; text-align:left; padding:14px 15px 14px 22px; margin-bottom:10px;
-  background:var(--surface); border:2px solid var(--border); border-radius:var(--radius-lg);
-  font-family:var(--font-body); color:inherit; cursor:pointer;
-  transition:border-color .15s var(--ease), background .15s var(--ease),
-             transform .15s var(--ease);
+position:relative; display:flex; align-items:center; gap:13px; width:100%; text-align:left; padding:13px 14px 13px 22px; margin-bottom:10px;
+background:rgba(255,255,255,.04); border:1.5px solid var(--bord); border-radius:18px; color:inherit; cursor:pointer;
+transition:border-color .15s, background .15s, transform .15s;
 }
-/* le rail coloré : on lit le niveau avant même d'avoir lu son nom */
-.qz-niveau::before {
-  content:''; position:absolute; left:0; top:0; bottom:0; width:7px;
-  background:var(--qz-teinte); border-radius:var(--radius-lg) 0 0 var(--radius-lg);
-}
-.qz-niveau:hover { border-color:var(--qz-teinte); background:var(--surface-muted); }
+.qz-niveau::before { content:''; position:absolute; left:0; top:0; bottom:0; width:7px; background:var(--qz-teinte); border-radius:18px 0 0 18px; box-shadow:0 0 12px var(--qz-teinte); }
+.qz-niveau:hover { border-color:var(--qz-teinte); background:rgba(255,255,255,.07); }
 .qz-niveau:active { transform:scale(.99); }
-.qz-niveau[data-niveau="souviens"]  { --qz-teinte:#C08A4A; }   /* bronze */
-.qz-niveau[data-niveau="comprends"] { --qz-teinte:#8E9BA6; }   /* argent */
-.qz-niveau[data-niveau="pieges"]    { --qz-teinte:#D9A520; }   /* or     */
-body.sombre .qz-niveau[data-niveau="souviens"]  { --qz-teinte:#D19A5C; }
-body.sombre .qz-niveau[data-niveau="comprends"] { --qz-teinte:#A6B3BE; }
-body.sombre .qz-niveau[data-niveau="pieges"]    { --qz-teinte:#EBBB3A; }
-
-.qz-niveau .qz-em {
-  width:46px; height:46px; flex:none; border-radius:var(--radius-full);
-  display:grid; place-items:center; font-size:23px;
-  background:color-mix(in srgb, var(--qz-teinte) 20%, var(--surface));
-  border:2px solid var(--qz-teinte);
-}
+.qz-niveau[data-niveau="souviens"] { --qz-teinte:#d19a5c; }
+.qz-niveau[data-niveau="jutilise"], .qz-niveau[data-niveau="comprends"] { --qz-teinte:#a6b3be; }
+.qz-niveau[data-niveau="pieges"] { --qz-teinte:#ebbb3a; }
+.qz-niveau .qz-em { width:48px; height:48px; flex:none; border-radius:50%; display:grid; place-items:center; font-size:24px; background:rgba(255,255,255,.06); border:2px solid var(--qz-teinte); }
 .qz-niveau .qz-txt { flex:1; min-width:0; }
-.qz-niveau .qz-txt b {
-  display:block; font-family:var(--font-display); font-size:16px; font-weight:800;
-}
-.qz-niveau .qz-txt span {
-  display:block; font-size:12px; opacity:.7; line-height:1.4; margin-top:2px;
-}
-/* Le poids du niveau, écrit : c'est l'information qui manquait le plus. */
-.qz-niveau .qz-txt b::after {
-  content:'×' attr(data-poids); margin-left:8px;
-  padding:2px 7px; border-radius:var(--radius-full); vertical-align:2px;
-  background:var(--qz-teinte); color:#fff;
-  font-family:var(--font-body); font-size:10px; font-weight:700; letter-spacing:.02em;
-}
+.qz-niveau .qz-txt b { display:block; font-family:var(--font-display); font-size:17px; font-weight:800; color:#fff; }
+.qz-niveau .qz-txt b::after { content:'×' attr(data-poids); margin-left:8px; padding:2px 7px; border-radius:999px; vertical-align:2px; background:var(--qz-teinte); color:#1a1206; font-family:var(--font-body); font-size:10px; font-weight:800; }
+.qz-niveau .qz-txt span { display:block; font-size:12.5px; color:var(--texte-doux); line-height:1.4; margin-top:2px; }
 .qz-niveau .qz-note { flex:none; text-align:right; font-size:15px; line-height:1.2; }
-.qz-niveau .qz-note span {
-  display:block; font-size:10.5px; font-weight:600; opacity:.55; margin-top:3px;
-}
-.qz-pied { font-size:12px; opacity:.65; line-height:1.5; margin-top:6px; }
-
-/* ---- Le fil des questions ---- */
-.qz-jauge {
-  height:8px; border-radius:var(--radius-full); background:var(--surface-muted);
-  overflow:hidden; margin:0 0 14px; border:1px solid var(--border);
-}
-.qz-jauge i {
-  display:block; height:100%; border-radius:inherit;
-  background:var(--accent); transition:width .3s var(--ease);
-}
-
-/* ---- L'écran de résultat : le score et les étoiles font la une ---- */
-.qz-fin {
-  display:flex; align-items:center; gap:14px; margin-bottom:12px;
-  padding:14px 15px; border-radius:var(--radius-lg);
-  background:var(--surface-muted);
-}
+.qz-niveau .qz-note span { display:block; font-size:11px; font-weight:600; color:var(--texte-doux); margin-top:3px; }
+.qz-pied { font-size:12.5px; color:var(--texte-doux); line-height:1.5; margin-top:6px; }
+.qz-jauge { height:8px; border-radius:8px; background:rgba(0,0,0,.3); overflow:hidden; margin:0 0 14px; border:1px solid var(--bord); }
+.qz-jauge i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg, #1de9b6, var(--cyan)); transition:width .3s var(--ease); }
+.qz-fin { display:flex; align-items:center; gap:14px; margin-bottom:12px; padding:14px 15px; border-radius:18px; background:rgba(255,255,255,.05); border:1px solid var(--bord); }
 .qz-fin-em { font-size:40px; line-height:1; flex:none; }
-.qz-fin b { display:block; font-family:var(--font-display); font-size:19px; font-weight:800; line-height:1.15; }
-.qz-fin span { font-size:12.5px; opacity:.68; }
+.qz-fin b { display:block; font-family:var(--font-display); font-size:19px; font-weight:800; line-height:1.15; color:#fff; }
+.qz-fin span { font-size:12.5px; color:var(--texte-doux); }
 .qz-fin-et { margin-left:auto; font-size:20px; letter-spacing:2px; white-space:nowrap; }
-.qz-mieux { font-size:12.5px; font-weight:600; color:var(--vert-fonce); margin:0 0 12px; }
-.qz-mieux.discret { color:inherit; opacity:.55; font-weight:400; }
-.qz-revoir {
-  padding:12px 14px; border-radius:var(--radius-md);
-  background:var(--accent-doux); font-size:12.5px; line-height:1.65; margin-bottom:14px;
-}
+.qz-mieux { font-size:13px; font-weight:700; color:var(--vert); margin:0 0 12px; }
+.qz-mieux.discret { color:var(--texte-doux); font-weight:400; }
+.qz-revoir { padding:12px 14px; border-radius:12px; background:rgba(255,209,102,.08); border:1px solid rgba(255,209,102,.3); font-size:13px; line-height:1.65; margin-bottom:14px; }
 .qz-revoir span { display:block; }
 .qz-boutons { display:flex; gap:8px; }
 .qz-boutons .btn { flex:1; }
-
-/* ---- Les propositions de réponse, ici comme dans le QCM de fin de mission ----
-   Elles ressemblaient à des champs de saisie : un trait fin, du texte, rien qui
-   dise « on me choisit ». Chacune reçoit sa lettre — on peut alors la désigner à
-   l'oral, « la B » — et une cible au doigt franchement plus grande. */
-#qz-choix, #q-choix { counter-reset:choix; }
-#qz-choix .q-choix, #q-choix .q-choix {
-  position:relative; display:flex; align-items:center;
-  padding:13px 14px 13px 48px; min-height:54px; line-height:1.4;
+#toast {
+position:fixed; left:50%; bottom:calc(150px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(8px);
+max-width:calc(100vw - 28px); padding:10px 18px; z-index:45; text-align:center;
+background:var(--verre-fort); color:#fff; border:1px solid var(--bord-fort); border-radius:999px;
+font-family:var(--font-display); font-size:15px; font-weight:700; box-shadow:var(--ombre);
+opacity:0; pointer-events:none; transition:opacity .2s, transform .25s var(--rebond);
 }
-#qz-choix .q-choix::before, #q-choix .q-choix::before {
-  counter-increment:choix; content:counter(choix, upper-alpha);
-  position:absolute; left:12px; top:50%; transform:translateY(-50%);
-  width:27px; height:27px; border-radius:var(--radius-full);
-  display:grid; place-items:center;
-  background:var(--surface-muted); border:1.5px solid var(--border);
-  font-family:var(--font-display); font-size:12.5px; font-weight:800;
+#toast.visible { opacity:1; transform:translateX(-50%); }
+#toast.alerte { border-color:var(--rouge); color:#ffd6dd; }
+#visite { position:fixed; inset:0; z-index:48; display:none; }
+#visite.visible { display:block; }
+#visite-halo {
+position:absolute; border-radius:18px; border:3px solid var(--cyan);
+box-shadow:0 0 0 9999px rgba(3,8,22,.86), 0 0 26px rgba(94,240,255,.7);
+transition:left .3s var(--ease), top .3s var(--ease), width .3s var(--ease), height .3s var(--ease);
+pointer-events:none;
 }
-#qz-choix .q-choix:hover:not([disabled])::before,
-#q-choix .q-choix:hover:not([disabled])::before { border-color:var(--border-strong); }
-#qz-choix .q-choix.bon::before, #q-choix .q-choix.bon::before {
-  background:var(--success); border-color:var(--success); color:#fff;
-}
-#qz-choix .q-choix.mauvais::before, #q-choix .q-choix.mauvais::before {
-  background:var(--destructive); border-color:var(--destructive); color:#fff;
-}
-
-/* ---- La carte de la visite guidée : elle ne doit ressembler à rien d'autre ----
-   Retour d'usage : l'œil hésitait entre la zone montrée et la carte qui
-   l'explique, surtout quand la zone contient beaucoup de texte — les deux
-   avaient le même fond blanc et le même style. La carte prend donc une couleur
-   qui n'existe nulle part ailleurs dans l'interface : c'est « le guide qui
-   parle », pas un panneau de l'application. Même identité en clair et en
-   sombre, pour qu'on la reconnaisse d'un thème à l'autre.
-   Contrastes vérifiés : 5,7 (clair) et 7,7 (sombre) pour le texte plein ;
-   l'opacité des textes secondaires ne descend pas sous 0,85, plancher mesuré
-   en dessous duquel on passe sous le seuil AA. */
-:root { --visite-fond:#0F6E93; --visite-encre:#FFFFFF; }
-body.sombre { --visite-fond:#0B5674; --visite-encre:#F2FAFE; }
-
 #visite-carte {
-  background:var(--visite-fond); color:var(--visite-encre);
-  border:2px solid rgba(255,255,255,.16);
-  box-shadow:0 14px 46px rgba(0,0,0,.45);
+position:absolute; padding:15px 16px 13px; width:min(330px, calc(100vw - 24px));
+background:linear-gradient(160deg, #0f3a66, #0b2147); color:#fff; border:1.5px solid var(--cyan);
+border-radius:20px; box-shadow:0 14px 46px rgba(0,0,0,.5), 0 0 24px rgba(94,240,255,.3);
+transition:left .3s var(--ease), top .3s var(--ease);
 }
-#visite-carte .v-titre, #visite-carte .vtitre { color:var(--visite-encre); }
-#visite-carte .v-texte, #visite-carte .vtexte { color:var(--visite-encre); opacity:.92; }
-#visite-carte .v-texte b, #visite-carte .vtexte b { color:var(--visite-encre); opacity:1; }
-#visite-carte .v-prog, #visite-carte .vprog { color:var(--visite-encre); opacity:.85; }
-#visite-carte .vmarque { color:var(--visite-encre); opacity:.85; }
-#visite-passer { color:var(--visite-encre); opacity:.85; }
-#visite-passer:hover { opacity:1; }
-/* Le bouton garde le lime de la plateforme : c'est l'action, elle doit sauter aux yeux */
-#visite-suivant { background:var(--primary); color:#3A3632; }
-
-/* ---- Lisibilité des boutons lime en thème sombre ----
-   Le lime (--primary) est une couleur claire dans les DEUX thèmes : son encre
-   doit donc rester sombre dans les deux. Elle suivait le jeton --neutral, qui passe au
-   blanc en sombre : le texte tombait à 1,36 de contraste, illisible. Un jeton
-   dédié fige l'encre posée sur le lime, à 7,6 de contraste. */
-:root, body.sombre { --sur-primary:#3A3632; }
-.btn, #visite-suivant, .go, #btn-continuer, #btn-suivante, #btn-suiv2, #btn-commencer {
-  color:var(--sur-primary);
+.v-titre { font-family:var(--font-display); font-size:18px; font-weight:800; margin-bottom:5px; }
+.v-texte { font-size:13.5px; line-height:1.55; color:#dff4ff; }
+.v-texte b { color:var(--cyan); }
+.v-bas { display:flex; align-items:center; gap:8px; margin-top:13px; }
+.v-prog { flex:1; font-family:var(--font-display); font-size:12px; font-weight:700; color:var(--cyan); letter-spacing:.06em; }
+#visite-passer { background:none; border:none; color:#dff4ff; opacity:.8; font-size:13px; text-decoration:underline; cursor:pointer; padding:6px; }
+#visite-suivant {
+border:none; cursor:pointer; min-height:42px; padding:0 20px; border-radius:13px;
+font-family:var(--font-display); font-weight:800; font-size:15px; color:#052a2a;
+background:linear-gradient(180deg, #7dffd0, #1de9b6); box-shadow:0 4px 0 #0a8f74;
 }
-.btn-contour, .btn-fantome { color:var(--neutral); }
+.socle { position:relative; width:118px; height:118px; display:grid; place-items:center; flex:none; margin:6px auto 2px; }
+.socle .guide {
+position:absolute; inset:-5px; border-radius:50%; border:4px solid var(--cyan); pointer-events:none;
+box-shadow:0 0 24px rgba(94,240,255,.55), inset 0 0 24px rgba(94,240,255,.3);
+}
+.gros-bouton {
+position:relative; width:100px; height:100px; border-radius:50%; border:0; cursor:pointer;
+background:radial-gradient(circle at 35% 30%, #a8f6ff, #27b6e6 55%, #0b5fa8);
+box-shadow:0 7px 0 #073a6e, 0 14px 30px rgba(0,0,0,.45), 0 0 30px rgba(79,216,255,.45);
+font-family:var(--font-display); font-size:14px; font-weight:800; line-height:1.05; color:#04213f;
+transition:transform .08s, box-shadow .08s; touch-action:none; -webkit-touch-callout:none;
+}
+.gros-bouton.presse { transform:translateY(5px) scale(.97); box-shadow:0 2px 0 #073a6e, 0 6px 16px rgba(0,0,0,.45), 0 0 46px rgba(79,216,255,.9); }
+.gros-bouton.appelle { animation:appelOutil 1.4s infinite; }
+.pulse { animation:pulse .45s var(--rebond); display:inline-block; }
+@keyframes pulse { 40% { transform:scale(1.6); } }
+@media (min-width:880px) {
+#colonne { right:auto; width:350px; top:12px; left:12px; overflow-y:auto; overflow-x:hidden; padding-bottom:2px; }
+#mission:not(.ouvert) .etape:not(.a-montrer) { display:flex; }
+#mission:not(.ouvert) #m-but { display:block; }
+.m-plier { display:none; }
+main { left:374px; right:12px; bottom:12px; align-items:center; }
+#outils { max-width:100%; }
+#actions { width:100%; justify-content:center; }
+#bilan { max-width:620px; }
+#toast { left:calc(50% + 181px); bottom:140px; }
+}
+@media (orientation:landscape) and (max-height:520px) {
+#colonne { right:auto; width:min(340px, 44vw); top:6px; left:6px; gap:5px; overflow-y:auto; }
+header { padding:3px 5px 3px 3px; }
+header .sous { display:none; }
+.icone-btn { width:34px; height:34px; font-size:16px; }
+#mission { padding:6px 9px; }
+.m-pastille { width:32px; height:32px; font-size:15px; border-radius:10px; }
+.m-titres b { font-size:15px; }
+#mission:not(.ouvert) #m-but { display:none; }
+main { left:calc(min(340px, 44vw) + 12px); right:6px; bottom:6px; gap:5px; }
+.btn { min-height:40px; font-size:14.5px; padding:0 14px; }
+.ot { min-height:38px; font-size:13px; }
+#mesures .me-quoi { display:none; }
+main { flex-direction:row; flex-wrap:wrap; align-items:flex-end; }
+#bilan { flex:1 1 100%; max-width:none; }
+main > #outils { flex:1 1 300px; min-width:0; }
+main > #actions { flex:1 0 auto; }
+}
+@media (max-width:420px) {
+header h1 { font-size:15.5px; }
+.icone-btn { width:37px; height:37px; font-size:17px; }
+.m-pastille { width:36px; height:36px; font-size:17px; }
+.m-titres b { font-size:16.5px; }
+.ot { font-size:13px; padding:5px 11px 5px 9px; min-height:40px; }
+.btn { font-size:15px; min-height:44px; padding:0 16px; }
+#mesures .me-quoi { font-size:11.5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+*,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+/* ▲ fin du thème jeu */
+/* ---- Propre à la lampe : la feuille de choix d'une pièce ----
+   Elle monte du bas de l'écran, au-dessus de la scène, et montre chaque pièce
+   peinte : l'élève choisit une pile ou une ampoule en la voyant. */
+#feuille { position:fixed; inset:0; z-index:35; display:none; background:rgba(3,8,22,.55); }
+#feuille.visible { display:block; }
+.f-carte {
+  position:absolute; left:0; right:0; bottom:0; max-width:640px; margin:0 auto;
+  max-height:84dvh; overflow-y:auto;
+  background:var(--verre-fort); border:1px solid var(--bord-fort); border-bottom:none;
+  border-radius:22px 22px 0 0; padding:8px 16px calc(18px + env(safe-area-inset-bottom));
+  box-shadow:0 -14px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+  animation:glisse .3s var(--ease);
+}
+@keyframes glisse { from { transform:translateY(100%); } }
+.f-poignee { width:42px; height:4px; border-radius:2px; background:var(--bord-fort); margin:2px auto 12px; }
+.f-tete { display:flex; align-items:center; gap:9px; margin-bottom:4px; }
+.f-tete h2 { font-family:var(--font-display); font-size:20px; flex:1; color:#fff; }
+.f-role { font-size:13px; line-height:1.5; color:var(--texte-doux); margin-bottom:13px; }
+.f-role b { color:#fff; }
+.f-liste { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+.option {
+  display:flex; flex-direction:column; gap:3px; text-align:left; position:relative;
+  padding:10px 12px 11px; min-height:62px; cursor:pointer;
+  background:rgba(255,255,255,.04); border:2px solid var(--bord); border-radius:15px;
+  font-family:var(--font-body); color:var(--texte);
+  transition:border-color .15s var(--ease), background .15s var(--ease), transform .08s;
+}
+.option:hover:not([disabled]) { border-color:var(--bord-fort); background:rgba(94,240,255,.07); }
+.option:active:not([disabled]) { transform:scale(.98); }
+.option .vignette {
+  display:block; width:100%; height:74px; object-fit:contain; margin-bottom:5px;
+  border-radius:10px; background:radial-gradient(ellipse at 50% 60%, rgba(94,240,255,.1), transparent 70%);
+}
+.option.pose { border-color:var(--cyan); background:rgba(94,240,255,.12); }
+.option.conseil { border-color:var(--vert); }
+.option.conseil::after {
+  content:'conseillé'; position:absolute; top:-10px; right:10px; padding:1px 9px; border-radius:999px;
+  background:var(--vert); color:#052a2a; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+}
+.option b { font-family:var(--font-display); font-size:15px; font-weight:800; color:#fff; }
+.option span { font-size:12px; color:var(--texte-doux); line-height:1.4; }
+.option[disabled] { opacity:.42; cursor:not-allowed; }
+/* ---- Les mesures de la lampe, dans le bilan ---- */
+.jauges { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px 14px; }
+.jauge .haut { display:flex; justify-content:space-between; gap:6px; font-size:12px; margin-bottom:4px; }
+.jauge .haut b { font-weight:700; color:#fff; }
+.jauge .haut span { color:var(--texte-doux); }
+.barre { height:8px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden; }
+.barre i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg, #4fd8ff, #5ef0ff);
+  box-shadow:0 0 10px rgba(94,240,255,.5); transition:width .5s var(--ease); }
+.barre.faible i { background:linear-gradient(90deg, #ff9440, #ffd166); box-shadow:0 0 10px rgba(255,148,64,.45); }
+.barre.mauvais i { background:var(--rouge); }
+/* une mesure qui atteint ce que la mission demande passe au vert, avec une coche */
+.barre.bon i { background:linear-gradient(90deg, #2fd889, #6dffb0); box-shadow:0 0 10px rgba(109,255,176,.5); }
+.jauge .haut .atteint { color:var(--vert); font-weight:800; }
+.jauge .haut .besoin { font-weight:500; opacity:.8; font-size:.92em; }
+#btn-mesures[hidden] { display:none; }
+/* le plan replié ne garde que l'étape en cours : l'astuce attend qu'on le déplie */
+#mission:not(.ouvert) .m-indice { display:none; }
+/* sur un téléphone, les trois boutons du bas tiennent sur une ligne */
+@media (max-width:480px) {
+  #actions .btn { padding:0 12px; }
+  #btn-vider .mot { display:none; }
+}
 </style>
 </head>
 <body>
+<canvas id="plan" role="img"
+        aria-label="La lampe de poche en coupe, posée sur l’établi ; quand elle s’allume, un mètre ruban mesure sa portée"></canvas>
+<div id="cadre-scene" aria-hidden="true"></div>
+<div id="zones"></div>
 
 <div id="colonne">
   <header>
@@ -723,7 +623,7 @@ body.sombre { --visite-fond:#0B5674; --visite-encre:#F2FAFE; }
       <button class="icone-btn" id="btn-missions" title="Les missions" aria-label="Les missions">🎯</button>
       <button class="icone-btn" id="btn-lexique" title="Lexique" aria-label="Lexique des composants">📖</button>
       <button class="icone-btn" id="btn-aide" title="Comment jouer" aria-label="Comment jouer">❓</button>
-      <button class="icone-btn" id="btn-theme" title="Thème" aria-label="Changer de thème">🌙</button>
+      <button class="icone-btn" id="btn-son" title="Couper le son" aria-label="Son" aria-pressed="true">🔊</button>
     </div>
   </header>
 
@@ -745,13 +645,11 @@ body.sombre { --visite-fond:#0B5674; --visite-encre:#F2FAFE; }
 
 <main>
   <div id="atelier">
-    <svg id="plan" viewBox="0 0 660 320" preserveAspectRatio="xMidYMid meet" role="img"
-         aria-label="Vue en coupe de la lampe de poche en cours de montage"></svg>
-    <button id="btn-mesures" hidden>📊 <span>Voir les mesures</span></button>
     <div id="bilan" role="status" aria-live="polite"></div>
   </div>
   <div id="actions">
-    <button class="btn btn-fantome" id="btn-vider">🗑 Tout enlever</button>
+    <button class="btn btn-fantome" id="btn-vider" title="Tout enlever" aria-label="Tout enlever">🗑<span class="mot"> Tout enlever</span></button>
+    <button class="btn btn-contour" id="btn-mesures" hidden>📊 Mesures</button>
     <button class="btn" id="btn-tester">💡 Tester ma lampe</button>
   </div>
 </main>
@@ -831,13 +729,14 @@ body.sombre { --visite-fond:#0B5674; --visite-encre:#F2FAFE; }
     <div class="g-titre">Comment monter ta lampe ?</div>
     <div class="g-etape"><span class="num">1</span><span class="t">
       <b>Suis les étapes de la mission</b>, en haut de l'écran. L'étape en cours est écrite
-      en gras, et l'endroit où poser la pièce <b>clignote en bleu</b> sur la lampe.</span></div>
+      en gras, et l'endroit où poser la pièce <b>s'illumine</b> sur la lampe.</span></div>
     <div class="g-etape"><span class="num">2</span><span class="t">
-      <b>Touche l'emplacement qui clignote.</b> Une liste s'ouvre avec les pièces possibles,
+      <b>Touche l'emplacement qui s'illumine.</b> Une liste s'ouvre avec les pièces possibles,
       et ce que chacune sait faire. Choisis-en une : elle se pose toute seule.</span></div>
     <div class="g-etape"><span class="num">3</span><span class="t">
       <b>Touche une pièce déjà posée</b> pour l'enlever. Touche une pile pour
-      <b>la retourner</b> — le sens du + et du − compte beaucoup !</span></div>
+      <b>la retourner</b> — le sens du + et du − compte beaucoup ! Le <b>✕</b> rouge
+      à côté d'une pile la retire, et l'étiquette du boîtier permet d'en changer.</span></div>
     <div class="g-etape"><span class="num">4</span><span class="t">
       <b>Appuie sur « Tester ma lampe ».</b> Tu verras si elle éclaire, jusqu'où porte
       sa lumière, combien de temps elle tiendra, et si elle est solide.</span></div>
@@ -933,6 +832,852 @@ if (TESTEUR) {
 }
 </script>
 <!-- ▲ fin du mode testeur -->
+<script>
+/* ▼ MOTEUR JEU — bloc commun posé par outils/jeu.js, ne pas le modifier ici */
+const PEAU = '#6e4029';
+const OMBRE = a => `rgba(32,13,5,${a})`;
+const LUMIERE = a => `rgba(214,148,104,${a})`;
+const CYAN = a => `rgba(94,240,255,${a})`;
+const VIOLET = a => `rgba(165,120,255,${a})`;
+let graine = 1;
+function semer(n) { graine = n; }
+function alea(a, b) {
+graine = (graine + 0x6D2B79F5) | 0;
+let t = Math.imul(graine ^ (graine >>> 15), 1 | graine);
+t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+return a + (((t ^ (t >>> 14)) >>> 0) / 4294967296) * (b - a);
+}
+function toile(x0, y0, x1, y1, F) {
+const c = document.createElement('canvas');
+c.width = Math.ceil((x1 - x0) * F);
+c.height = Math.ceil((y1 - y0) * F);
+const g = c.getContext('2d');
+g.setTransform(F, 0, 0, F, -x0 * F, -y0 * F);
+return { c, g, F, x0, y0 };
+}
+const ell = (x, y, rx, ry, rot = 0) => g => g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+function remplir(t, trace, style) {
+t.g.beginPath(); trace(t.g); t.g.fillStyle = style; t.g.fill();
+}
+function tracer(t, trace, style, largeur) {
+const g = t.g;
+g.beginPath(); trace(g);
+g.strokeStyle = style; g.lineWidth = largeur; g.lineCap = 'round'; g.lineJoin = 'round';
+g.stroke();
+}
+function dans(t, trace, peindre) {
+t.g.save(); t.g.beginPath(); trace(t.g); t.g.clip(); peindre(); t.g.restore();
+}
+function flou(t, rayon, couleur, trace, epaisseur = 0) {
+const g = t.g;
+g.save();
+g.shadowColor = couleur;
+g.shadowBlur = rayon * t.F;
+g.shadowOffsetX = 40000;              // en pixels écran : indépendant de l'échelle
+g.translate(-40000 / t.F, 0);
+g.beginPath(); trace(g);
+if (epaisseur) {
+g.lineWidth = epaisseur; g.lineCap = 'round'; g.lineJoin = 'round';
+g.strokeStyle = '#000'; g.stroke();
+} else { g.fillStyle = '#000'; g.fill(); }
+g.restore();
+}
+function symetrique(depart, segments) {
+return g => {
+g.moveTo(depart[0], depart[1]);
+for (const s of segments) g.bezierCurveTo(...s);
+for (let i = segments.length - 1; i >= 0; i--) {
+const s = segments[i];
+const avant = i > 0 ? segments[i - 1].slice(4, 6) : depart;
+g.bezierCurveTo(-s[2], s[3], -s[0], s[1], -avant[0], avant[1]);
+}
+g.closePath();
+};
+}
+function reflet(t, forme, couleur, cote, rayon = 9, largeur = 8, contour = forme) {
+const W = t.c.width / t.F, H = t.c.height / t.F;
+const tmp = toile(t.x0, t.y0, t.x0 + W, t.y0 + H, t.F);
+flou(tmp, rayon, couleur, contour, largeur);
+const g2 = tmp.g;
+g2.save();
+g2.globalCompositeOperation = 'destination-in';
+const bord = cote < 0 ? t.x0 : t.x0 + W;
+const lg = g2.createLinearGradient(bord, 0, 0, 0);
+lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(0.5, 'rgba(0,0,0,.9)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+g2.fillStyle = lg; g2.fillRect(t.x0, t.y0, W, H);
+g2.restore();
+const g = t.g;
+g.save();
+g.beginPath(); forme(g); g.clip();
+g.setTransform(1, 0, 0, 1, 0, 0);
+g.drawImage(tmp.c, 0, 0);
+g.restore();
+}
+function bezier(p0, p1, p2, p3, u) {
+const v = 1 - u;
+return [
+v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0],
+v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1],
+];
+}
+function brillance(t, x, y, rx, ry, rot = 0, force = 0.5) {
+flou(t, Math.max(rx, ry) * 0.8, `rgba(255,255,255,${force})`, ell(x, y, rx, ry, rot));
+flou(t, 2, `rgba(255,255,255,${Math.min(0.9, force + 0.3)})`, ell(x, y, rx * 0.25, ry * 0.25, rot));
+}
+function volume(t, forme, couleur, rayon = 12, largeur = 14) {
+dans(t, forme, () => flou(t, rayon, couleur, forme, largeur));
+}
+const decale = (trace, dx, dy) => g => { g.save(); g.translate(dx, dy); trace(g); g.restore(); };
+function surLaToile(t, peindre) {
+t.g.save(); t.g.globalCompositeOperation = 'source-atop'; peindre(); t.g.restore();
+}
+function tube(t, trace, couleur, largeur, ombre = 0) {
+if (ombre) flou(t, ombre, 'rgba(0,0,0,.45)', decale(trace, 2, ombre * 0.7), largeur);
+tracer(t, trace, 'rgba(25,5,10,.45)', largeur + 2.4);
+tracer(t, trace, couleur, largeur);
+tracer(t, decale(trace, -largeur * 0.16, -largeur * 0.16), 'rgba(255,255,255,.28)', largeur * 0.26);
+}
+function effacerBas(t, y0, y1) {
+const g = t.g;
+g.save();
+g.globalCompositeOperation = 'destination-out';
+const d = g.createLinearGradient(0, y0, 0, y1);
+d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, 'rgba(0,0,0,1)');
+g.fillStyle = d; g.fillRect(-400, y0, 800, y1 - y0 + 200);
+g.restore();
+}
+function estomper(t, { gauche = 0, droite = 0, haut = 0, bas = 0 } = {}) {
+const g = t.g, x0 = t.x0, y0 = t.y0, x1 = x0 + t.c.width / t.F, y1 = y0 + t.c.height / t.F;
+g.save();
+g.globalCompositeOperation = 'destination-in';
+if (gauche || droite) {
+const d = g.createLinearGradient(x0, 0, x1, 0), l = x1 - x0;
+d.addColorStop(0, gauche ? 'rgba(0,0,0,0)' : '#000');
+if (gauche) d.addColorStop(Math.min(.5, gauche / l), '#000');
+if (droite) d.addColorStop(Math.max(.5, 1 - droite / l), '#000');
+d.addColorStop(1, droite ? 'rgba(0,0,0,0)' : '#000');
+g.fillStyle = d; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+}
+if (haut || bas) {
+const d = g.createLinearGradient(0, y0, 0, y1), h = y1 - y0;
+d.addColorStop(0, haut ? 'rgba(0,0,0,0)' : '#000');
+if (haut) d.addColorStop(Math.min(.5, haut / h), '#000');
+if (bas) d.addColorStop(Math.max(.5, 1 - bas / h), '#000');
+d.addColorStop(1, bas ? 'rgba(0,0,0,0)' : '#000');
+g.fillStyle = d; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+}
+g.restore();
+}
+function lisere(t, contour, couleur, cote, rayon = 10, largeur = 8) {
+const W = t.c.width / t.F, H = t.c.height / t.F;
+const tmp = toile(t.x0, t.y0, t.x0 + W, t.y0 + H, t.F);
+flou(tmp, rayon, couleur, contour, largeur);
+const g2 = tmp.g;
+g2.save();
+g2.globalCompositeOperation = 'destination-in';
+const lg = g2.createLinearGradient(cote < 0 ? t.x0 : t.x0 + W, 0, 0, 0);
+lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(0.55, 'rgba(0,0,0,.85)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+g2.fillStyle = lg; g2.fillRect(t.x0, t.y0, W, H);
+g2.restore();
+const g = t.g;
+g.save();
+g.globalCompositeOperation = 'source-atop';
+g.setTransform(1, 0, 0, 1, 0, 0);
+g.drawImage(tmp.c, 0, 0);
+g.restore();
+}
+function bez(b, u) {
+const v = 1 - u, a = v * v * v, c = 3 * v * v * u, d = 3 * v * u * u, e = u * u * u;
+return [a * b[0][0] + c * b[1][0] + d * b[2][0] + e * b[3][0], a * b[0][1] + c * b[1][1] + d * b[2][1] + e * b[3][1]];
+}
+const courbe = b => g => { g.moveTo(...b[0]); g.bezierCurveTo(...b[1], ...b[2], ...b[3]); };
+function bande(b, l0, l1, { rondDebut = false, rondFin = false } = {}) {
+const n = 20, cote1 = [], cote2 = [];
+let tDebut, tFin;
+for (let i = 0; i <= n; i++) {
+const u = i / n, p = bez(b, u);
+const a = bez(b, Math.max(0, u - 0.01)), c = bez(b, Math.min(1, u + 0.01));
+let tx = c[0] - a[0], ty = c[1] - a[1];
+const lg = Math.hypot(tx, ty) || 1; tx /= lg; ty /= lg;
+const w = (l0 + (l1 - l0) * u) / 2;
+cote1.push([p[0] - ty * w, p[1] + tx * w]); cote2.push([p[0] + ty * w, p[1] - tx * w]);
+if (i === 0) tDebut = [tx, ty, w]; if (i === n) tFin = [tx, ty, w];
+}
+return g => {
+g.moveTo(...cote1[0]);
+for (let i = 1; i <= n; i++) g.lineTo(...cote1[i]);
+if (rondFin) {
+const [tx, ty, w] = tFin, p = b[3];
+g.quadraticCurveTo(cote1[n][0] + tx * w * 1.1, cote1[n][1] + ty * w * 1.1, p[0] + tx * w, p[1] + ty * w);
+g.quadraticCurveTo(cote2[n][0] + tx * w * 1.1, cote2[n][1] + ty * w * 1.1, ...cote2[n]);
+} else g.lineTo(...cote2[n]);
+for (let i = n - 1; i >= 0; i--) g.lineTo(...cote2[i]);
+if (rondDebut) {
+const [tx, ty, w] = tDebut, p = b[0];
+g.quadraticCurveTo(cote2[0][0] - tx * w * 1.1, cote2[0][1] - ty * w * 1.1, p[0] - tx * w, p[1] - ty * w);
+g.quadraticCurveTo(cote1[0][0] - tx * w * 1.1, cote1[0][1] - ty * w * 1.1, ...cote1[0]);
+}
+g.closePath();
+};
+}
+const miroir = (b, s) => b.map(p => [s * p[0], p[1]]);
+const ellipses = (...L) => g => {
+for (const [x, y, rx, ry, r = 0] of L) { g.moveTo(x + rx * Math.cos(r), y + rx * Math.sin(r)); g.ellipse(x, y, rx, ry, r, 0, Math.PI * 2); }
+};
+function degrade(t, x0, y0, x1, y1, couleurs) {
+const d = t.g.createLinearGradient(x0, y0, x1, y1);
+couleurs.forEach((c, i) => d.addColorStop(i / (couleurs.length - 1), c));
+return d;
+}
+function rayonne(t, x, y, r, couleurs) {
+const d = t.g.createRadialGradient(x, y, 0, x, y, r);
+couleurs.forEach((c, i) => d.addColorStop(i / (couleurs.length - 1), c));
+return d;
+}
+function bordInterieur(t, forme, couleur, rayon, cote) {
+const W = t.c.width, H = t.c.height, M = t.g.getTransform();
+const neg = document.createElement('canvas'); neg.width = W; neg.height = H;
+const gn = neg.getContext('2d');
+gn.fillStyle = '#000'; gn.fillRect(0, 0, W, H);
+gn.globalCompositeOperation = 'destination-out';
+gn.setTransform(M); gn.beginPath(); forme(gn); gn.fill();
+const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+const gt = tmp.getContext('2d');
+gt.shadowColor = couleur; gt.shadowBlur = rayon * t.F; gt.shadowOffsetX = W + 100;
+gt.drawImage(neg, -(W + 100), 0);
+gt.shadowColor = 'rgba(0,0,0,0)';
+gt.globalCompositeOperation = 'destination-in';
+gt.setTransform(M); gt.beginPath(); forme(gt); gt.fill();
+if (cote) {
+gt.setTransform(1, 0, 0, 1, 0, 0);
+const d = gt.createLinearGradient(cote < 0 ? 0 : W, 0, W / 2, 0);
+d.addColorStop(0, '#000'); d.addColorStop(1, 'rgba(0,0,0,0)');
+gt.fillStyle = d; gt.fillRect(0, 0, W, H);
+}
+t.g.save(); t.g.setTransform(1, 0, 0, 1, 0, 0); t.g.drawImage(tmp, 0, 0); t.g.restore();
+}
+function modeler(t, forme, o) {
+if (o.portee) flou(t, o.portee[2], `rgba(0,0,0,${o.portee[3]})`, decale(forme, o.portee[0], o.portee[1]));
+if (o.trait !== false) tracer(t, forme, o.trait || 'rgba(0,0,0,.4)', (o.te || 1.2) * 2);
+remplir(t, forme, o.fond);
+if (o.ombre !== false) bordInterieur(t, forme, o.ombre || 'rgba(0,0,0,.45)', (o.ro || 8) * 1.3);
+if (o.rim !== false) bordInterieur(t, forme, o.rim || CYAN(.5), o.rr || 7, o.cote || 1);
+}
+const TOILES_PEINTES = new Map(), CLES_PEINTES = new Map();
+function peinte(cle, boite, F, peindre) {
+if (!(F > 0)) return null;
+const k = cle + '@' + Math.round(F * 100);
+if (CLES_PEINTES.get(cle) !== k) { TOILES_PEINTES.delete(CLES_PEINTES.get(cle)); CLES_PEINTES.set(cle, k); }
+let t = TOILES_PEINTES.get(k);
+if (!t) {
+semer(cle.length * 7 + 3);
+t = toile(boite[0], boite[1], boite[2], boite[3], F);
+peindre(t);
+TOILES_PEINTES.set(k, t);
+}
+return t;
+}
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hasard = (a, b) => a + Math.random() * (b - a);
+const Son = {
+ctx: null, maitre: null, souffleGain: null, souffleFiltre: null,
+actif: (() => { try { return localStorage.getItem('ike-son') !== 'non'; } catch (e) { return true; } })(),
+flou: false,
+demarrer() {
+if (!this.actif || document.hidden) return;
+if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+const AC = window.AudioContext || window.webkitAudioContext;
+if (!AC) return;
+try {
+const ctx = this.ctx = new AC();
+this.maitre = ctx.createGain();
+this.maitre.gain.value = 0.7;
+this.maitre.connect(ctx.destination);
+const tampon = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+const d = tampon.getChannelData(0);
+for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+const bruit = ctx.createBufferSource();
+bruit.buffer = tampon; bruit.loop = true;
+this.souffleFiltre = ctx.createBiquadFilter();
+this.souffleFiltre.type = 'bandpass'; this.souffleFiltre.Q.value = 0.8;
+this.souffleGain = ctx.createGain(); this.souffleGain.gain.value = 0;
+bruit.connect(this.souffleFiltre).connect(this.souffleGain).connect(this.maitre);
+bruit.start();
+} catch (e) { this.ctx = null; }
+},
+basculer() {
+this.actif = !this.actif;
+try { localStorage.setItem('ike-son', this.actif ? 'oui' : 'non'); } catch (e) {}
+if (this.actif) this.demarrer(); else this.couper();
+return this.actif;
+},
+couper() {
+if (this.souffleGain) { this.souffleGain.gain.cancelScheduledValues(0); this.souffleGain.gain.value = 0; }
+if (this.ctx && this.ctx.state === 'running') this.ctx.suspend();
+},
+souffle(mode, debit, freq) {
+if (!this.ctx) return;
+const t = this.ctx.currentTime;
+const vol = mode === 'ins' ? 0.22 * debit : mode === 'exp' ? 0.16 * debit : mode === 'eau' ? 0.1 * debit : 0;
+this.souffleGain.gain.setTargetAtTime(this.actif && !this.flou ? vol : 0, t, 0.08);
+this.souffleFiltre.frequency.setTargetAtTime(freq || (mode === 'ins' ? 1500 : mode === 'eau' ? 420 : 700), t, 0.15);
+},
+note(freq, duree = 0.18, type = 'triangle', vol = 0.25, retard = 0) {
+if (!this.ctx || !this.actif) return;
+const t = this.ctx.currentTime + retard;
+const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = type; o.frequency.setValueAtTime(freq, t);
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+o.connect(g).connect(this.maitre);
+o.start(t); o.stop(t + duree + 0.05);
+},
+glisse(f0, f1, duree = 0.25, type = 'sine', vol = 0.18) {
+if (!this.ctx || !this.actif) return;
+const t = this.ctx.currentTime;
+const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + duree);
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+o.connect(g).connect(this.maitre);
+o.start(t); o.stop(t + duree + 0.05);
+},
+clic() { this.note(880, 0.07, 'sine', 0.1); },
+toucher() { this.note(660, 0.09, 'sine', 0.12); this.note(990, 0.12, 'sine', 0.08, 0.04); },
+bien(niveau = 1) {
+const base = niveau === 2 ? [660, 880, 1320] : niveau === 1 ? [587, 784] : [330];
+base.forEach((f, i) => this.note(f, 0.22, 'triangle', 0.2, i * 0.07));
+},
+etape() { [784, 1175].forEach((f, i) => this.note(f, 0.2, 'triangle', 0.16, i * 0.08)); },
+erreur() { this.note(220, 0.22, 'square', 0.06); this.note(196, 0.3, 'square', 0.05, 0.1); },
+bulle() { this.glisse(hasard(500, 900), hasard(1400, 2200), 0.08, 'sine', 0.06); },
+victoire() {
+[523, 659, 784, 1047, 1319].forEach((f, i) => this.note(f, 0.45, 'triangle', 0.2, i * 0.09));
+[262, 392].forEach((f, i) => this.note(f, 0.9, 'sine', 0.15, 0.3 + i * 0.05));
+},
+etoile(i) { this.note(784 + i * 196, 0.25, 'triangle', 0.2); },
+};
+addEventListener('pointerdown', () => Son.demarrer(), { capture: true, passive: true });
+addEventListener('keydown', () => Son.demarrer(), { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) Son.couper(); else if (Son.ctx) Son.demarrer(); });
+addEventListener('pagehide', () => Son.couper());
+addEventListener('blur', () => { Son.flou = true; Son.souffle('rien', 0); });
+addEventListener('focus', () => { Son.flou = false; });
+const Jeu = (() => {
+const J = {
+canvas: null, g: null, dpr: 1, W: 0, H: 0,
+libre: { x: 0, y: 0, w: 1, h: 1 },
+cam: { e: 1, x: 0, y: 0 }, camCible: { e: 1, x: 0, y: 0 },
+scene: null, t: 0, fps: 60, qualite: 2,
+params: new URLSearchParams(location.search),
+};
+let hud = () => [], calqueZones = null, cadreEl = null, fond = null, ambiance = null;
+let alphaScene = 1, dernier = 0, fpsT = 0, fpsN = 0, verifie = 0, prete = false, aRefaire = true, repeindre = false;
+let tourne = false, majRangee = () => {};
+const animations = [], popups = [], confettis = [], halos = [], poussiere = [];
+let flash = 0;
+J.ease = {
+sortie: k => 1 - Math.pow(1 - k, 3),
+rebond: k => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); },
+douce: k => 0.5 - 0.5 * Math.cos(k * Math.PI),
+lin: k => k,
+};
+J.animer = (duree, maj, courbe = J.ease.sortie, fin) => {
+animations.push({ t: 0, duree, maj, courbe, fin });
+};
+function majAnimations(dt) {
+for (let i = animations.length - 1; i >= 0; i--) {
+const a = animations[i];
+a.t += dt;
+const k = Math.min(1, a.t / a.duree);
+a.maj(a.courbe(k));
+if (k >= 1) { animations.splice(i, 1); a.fin && a.fin(); }
+}
+}
+J.piece = (px = 0, py = 0) => ({ px, py, x: px, y: py, sx: 1, sy: 1, rot: 0 });
+J.poser = (g, p) => {
+g.translate(p.x, p.y);
+if (p.rot) g.rotate(p.rot);
+if (p.sx !== 1 || p.sy !== 1) g.scale(p.sx, p.sy);
+g.translate(-p.px, -p.py);
+};
+J.dansPiece = (p, x, y) => {
+const dx = (x - p.px) * p.sx, dy = (y - p.py) * p.sy;
+const co = Math.cos(p.rot), si = Math.sin(p.rot);
+return { x: p.x + dx * co - dy * si, y: p.y + dx * si + dy * co };
+};
+J.img = (g, t, alpha = 1) => {
+if (!t) return;
+if (alpha !== 1) { const a = g.globalAlpha; g.globalAlpha = a * alpha; g.drawImage(t.c, t.x0, t.y0, t.c.width / t.F, t.c.height / t.F); g.globalAlpha = a; }
+else g.drawImage(t.c, t.x0, t.y0, t.c.width / t.F, t.c.height / t.F);
+};
+const cache = new Map();
+const rgba = (c, a) => {
+if (c[0] === '#') {
+const n = parseInt(c.length === 4 ? c.slice(1).split('').map(x => x + x).join('') : c.slice(1), 16);
+return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
+}
+return c.replace(/rgba?\(([^,]+),([^,]+),([^,)]+)(,[^)]*)?\)/, `rgba($1,$2,$3,${a})`);
+};
+J.rgba = rgba;
+function rond(cle, taille, arrets) {
+if (cache.has(cle)) return cache.get(cle);
+const c = document.createElement('canvas');
+c.width = c.height = taille;
+const g = c.getContext('2d');
+const r = g.createRadialGradient(taille / 2, taille / 2, 0, taille / 2, taille / 2, taille / 2);
+arrets.forEach(([p, col]) => r.addColorStop(p, col));
+g.fillStyle = r; g.fillRect(0, 0, taille, taille);
+cache.set(cle, c);
+return c;
+}
+J.lueur = coul => rond('l' + coul, 128, [[0, rgba(coul, 1)], [0.25, rgba(coul, 0.5)], [1, rgba(coul, 0)]]);
+J.point = coul => rond('p' + coul, 48, [[0, rgba(coul, 1)], [0.3, rgba(coul, 1)], [0.45, rgba(coul, 0.55)], [1, rgba(coul, 0)]]);
+J.sprite = (g, img, x, y, taille, alpha = 1, additif = false, sy = 1) => {
+if (alpha <= 0.003) return;
+const a = g.globalAlpha, op = g.globalCompositeOperation;
+g.globalAlpha = a * alpha;
+if (additif) g.globalCompositeOperation = 'lighter';
+g.drawImage(img, x - taille / 2, y - taille * sy / 2, taille, taille * sy);
+g.globalAlpha = a; g.globalCompositeOperation = op;
+};
+const largeurs = new Map();
+J.police = (taille, graisse = 800) => `${graisse} ${taille}px "Baloo 2", "Segoe UI", system-ui, sans-serif`;
+J.mesurer = (g, texte, police) => {
+const cle = police + '|' + texte;
+if (!largeurs.has(cle)) { g.save(); g.font = police; largeurs.set(cle, g.measureText(texte).width); g.restore(); }
+return largeurs.get(cle);
+};
+J.etiquette = (g, e, taille = 23) => {
+const police = J.police(taille), w = J.mesurer(g, e.texte, police);
+const m = taille * 0.56, h = taille * 1.56;
+const gauche = e.cote < 0;
+const bx = gauche ? e.x - w - m : e.x - m;
+const accent = e.couleur || '#5ef0ff';
+g.save();
+g.globalAlpha *= e.alpha == null ? 1 : e.alpha;
+if (e.cx != null) {
+g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = taille * 0.11;
+g.beginPath(); g.moveTo(gauche ? e.x + m : e.x - m, e.y); g.lineTo(e.cx, e.cy); g.stroke();
+g.fillStyle = 'rgba(6,21,41,.55)'; g.beginPath(); g.arc(e.cx, e.cy, taille * 0.28, 0, 7); g.fill();
+g.fillStyle = '#fff'; g.beginPath(); g.arc(e.cx, e.cy, taille * 0.18, 0, 7); g.fill();
+}
+g.fillStyle = 'rgba(11,28,61,.86)'; g.strokeStyle = rgba(accent, 0.7); g.lineWidth = taille * 0.09;
+g.beginPath();
+if (g.roundRect) g.roundRect(bx, e.y - h / 2, w + 2 * m, h, h / 2); else g.rect(bx, e.y - h / 2, w + 2 * m, h);
+g.fill(); g.stroke();
+g.fillStyle = '#fff'; g.font = police; g.textBaseline = 'middle'; g.textAlign = 'left';
+g.fillText(e.texte, bx + m, e.y + taille * 0.06);
+g.restore();
+return w + 2 * m;
+};
+J.fleche = (g, x, y, rot, alpha, taille = 1, couleur = '#5ef0ff') => {
+if (alpha <= 0.01) return;
+g.save(); g.translate(x, y); g.rotate(rot); g.scale(taille, taille);
+g.globalAlpha *= alpha;
+J.sprite(g, J.lueur(couleur), 0, 0, 90, 0.6, true);
+g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
+g.beginPath(); g.moveTo(0, 16); g.lineTo(0, -12); g.stroke();
+g.beginPath(); g.moveTo(-11, -2); g.lineTo(0, -16); g.lineTo(11, -2); g.stroke();
+g.restore();
+};
+J.texte = (g, texte, x, y, { taille = 22, couleur = '#fff', align = 'center', graisse = 800, lueur = null, alpha = 1 } = {}) => {
+g.save();
+g.globalAlpha *= alpha;
+g.font = J.police(taille, graisse); g.textAlign = align; g.textBaseline = 'middle';
+g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,21,41,.85)'; g.lineWidth = taille * 0.22;
+g.strokeText(texte, x, y);
+if (lueur) { g.shadowColor = lueur; g.shadowBlur = taille * 0.6; }
+g.fillStyle = couleur; g.fillText(texte, x, y);
+g.restore();
+};
+J.popup = (texte, couleur = '#6dffb0', taille = 1, ou) => {
+const x = ou ? ou.x : J.libre.x + J.libre.w / 2;
+const y = ou ? ou.y : J.libre.y + Math.min(J.libre.h * 0.22, 120);
+popups.push({ texte, couleur, taille: Math.min(52 * taille, J.W / Math.max(6, texte.length) * 1.7), x, y, t: 0 });
+};
+J.eclair = (force = 0.25) => { flash = Math.max(flash, force); };
+J.confettis = () => {
+const couleurs = ['#4fd8ff', '#ff9440', '#6dffb0', '#ffd166', '#ff7f92', '#b18cff'];
+const n = J.qualite === 0 ? 60 : 140;
+for (let i = 0; i < n; i++) {
+const gauche = i % 2 === 0, a = hasard(-1.35, -0.55), v = hasard(500, 1050) * Math.min(1.3, J.W / 500);
+confettis.push({ x: gauche ? -10 : J.W + 10, y: J.H * hasard(0.55, 0.85), vx: Math.cos(a) * v * (gauche ? 1 : -1),
+vy: Math.sin(a) * v, rot: hasard(0, 6), vr: hasard(-12, 12), vie: hasard(2.2, 3.4),
+c: couleurs[i % couleurs.length], w: hasard(8, 14), h: hasard(5, 8) });
+}
+};
+J.celebrer = (texte = 'Mission réussie !') => {
+Son.victoire(); J.confettis(); J.eclair(0.3); J.popup(texte, '#ffd166', 1.1);
+};
+function majEffets(dt) {
+for (let i = popups.length - 1; i >= 0; i--) { popups[i].t += dt; if (popups[i].t > 1.5) popups.splice(i, 1); }
+for (let i = confettis.length - 1; i >= 0; i--) {
+const c = confettis[i];
+c.vy += 900 * dt; c.vx *= 1 - dt * 0.9; c.vy *= 1 - dt * 0.6;
+c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt; c.vie -= dt;
+if (c.vie <= 0) confettis.splice(i, 1);
+}
+flash = Math.max(0, flash - dt * 0.8);
+}
+function dessinerEffets(g) {
+for (const c of confettis) {
+g.save(); g.translate(c.x, c.y); g.rotate(c.rot);
+g.globalAlpha = Math.min(1, c.vie / 0.5);
+g.fillStyle = c.c; g.fillRect(-c.w / 2, -c.h / 2 * Math.abs(Math.sin(c.rot * 2)) - 1, c.w, c.h * Math.abs(Math.sin(c.rot * 2)) + 2);
+g.restore();
+}
+for (const p of popups) {
+if (p.w == null) {
+const place = J.W - 40;
+p.w = J.mesurer(g, p.texte, J.police(p.taille));
+if (p.w > place) { p.taille *= place / p.w; p.w = place; }
+p.x = clamp(p.x, p.w / 2 + 20, J.W - p.w / 2 - 20);
+}
+const k1 = Math.min(1, p.t / 0.45), k2 = clamp((p.t - 0.45) / 1.05, 0, 1);
+const s = 0.2 + 0.8 * J.ease.rebond(k1);
+g.save();
+g.translate(p.x, p.y - 40 * k2); g.scale(s, s);
+g.globalAlpha = 1 - k2 * k2;
+g.font = J.police(p.taille); g.textAlign = 'center'; g.textBaseline = 'middle';
+g.lineJoin = 'round'; g.lineWidth = p.taille * 0.16; g.strokeStyle = '#061529';
+g.strokeText(p.texte, 0, 0);
+g.shadowColor = p.couleur; g.shadowBlur = 18; g.fillStyle = p.couleur;
+g.fillText(p.texte, 0, 0);
+g.restore();
+}
+if (flash > 0.003) {
+g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,255,255,${flash})`;
+g.fillRect(0, 0, J.W, J.H); g.restore();
+}
+}
+const AMBIANCES = {
+nuit:  { haut: '#071230', milieu: '#0a2546', bas: '#073536', taches: ['rgba(94,240,255,.13)', 'rgba(150,90,255,.14)', 'rgba(40,220,160,.12)'] },
+labo:  { haut: '#0a1328', milieu: '#10243e', bas: '#1a2a2e', taches: ['rgba(94,240,255,.10)', 'rgba(255,190,120,.10)', 'rgba(60,200,180,.10)'] },
+eau:   { haut: '#04203a', milieu: '#063a5a', bas: '#0a4d52', taches: ['rgba(90,220,255,.18)', 'rgba(60,140,255,.14)', 'rgba(60,240,200,.12)'] },
+micro: { haut: '#0d0b26', milieu: '#1b1240', bas: '#0f2a3a', taches: ['rgba(255,120,170,.12)', 'rgba(150,90,255,.16)', 'rgba(94,240,255,.10)'] },
+terre: { haut: '#0b1624', milieu: '#18263a', bas: '#2a2418', taches: ['rgba(255,200,120,.10)', 'rgba(94,240,255,.09)', 'rgba(120,220,140,.10)'] },
+repas: { haut: '#120d1c', milieu: '#24182c', bas: '#3a2616', taches: ['rgba(255,190,110,.14)', 'rgba(255,120,90,.10)', 'rgba(120,220,140,.08)'] },
+};
+function construireFond() {
+const A = AMBIANCES[ambiance] || AMBIANCES.nuit;
+const w = Math.max(2, Math.ceil(J.W / 2)), h = Math.max(2, Math.ceil(J.H / 2));
+const c = fond && fond.width === w && fond.height === h ? fond : document.createElement('canvas');
+c.width = w; c.height = h;
+const g = c.getContext('2d');
+const lg = g.createLinearGradient(0, 0, 0, h);
+lg.addColorStop(0, A.haut); lg.addColorStop(0.55, A.milieu); lg.addColorStop(1, A.bas);
+g.fillStyle = lg; g.fillRect(0, 0, w, h);
+const tache = (x, y, r, col) => {
+const rg = g.createRadialGradient(x, y, 0, x, y, r);
+rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+g.fillStyle = rg; g.fillRect(0, 0, w, h);
+};
+tache(w * 0.15, h * 0.2, w * 0.7, A.taches[0]);
+tache(w * 0.9, h * 0.65, w * 0.75, A.taches[1]);
+tache(w * 0.5, h * 1.05, w * 0.8, A.taches[2]);
+g.fillStyle = 'rgba(160,230,255,0.07)';
+for (let x = 12; x < w; x += 22) for (let y = 12; y < h; y += 22) g.fillRect(x, y, 1.5, 1.5);
+const vg = g.createRadialGradient(w / 2, h * 0.45, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.8);
+vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
+g.fillStyle = vg; g.fillRect(0, 0, w, h);
+fond = c;
+}
+function creerDecor() {
+const teintes = ['#5ef0ff', '#8f6bff', '#3fe0a8', '#4fa8ff'];
+for (let i = 0; i < 14; i++)
+halos.push({ c: teintes[i % 4], taille: hasard(190, 510), a: hasard(0.05, 0.13), x: Math.random(), y: Math.random(),
+vx: hasard(-0.01, 0.01), vy: hasard(-0.012, 0.004) });
+for (let i = 0; i < 45; i++)
+poussiere.push({ taille: hasard(4, 10), x: Math.random(), y: Math.random(), v: hasard(0.006, 0.02), ph: Math.random() * 6 });
+}
+function dessinerDecor(g, dt, t) {
+g.drawImage(fond, 0, 0, J.W, J.H);
+if (J.qualite === 0) return;
+const pas = J.qualite === 1 ? 2 : 1;
+for (let i = 0; i < halos.length; i += pas) {
+const h = halos[i];
+h.x = (h.x + h.vx * dt + 1.2) % 1.2; h.y = (h.y + h.vy * dt + 1.2) % 1.2;
+J.sprite(g, J.lueur(h.c), (h.x - 0.1) * J.W, (h.y - 0.1) * J.H, h.taille, h.a, true);
+}
+const p0 = J.point('#bfefff');
+for (let i = 0; i < poussiere.length; i += pas) {
+const p = poussiere[i];
+p.y -= p.v * dt; if (p.y < -0.02) p.y = 1.02;
+J.sprite(g, p0, p.x * J.W + Math.sin(t * 0.6 + p.ph) * 12, p.y * J.H, p.taille, 0.25 + 0.25 * Math.sin(t * 1.5 + p.ph), true);
+}
+}
+function mesurerLibre() {
+let F = { x: 0, y: 0, x1: J.W, y1: J.H };
+const rects = hud().filter(Boolean).map(e => e.getBoundingClientRect())
+.filter(r => r.width > 2 && r.height > 2)
+.sort((a, b) => b.width * b.height - a.width * a.height);
+for (const r of rects) {
+if (r.right <= F.x || r.left >= F.x1 || r.bottom <= F.y || r.top >= F.y1) continue;
+const choix = [
+Object.assign({}, F, { y: Math.max(F.y, r.bottom) }), Object.assign({}, F, { y1: Math.min(F.y1, r.top) }),
+Object.assign({}, F, { x: Math.max(F.x, r.right) }), Object.assign({}, F, { x1: Math.min(F.x1, r.left) }),
+];
+let mieux = null, aire = -1;
+for (const c of choix) {
+const w = c.x1 - c.x, h = c.y1 - c.y;
+if (w < 40 || h < 40) continue;
+const s = w * h * Math.min(1, Math.min(w, h) / Math.max(w, h) * 2.2);
+if (s > aire) { aire = s; mieux = c; }
+}
+if (mieux) F = mieux;
+}
+const m = 6;
+J.libre = { x: F.x + m, y: F.y + m, w: Math.max(40, F.x1 - F.x - 2 * m), h: Math.max(40, F.y1 - F.y - 2 * m) };
+if (cadreEl) Object.assign(cadreEl.style, { left: J.libre.x + 'px', top: J.libre.y + 'px', width: J.libre.w + 'px', height: J.libre.h + 'px' });
+}
+function cadreDe(s) {
+const c = typeof s.cadre === 'function' ? s.cadre() : s.cadre;
+return c || [-500, -300, 500, 300];
+}
+function viser(immediat) {
+if (!J.scene) return;
+const [x0, y0, x1, y1] = cadreDe(J.scene);
+const L = J.libre, e = Math.min(L.w / (x1 - x0), L.h / (y1 - y0));
+J.camCible = { e, x: L.x + (L.w - (x1 - x0) * e) / 2 - x0 * e, y: L.y + (L.h - (y1 - y0) * e) / 2 - y0 * e };
+if (immediat) J.cam = Object.assign({}, J.camCible);
+peindreSiBesoin();
+}
+function peindreSiBesoin() {
+const s = J.scene;
+if (!s || !s.peindre) return;
+const F = clamp(J.camCible.e * J.dpr * 1.05, 0.3, 2.4);
+if (!repeindre && s.F && Math.abs(F - s.F) / s.F < 0.25) return;
+repeindre = false;
+const debut = performance.now();
+s.F = F;
+s.peindre(F);
+J.peinture = Math.round(performance.now() - debut);
+}
+J.versScene = (X, Y) => ({ x: (X - J.cam.x) / J.cam.e, y: (Y - J.cam.y) / J.cam.e });
+J.versEcran = (x, y) => ({ x: J.cam.x + x * J.cam.e, y: J.cam.y + y * J.cam.e });
+let zones = [], boutons = new Map();
+J.majZones = () => {
+if (!calqueZones) return;
+zones = J.scene && J.scene.zones ? J.scene.zones() : [];
+const vus = new Set();
+for (const z of zones) {
+vus.add(z.id);
+let b = boutons.get(z.id);
+if (!b) {
+b = document.createElement('button');
+b.type = 'button'; b.className = 'zone';
+b.addEventListener('click', ev => {
+const zz = ev.detail ? zoneSous(ev.clientX, ev.clientY) || zones.find(q => q.id === b.dataset.id) : zones.find(q => q.id === b.dataset.id);
+if (zz && zz.sur) { Son.toucher(); zz.sur(); }
+});
+calqueZones.appendChild(b); boutons.set(z.id, b);
+}
+b.dataset.id = z.id;
+b.setAttribute('aria-label', z.nom || z.id);
+b.title = z.nom || '';
+b.classList.toggle('vise', !!z.vise);
+b.classList.toggle('vue', !!z.vue);
+b.classList.toggle('choisie', !!z.choisie);
+b.classList.toggle('ronde', z.r != null);
+b.disabled = z.actif === false;
+}
+for (const [id, b] of boutons) if (!vus.has(id)) { b.remove(); boutons.delete(id); }
+placerZones();
+};
+const posees = new Map();
+function placerZones() {
+const e = J.cam.e, L = J.libre;
+posees.clear();
+for (const z of zones) {
+const b = boutons.get(z.id);
+if (!b) continue;
+const ronde = z.r != null;
+const cx = J.cam.x + (ronde ? z.x : z.x + z.w / 2) * e, cy = J.cam.y + (ronde ? z.y : z.y + z.h / 2) * e;
+const rw = (ronde ? 2 * z.r : z.w) * e, rh = (ronde ? 2 * z.r : z.h) * e;
+const w = Math.max(44, rw), h = Math.max(44, rh);
+const x0 = Math.max(cx - w / 2, Math.min(cx - rw / 2, L.x)), x1 = Math.min(cx + w / 2, Math.max(cx + rw / 2, L.x + L.w));
+const y0 = Math.max(cy - h / 2, Math.min(cy - rh / 2, L.y)), y1 = Math.min(cy + h / 2, Math.max(cy + rh / 2, L.y + L.h));
+posees.set(z.id, { z, cx, cy, rw, rh, ronde, x0, y0, x1, y1 });
+b.style.transform = `translate(${Math.round(x0)}px,${Math.round(y0)}px)`;
+b.style.width = Math.max(0, Math.round(x1 - x0)) + 'px'; b.style.height = Math.max(0, Math.round(y1 - y0)) + 'px';
+}
+}
+function zoneSous(X, Y) {
+const L = [];
+for (const p of posees.values()) {
+if (p.z.actif === false || X < p.x0 || X > p.x1 || Y < p.y0 || Y > p.y1) continue;
+const dx = X - p.cx, dy = Y - p.cy;
+const s = p.ronde ? Math.hypot(dx, dy) / Math.max(1, p.rw / 2)
+: Math.max(Math.abs(dx) / Math.max(1, p.rw / 2), Math.abs(dy) / Math.max(1, p.rh / 2));
+L.push({ z: p.z, s, aire: Math.max(1, p.rw * p.rh) });
+}
+if (!L.length) return null;
+const dedans = L.filter(c => c.s <= 1);
+if (dedans.length) {
+const min = Math.min(...dedans.map(c => c.aire));
+const voisines = dedans.filter(c => c.aire <= min * 2.5);
+return voisines.reduce((a, c) => (c.s < a.s ? c : a)).z;
+}
+return L.reduce((a, c) => (c.s < a.s ? c : a)).z;
+}
+J.mettreEnPage = () => { aRefaire = true; };
+function refaire() {
+aRefaire = false;
+J.W = innerWidth; J.H = innerHeight;
+const max = J.qualite === 2 ? 2 : J.qualite === 1 ? 1 : 0.75;
+J.dpr = Math.min(window.devicePixelRatio || 1, max);
+const cw = Math.round(J.W * J.dpr), ch = Math.round(J.H * J.dpr);
+if (J.canvas.width !== cw || J.canvas.height !== ch) { J.canvas.width = cw; J.canvas.height = ch; }
+mesurerLibre();
+construireFond();
+viser(!prete);
+J.majZones();
+majRangee();
+}
+J.changerAmbiance = nom => {
+if (!nom || nom === ambiance) return;
+ambiance = nom;
+if (J.W) construireFond();
+};
+J.monter = scene => {
+if (scene === J.scene) { J.majZones(); return; }
+if (J.scene && J.scene.sortir) J.scene.sortir();
+J.scene = scene;
+if (scene && scene.entrer) scene.entrer();
+if (scene) J.changerAmbiance(typeof scene.ambiance === 'function' ? scene.ambiance() : scene.ambiance);
+alphaScene = 0;
+J.animer(0.35, k => { alphaScene = k; });
+if (J.W) { mesurerLibre(); viser(true); }
+J.majZones();
+};
+function mesurerFps(brut) {
+if (brut > 1) { fpsT = 0; fpsN = 0; return; }        // retour d'un onglet caché : on recommence
+J.fps = lerp(J.fps, 1 / Math.max(brut, 1e-3), 0.05);
+fpsT += brut; fpsN++;
+if (J.params.has('fps') && J.fpsEl) J.fpsEl.textContent = Math.round(J.fps) + ' i/s · qualité ' + J.qualite;
+if (verifie < 2 && fpsT > (verifie === 0 ? 1.5 : 3)) {
+const ips = fpsN / fpsT;
+fpsT = 0; fpsN = 0;
+if (ips < (verifie === 0 ? 42 : 24) && J.qualite > 0) { J.qualite--; J.fps = 40; aRefaire = true; repeindre = true; }
+verifie++;
+}
+}
+const couverte = () => document.hidden || !!document.querySelector('.voile.visible');
+function boucle(ts) {
+const brut = dernier ? (ts - dernier) / 1000 : 1 / 60;
+dernier = ts;
+if (brut > 0) etape(Math.min(0.05, brut), Math.min(0.25, brut), brut);
+if (couverte()) { tourne = false; dernier = 0; Son.souffle('rien', 0); return; }
+requestAnimationFrame(boucle);
+}
+function relancer() {
+if (tourne || !J.g || couverte()) return;
+tourne = true; dernier = 0;
+requestAnimationFrame(boucle);
+}
+J.boucleActive = () => tourne;
+function etape(dt, dtJeu, brut) {
+if (aRefaire) refaire();
+J.t += dt;
+mesurerFps(brut);
+majAnimations(dt);
+majEffets(dt);
+const s = J.scene;
+if (s && s.maj) s.maj(dt, J.t, dtJeu);
+const c = J.cam, k = Math.min(1, dt * 6), avant = c.x + c.y + c.e;
+c.e = lerp(c.e, J.camCible.e, k); c.x = lerp(c.x, J.camCible.x, k); c.y = lerp(c.y, J.camCible.y, k);
+if (Math.abs(c.x + c.y + c.e - avant) > 0.01 || (s && s.zonesMobiles)) placerZones();
+const g = J.g;
+g.setTransform(J.dpr, 0, 0, J.dpr, 0, 0);
+g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+dessinerDecor(g, dt, J.t);
+if (s && s.dessiner) {
+g.save();
+g.setTransform(J.dpr * c.e, 0, 0, J.dpr * c.e, J.dpr * c.x, J.dpr * c.y);
+g.globalAlpha = alphaScene;
+s.dessiner(g, J.t);
+g.restore();
+}
+g.setTransform(J.dpr, 0, 0, J.dpr, 0, 0);
+dessinerEffets(g);
+}
+J.recadrer = () => viser(false);
+J.demarrer = o => {
+J.canvas = o.canvas; J.g = o.canvas.getContext('2d');
+calqueZones = o.zones || null; cadreEl = o.cadre || null; hud = o.hud || hud;
+creerDecor();
+refaire();
+addEventListener('resize', J.mettreEnPage);
+addEventListener('orientationchange', J.mettreEnPage);
+if (window.ResizeObserver) {
+const ro = new ResizeObserver(() => J.mettreEnPage());
+hud().filter(Boolean).forEach(e => ro.observe(e));
+J.observer = e => e && ro.observe(e);
+}
+const pt = ev => J.versScene(ev.clientX, ev.clientY);
+J.canvas.addEventListener('pointerdown', ev => {
+if (J.scene && J.scene.appui) { J.canvas.setPointerCapture(ev.pointerId); J.scene.appui(pt(ev), ev); }
+});
+J.canvas.addEventListener('pointermove', ev => { if (J.scene && J.scene.glisse) J.scene.glisse(pt(ev), ev); });
+for (const n of ['pointerup', 'pointercancel']) J.canvas.addEventListener(n, ev => { if (J.scene && J.scene.relache) J.scene.relache(pt(ev), ev); });
+if (J.params.has('fps')) {
+J.fpsEl = document.createElement('div');
+J.fpsEl.style.cssText = 'position:fixed;right:6px;bottom:4px;z-index:60;font:12px monospace;color:#bfefff;pointer-events:none;text-shadow:0 0 3px #000';
+document.body.appendChild(J.fpsEl);
+window.__jeu = J;
+}
+const pret = () => { largeurs.clear(); prete = true; };
+if (document.fonts && document.fonts.load) document.fonts.load(J.police(20)).then(pret, pret); else pret();
+const avance = parseFloat(J.params.get('avance'));
+if (avance > 0) J.avancer(avance);
+document.addEventListener('visibilitychange', relancer);
+const mo = new MutationObserver(relancer);
+document.querySelectorAll('.voile').forEach(v => mo.observe(v, { attributes: true, attributeFilter: ['class'] }));
+const rangee = document.getElementById('liste-outils');
+if (rangee) installerRangee(rangee);
+tourne = true;
+requestAnimationFrame(boucle);
+};
+const doux = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
+function installerRangee(l) {
+const fl = [-1, 1].map(sens => {
+const b = document.createElement('button');
+b.type = 'button'; b.className = 'ot-fleche'; b.tabIndex = -1; b.hidden = true;
+b.setAttribute('aria-hidden', 'true'); b.textContent = sens < 0 ? '‹' : '›';
+b.addEventListener('click', () => l.scrollBy({ left: sens * l.clientWidth * 0.7, behavior: doux() }));
+l.parentElement.appendChild(b);
+return b;
+});
+majRangee = () => {
+const max = l.scrollWidth - l.clientWidth;
+fl[0].hidden = l.scrollLeft < 4; fl[1].hidden = l.scrollLeft > max - 4;
+fl[0].style.left = l.offsetLeft + 'px'; fl[1].style.left = l.offsetLeft + l.offsetWidth - 30 + 'px';
+};
+l.addEventListener('scroll', majRangee, { passive: true });
+new MutationObserver(majRangee).observe(l, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+l.addEventListener('wheel', ev => {
+if (ev.ctrlKey || Math.abs(ev.deltaX) >= Math.abs(ev.deltaY) || l.scrollWidth <= l.clientWidth) return;
+ev.preventDefault();
+l.scrollLeft += ev.deltaY * (ev.deltaMode === 1 ? 40 : ev.deltaMode === 2 ? l.clientWidth : 1);
+}, { passive: false });
+majRangee();
+}
+J.montrerBouton = el => {
+const l = el && el.closest && el.closest('#liste-outils');
+if (!l) return;
+const rl = l.getBoundingClientRect(), rb = el.getBoundingClientRect(), m = 32;
+if (!rb.width || (rb.left >= rl.left + m && rb.right <= rl.right - m)) return;
+l.scrollTo({ left: l.scrollLeft + rb.left - rl.left - (rl.width - rb.width) / 2, behavior: doux() });
+};
+J.avancer = secondes => { for (let i = 0; i < secondes * 60; i++) etape(1 / 60, 1 / 60, 1 / 60); };
+return J;
+})();
+/* ▲ fin du moteur jeu */
+</script>
 <script>
 'use strict';
 
@@ -1263,212 +2008,740 @@ function etapeCourante() {
 }
 
 /* ============================================================================
-   5. Dessin du plan de montage
-   ========================================================================== */
+   5. La scène : la lampe en coupe, sur l'établi
 
-const plan = $('plan');
-const NS = 'http://www.w3.org/2000/svg';
-const el = (nom, attrs, texte) => {
-  const n = document.createElementNS(NS, nom);
-  for (const k in attrs) n.setAttribute(k, attrs[k]);
-  if (texte != null) n.textContent = texte;
-  return n;
+   Dessinée par le moteur commun (outils/jeu/moteur.js) et peinte au démarrage
+   avec la boîte à outils commune (outils/jeu/peinture.js) : aucune image dans
+   le fichier. La scène LIT l'état (etat, evaluer) à chaque image et n'écrit
+   rien : un geste passe par les fonctions de la simulation (ouvrirFeuille,
+   retirer, tourner).
+
+   Tout est dessiné dans le repère de la lampe : u le long de son axe (la tête
+   vers les u positifs), v en travers. Sur un écran large, la lampe est
+   couchée sur l'établi et son faisceau file vers la droite, au-dessus d'un
+   mètre ruban. Sur un téléphone tenu droit, elle se dresse, tête en haut :
+   elle y est une fois et demie plus grande. Seuls les textes restent droits.
+
+   Le corps change avec le boîtier, comme en vrai : long tube de PVC pour trois
+   piles rondes, bambou à nœuds ou tube de carton pour deux, boîte de conserve
+   courte et large pour la pile plate.
+   ========================================================================== */
+const J = Jeu, TAU = Math.PI * 2;
+const COUL = { holo:'#5ef0ff', or:'#ffd166', vert:'#6dffb0', orange:'#ff9440', rouge:'#ff6b81', clair:'#bfefff' };
+// un texte de scène reste lisible à l'écran, même quand la scène est petite
+const lisible = (base, mini = 12) => Math.max(base, mini / J.cam.e);
+const arrondi = (x, y, w, h, r) => g => {
+  r = Math.min(r, w / 2, h / 2);
+  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 };
 
-const G = { x0:60, x1:455, y0:110, y1:216, tete:575, centre:154 };
+/* ---- La géométrie, en unités de lampe ---- */
+const AV = 120;                        // la fin du corps : la tête commence ici
+const TETE = 262;                      // la vitre
+const PX1 = 86;                        // les piles s'arrêtent avant la douille
+const METRE = { u0:TETE + 14, k:25 };  // le mètre ruban part de la vitre : 25 unités par mètre
+const LONG_PILE = { ronde:118, plate:150 };
+const FORME = {                        // rayon du tube et épaisseur de sa paroi
+  pvc:{ H:50, ep:6 }, bambou:{ H:56, ep:10 }, carton:{ H:50, ep:5 }, conserve:{ H:78, ep:3 },
+};
+function geo(cle) {
+  cle = BOITIERS[cle] ? cle : 'pvc';
+  const b = BOITIERS[cle], f = FORME[cle], l = LONG_PILE[b.type];
+  const PX0 = PX1 - l * b.piles, BX0 = PX0 - 44;
+  return { cle, H:f.H, ep:f.ep, I:f.H - f.ep, l, n:b.piles, PX0, BX0,
+    HH:Math.max(118, f.H + 34), us:(BX0 + AV) / 2 };   // us : le milieu du corps, où se pose l'interrupteur
+}
+const hauteurPile = m => m === 'plate' ? 44 : m === 'r20' ? 40 : 18;
+// L'établi : couchée, la lampe repose sur un long plateau, la tête posée dessus ;
+// dressée, elle se tient debout sur une planche. y0 : le bord arrière du dessus ;
+// dressée, y0 et bas se comptent depuis le fond du boîtier (on leur retire BX0).
+const PLATEAU = {
+  couche:{ y0:122, prof:26, chant:22 },
+  debout:{ y0:10, prof:16, chant:30, bas:74 },
+};
 
-function slotsPiles() {
-  const b = BOITIERS[etat.boitier];
-  if (!b) return [];
-  // on s'arrête avant l'ampoule, qui occupe l'avant du corps
-  const x = G.x0 + 46, large = G.x1 - x - 46;
-  const l = large / b.piles;
-  return Array.from({ length:b.piles }, (_, i) => ({ x:x + i * l, l, i }));
+/* ---- Les matières des boîtiers : paroi coupée, et intérieur vu par la coupe ---- */
+const MATIERE = {
+  pvc:     { paroi:['#d5dce0', '#9aa5ad', '#646f77'], fond:['#3e474e', '#76818a', '#3e474e'], trait:'rgba(18,26,32,.65)' },
+  bambou:  { paroi:['#ead09a', '#b98a4b', '#76542a'], fond:['#7d5f33', '#d2b27a', '#7d5f33'], trait:'rgba(52,32,10,.65)' },
+  carton:  { paroi:['#e2c9a2', '#c8a97e', '#8a6e4b'], fond:['#6f563a', '#b49670', '#6f563a'], trait:'rgba(52,36,16,.6)' },
+  conserve:{ paroi:['#f4f7f9', '#afb6bb', '#646d73'], fond:['#545d63', '#c6cdd1', '#545d63'], trait:'rgba(18,26,32,.65)' },
+};
+const noeuds = G => { const L = []; for (let u = AV - 70; u > G.BX0 + 24; u -= 130) L.push(u); return L; };
+
+function texturer(t, G) {
+  const { BX0, I } = G;
+  if (G.cle === 'bambou') {
+    for (let i = 0; i < 80; i++) {
+      const v = alea(-I, I), u = alea(BX0, AV - 20), l = alea(30, 100);
+      tracer(t, g => { g.moveTo(u, v); g.lineTo(u + l, v + alea(-1, 1)); }, `rgba(92,60,22,${alea(.12, .32).toFixed(2)})`, alea(.6, 1.5));
+    }
+    for (const u of noeuds(G)) {
+      tracer(t, g => { g.moveTo(u, -I); g.lineTo(u, I); }, 'rgba(84,54,18,.6)', 3.2);
+      tracer(t, g => { g.moveTo(u + 3, -I); g.lineTo(u + 3, I); }, 'rgba(255,235,190,.25)', 1.4);
+    }
+  } else if (G.cle === 'carton') {
+    for (let u = BX0 - 70; u < AV; u += 36) tracer(t, g => { g.moveTo(u, -I); g.lineTo(u + 56, I); }, 'rgba(84,60,32,.42)', 1.6);
+    for (let i = 0; i < 40; i++) remplir(t, ell(alea(BX0, AV), alea(-I, I), alea(1, 3), alea(1, 2)), 'rgba(70,50,25,.18)');
+  } else if (G.cle === 'conserve') {
+    for (let u = BX0 + 16; u < AV - 6; u += 14) {
+      tracer(t, g => { g.moveTo(u, -I); g.lineTo(u, I); }, 'rgba(255,255,255,.34)', 1.6);
+      tracer(t, g => { g.moveTo(u + 3.5, -I); g.lineTo(u + 3.5, I); }, 'rgba(0,0,0,.22)', 1.6);
+    }
+  } else {
+    flou(t, 12, 'rgba(255,255,255,.2)', g => g.rect(BX0, -7, AV - BX0, 14));
+  }
 }
 
-function dessiner() {
-  plan.textContent = '';
-  const b = BOITIERS[etat.boitier];
-  const r = evaluer(maquette());
-  const allume = etat.teste && r.ok && r.portee > 0;
-  const ec = etapeCourante();
-  const vise = ec ? cibleEffective(ec.e) : null;
-
-  // --- Faisceau lumineux, derrière tout le reste ---
-  if (allume) {
-    const inten = Math.min(1, r.eclat * (etat.reflecteur ? REFLECTEURS[etat.reflecteur].gain : 1) / 2.6);
-    const ouv = etat.reflecteur ? 46 : 96;
-    const defs = el('defs');
-    const grad = el('linearGradient', { id:'g-faisceau', x1:'0', x2:'1' });
-    grad.appendChild(el('stop', { offset:'0', 'stop-color':'#FFE082', 'stop-opacity':(.85 * inten).toFixed(2) }));
-    grad.appendChild(el('stop', { offset:'1', 'stop-color':'#FFE082', 'stop-opacity':'0' }));
-    defs.appendChild(grad); plan.appendChild(defs);
-    plan.appendChild(el('polygon', {
-      points:`588,134 660,${G.centre - ouv} 660,${G.centre + ouv} 588,174`, fill:'url(#g-faisceau)',
-    }));
-    plan.appendChild(el('text', { x:652, y:G.centre - ouv - 8, 'text-anchor':'end', class:'etiq-slot' },
-      r.portee + ' m'));
+// Le boîtier, vide : l'intérieur vu par la coupe, les parois, la tête, la douille
+function peindreCorps(t, cle) {
+  const G = geo(cle), M = MATIERE[G.cle], { H, ep, I, HH, BX0 } = G, IH = HH - ep;
+  const fondCorps = arrondi(BX0 + 4, -I, AV - BX0 - 2, 2 * I, 3);
+  remplir(t, fondCorps, degrade(t, 0, -I, 0, I, [M.fond[0], M.fond[1], M.fond[1], M.fond[2]]));
+  dans(t, fondCorps, () => texturer(t, G));
+  volume(t, fondCorps, 'rgba(0,0,0,.55)', 9, 12);
+  // l'intérieur de la tête : un entonnoir sombre
+  const fondTete = g => { g.moveTo(AV - 2, -I); g.lineTo(TETE, -IH); g.lineTo(TETE, IH); g.lineTo(AV - 2, I); g.closePath(); };
+  remplir(t, fondTete, degrade(t, AV, 0, TETE, 0, ['rgba(8,12,18,.97)', 'rgba(28,36,44,.92)']));
+  // les parois coupées, en haut et en bas : on voit leur épaisseur
+  for (const s of [-1, 1]) {
+    const corps = g => g.rect(BX0 + 4, s < 0 ? -H : I, AV - BX0 - 2, ep);
+    const tete = g => { g.moveTo(AV, s * I); g.lineTo(TETE, s * IH); g.lineTo(TETE, s * HH); g.lineTo(AV, s * H); g.closePath(); };
+    for (const f of [corps, tete])
+      modeler(t, f, { fond:degrade(t, 0, s * H, 0, s * I, [M.paroi[2], M.paroi[1], M.paroi[0]]), trait:M.trait, te:.7, ombre:false, rim:false });
+    // le liseré clair de la coupe, côté intérieur
+    tracer(t, g => { g.moveTo(BX0 + 6, s * I); g.lineTo(AV, s * I); g.lineTo(TETE, s * IH); }, 'rgba(255,255,255,.28)', 1);
   }
+  if (G.cle === 'bambou') for (const u of noeuds(G)) for (const s of [-1, 1])
+    modeler(t, arrondi(u - 6, s < 0 ? -H - 4 : I - 1, 12, ep + 5, 4),
+      { fond:degrade(t, u - 6, 0, u + 6, 0, [M.paroi[2], M.paroi[0], M.paroi[2]]), trait:M.trait, te:.6, ombre:false, rim:false });
+  if (G.cle === 'conserve') for (let u = BX0 + 16; u < AV - 6; u += 14) for (const s of [-1, 1])
+    tracer(t, g => { g.moveTo(u, s * H); g.lineTo(u, s * I); }, 'rgba(255,255,255,.6)', 1.2);
+  // le bouchon du fond
+  modeler(t, arrondi(BX0 - 8, -H, 15, 2 * H, 6),
+    { fond:degrade(t, BX0 - 8, 0, BX0 + 7, 0, [M.paroi[2], M.paroi[1]]), trait:M.trait, te:.8, ombre:'rgba(0,0,0,.4)', ro:4, rim:false });
+  // la bague noire de la tête, qui tient la vitre
+  for (const s of [-1, 1])
+    modeler(t, arrondi(TETE - 3, s < 0 ? -HH - 6 : HH - 8, 13, 14, 3),
+      { fond:'#262d33', trait:'rgba(0,0,0,.6)', te:.7, ombre:false, rim:'rgba(140,220,255,.35)', rr:3 });
+  // la cloison qui porte la douille, et la douille de laiton
+  modeler(t, arrondi(AV - 4, -I, 7, 2 * I, 2),
+    { fond:degrade(t, 0, -I, 0, I, ['#8f8371', '#d3c8b4', '#7d7261']), trait:'rgba(30,25,15,.5)', te:.5, ombre:false, rim:false });
+  modeler(t, arrondi(96, -16, AV - 88, 32, 4),
+    { fond:degrade(t, 0, -16, 0, 16, ['#6f501a', '#e2bd55', '#f6e3a0', '#9c7629']), trait:'rgba(40,25,5,.6)', te:.6, ombre:false, rim:false });
+  for (let u = 100; u < AV + 4; u += 5) tracer(t, g => { g.moveTo(u, -16); g.lineTo(u + 3, 16); }, 'rgba(70,45,10,.32)', 1);
+  // la languette « aller » : du + de la pile de devant jusqu'au plot de l'ampoule
+  tube(t, g => { g.moveTo(PX1 - 3, 0); g.lineTo(98, 0); }, '#d9884a', 4);
+}
 
-  if (!b) {
-    // Rien encore : on montre un grand emplacement pour le boîtier
-    const g = el('g', { class:'slot' + (vise === 'boitier' ? ' vise' : ''), 'data-slot':'boitier',
-      role:'button', tabindex:'0', 'aria-label':'Choisir un boîtier' });
-    // L'emplacement occupe presque tout le plan : c'est la première chose que
-    // l'élève voit, et une petite vignette perdue au milieu du vide ne se lit pas.
-    g.appendChild(el('rect', { x:76, y:52, width:508, height:216, rx:12, class:'zone' }));
-    g.appendChild(el('rect', { x:76, y:52, width:508, height:216, fill:'transparent' }));
-    g.appendChild(el('text', { x:330, y:152, class:'txt-piece', style:'font-size:22px' },
-      'Touche ici pour choisir un boîtier'));
-    g.appendChild(el('text', { x:330, y:186, class:'etiq-slot', style:'font-size:14px' },
-      'C’est le corps de ta lampe : il décide combien de piles tiennent dedans.'));
-    plan.appendChild(g);
-    return;
-  }
-
-  // --- Corps du boîtier ---
-  plan.appendChild(el('rect', {
-    x:G.x0, y:G.y0, width:G.x1 - G.x0, height:G.y1 - G.y0, rx:10,
-    fill:b.couleur, 'fill-opacity':.30, stroke:b.couleur, 'stroke-width':3,
-  }));
-
-  // --- Fil de retour : il fait partie du boîtier, l'élève ne le choisit pas.
-  // C'est par lui que le courant revient du culot de l'ampoule jusqu'au contact du fond.
-  const yFil = G.y1 - 12, xFilD = G.x1 - 6;
-  plan.appendChild(el('path', {
-    d:`M ${G.x0 + 20} ${G.centre + 4} L ${G.x0 + 20} ${yFil} L ${xFilD} ${yFil} L ${xFilD} ${G.centre + 6}`,
-    fill:'none', stroke:allume ? '#E8A05C' : 'var(--cuivre)',
-    'stroke-width':allume ? 4 : 3, 'stroke-linecap':'round', 'stroke-linejoin':'round',
-  }));
-  plan.appendChild(el('text', { x:(G.x0 + 20 + xFilD) / 2, y:yFil - 6, class:'etiq-slot' },
-    'fil de retour'));
-  plan.appendChild(el('polygon', {
-    points:`${G.x1},${G.y0} ${G.tete},88 ${G.tete},238 ${G.x1},${G.y1}`,
-    fill:b.couleur, 'fill-opacity':.30, stroke:b.couleur, 'stroke-width':3,
-  }));
-  const etiqB = el('text', { x:G.x0 + 4, y:G.y0 - 12, class:'etiq-slot', 'text-anchor':'start' }, b.nom);
-  plan.appendChild(etiqB);
-  // le boîtier reste changeable : zone cliquable sur son étiquette
-  const zb = el('g', { class:'slot plein', 'data-slot':'boitier', role:'button', tabindex:'0',
-    'aria-label':'Changer de boîtier' });
-  zb.appendChild(el('rect', { x:G.x0, y:G.y0 - 26, width:150, height:22, fill:'transparent' }));
-  plan.appendChild(zb);
-
-  // --- Réflecteur : deux parois évasées qui ENTOURENT l'ampoule.
-  // C'est parce qu'il l'entoure qu'il renvoie vers l'avant la lumière partie en arrière.
-  if (etat.reflecteur) {
-    const teinte = etat.reflecteur === 'alu' ? '#E6E9EB' : '#FFFFFF';
-    for (const sens of [-1, 1]) {
-      plan.appendChild(el('polygon', {
-        points:`${G.x1 + 6},${G.centre + sens * 20} ${G.tete - 6},${G.centre + sens * 70} ` +
-               `${G.tete - 6},${G.centre + sens * 60} ${G.x1 + 6},${G.centre + sens * 12}`,
-        fill:teinte, stroke:'var(--border-strong)', 'stroke-width':1.5,
-      }));
-    }
-  }
-  // Sa zone de choix occupe l'avant de la tête, devant l'ampoule
-  ajouterSlot('reflecteur', G.x1 + 52, 116, 70, 76, 'Réflecteur', !!etat.reflecteur, vise);
-
-  // --- Vitre ---
-  if (etat.vitre) {
-    plan.appendChild(el('rect', { x:G.tete - 2, y:90, width:8, height:146, rx:3,
-      fill:'#B3E5FC', 'fill-opacity':.55, stroke:'#81D4FA', 'stroke-width':2 }));
-  }
-  ajouterSlot('vitre', G.tete + 12, 122, 34, 74, 'Vitre', !!etat.vitre, vise);
-
-  // --- Contact arrière ---
-  const cx = G.x0 + 8;
-  if (etat.contact === 'ressort') {
-    let d = `M ${cx + 4} ${G.centre}`;
-    for (let k = 0; k < 6; k++) d += ` l 5 ${k % 2 ? 16 : -16}`;
-    plan.appendChild(el('path', { d, fill:'none', stroke:'var(--metal)', 'stroke-width':3.5, 'stroke-linecap':'round' }));
-  } else if (etat.contact === 'lame') {
-    plan.appendChild(el('rect', { x:cx + 8, y:124, width:7, height:62, rx:2, fill:'var(--metal)' }));
-  }
-  ajouterSlot('contact', cx - 2, 120, 38, 70, 'Contact', !!etat.contact, vise);
-
-  // --- Piles ---
-  slotsPiles().forEach(s => {
-    const p = etat.piles[s.i];
-    if (p) {
-      const w = s.l - 8, x = s.x + 4;
-      plan.appendChild(el('rect', { x, y:122, width:w, height:60, rx:5,
-        fill:'#4A5762', stroke:'#2F3A44', 'stroke-width':2 }));
-      const bx = p.sens > 0 ? x + w : x;
-      plan.appendChild(el('rect', { x:p.sens > 0 ? bx - 2 : bx - 5, y:140, width:7, height:24, rx:2,
-        fill:'var(--cuivre)' }));
-      plan.appendChild(el('text', { x:x + w / 2, y:146, class:'txt-piece', fill:'#fff' },
-        p.sens > 0 ? '− ▸ +' : '+ ◂ −'));
-      plan.appendChild(el('text', { x:x + w / 2, y:169, class:'txt-piece', fill:'#fff', style:'opacity:.75' },
-        String(PILES[p.modele].u).replace('.', ',') + ' V'));
-      const z = el('rect', { x, y:122, width:w, height:60, rx:5, fill:'transparent',
-        class:'slot', 'data-tourne':s.i, role:'button', tabindex:'0',
-        'aria-label':'Retourner la pile' });
-      z.style.cursor = 'pointer';
-      plan.appendChild(z);
-      const g = el('g', { class:'retirer', 'data-retire':'pile:' + s.i, role:'button', tabindex:'0',
-        'aria-label':'Retirer cette pile' });
-      g.appendChild(el('circle', { cx:x + w - 9, cy:114, r:10 }));
-      g.appendChild(el('text', { x:x + w - 9, y:119 }, '✕'));
-      plan.appendChild(g);
+// Le réflecteur : une paroi brillante en parabole, qui ENTOURE l'ampoule
+function formeReflecteur(G, s) {
+  const IH = G.HH - G.ep;
+  return g => {
+    g.moveTo(AV + 4, s * 18);
+    g.bezierCurveTo(AV + 44, s * 30, TETE - 62, s * (IH - 34), TETE - 1, s * (IH - 3));
+    g.lineTo(TETE - 1, s * IH); g.lineTo(AV + 2, s * G.I); g.closePath();
+  };
+}
+function peindreReflecteur(t, type, G) {
+  const IH = G.HH - G.ep;
+  for (const s of [-1, 1]) {
+    const f = formeReflecteur(G, s);
+    if (type === 'alu') {
+      remplir(t, f, degrade(t, AV, s * 20, TETE, s * IH, ['#f6f9fb', '#8c959b', '#eef2f4', '#7a848a', '#e3e8eb']));
+      // le papier d'aluminium froissé : de petites facettes claires et sombres
+      dans(t, f, () => {
+        for (let i = 0; i < 70; i++) {
+          const u = alea(AV, TETE), v = s * alea(16, IH), r = alea(4, 11), a = alea(0, TAU);
+          remplir(t, g => { g.moveTo(u, v); g.lineTo(u + r * Math.cos(a), v + r * Math.sin(a)); g.lineTo(u + r * Math.cos(a + 2), v + r * Math.sin(a + 2)); g.closePath(); },
+            i % 2 ? 'rgba(255,255,255,.4)' : 'rgba(40,50,58,.22)');
+        }
+      });
     } else {
-      ajouterSlot('pile:' + s.i, s.x + 4, 122, s.l - 8, 60, 'Pile', false, vise === 'pile' ? 'pile' : vise);
+      remplir(t, f, degrade(t, AV, s * 20, TETE, s * IH, ['#ffffff', '#d6dce0', '#f3f5f6']));
     }
-  });
-
-  // --- Ampoule : dans la TÊTE, au foyer du réflecteur, comme sur une vraie lampe ---
-  const ax = G.x1 - 4;
-
-  // Liaison « aller » : la borne + de la dernière pile rejoint le plot de l'ampoule.
-  // Sans elle, le courant n'aurait aucun chemin visible pour ARRIVER à l'ampoule.
-  const posees = slotsPiles().slice(0, etat.piles.length);
-  if (posees.length) {
-    const fin = posees[posees.length - 1];
-    plan.appendChild(el('path', {
-      d:`M ${fin.x + fin.l - 4} ${G.centre} L ${ax + 4} ${G.centre}`,
-      fill:'none', stroke:allume ? '#E8A05C' : 'var(--cuivre)',
-      'stroke-width':allume ? 4 : 3, 'stroke-linecap':'round',
-    }));
+    tracer(t, g => { g.moveTo(AV + 4, s * 18); g.bezierCurveTo(AV + 44, s * 30, TETE - 62, s * (IH - 34), TETE - 1, s * (IH - 3)); },
+      'rgba(255,255,255,.85)', 1.4);
   }
-  if (etat.ampoule) {
-    const grillee = etat.teste && r.grille;
-    // culot vissé dans la douille, à l'entrée de la tête
-    plan.appendChild(el('rect', { x:ax, y:G.centre - 11, width:18, height:22, rx:2, fill:'var(--metal)' }));
-    plan.appendChild(el('circle', { cx:ax + 34, cy:G.centre, r:17,
-      fill:grillee ? '#6D6259' : (allume ? '#FFE082' : '#ECEFF1'),
-      stroke:grillee ? '#4E443C' : '#B0ABA3', 'stroke-width':2 }));
-    plan.appendChild(el('path', { d:`M ${ax + 26} ${G.centre} l 5 -6 l 5 12 l 5 -6`, fill:'none',
-      stroke:grillee ? '#3A3632' : '#8D6E32', 'stroke-width':2 }));
-    plan.appendChild(el('text', { x:ax + 34, y:G.centre + 42, class:'etiq-slot' },
-      grillee ? 'grillée' : String(AMPOULES[etat.ampoule].un).replace('.', ',') + ' V'));
-  }
-  ajouterSlot('ampoule', ax - 4, G.centre - 27, 58, 54, 'Ampoule', !!etat.ampoule, vise);
-
-  // --- Interrupteur, sur le dessus ---
-  const ix = (G.x0 + G.x1) / 2 - 26;
-  if (etat.interrupteur) {
-    plan.appendChild(el('rect', { x:ix, y:84, width:52, height:22, rx:6,
-      fill:'var(--surface)', stroke:'var(--border-strong)', 'stroke-width':2 }));
-    plan.appendChild(el('line', { x1:ix + 10, y1:95, x2:ix + 32, y2:allume ? 95 : 88,
-      stroke:'var(--neutral)', 'stroke-width':3, 'stroke-linecap':'round' }));
-    plan.appendChild(el('circle', { cx:ix + 10, cy:95, r:3, fill:'var(--neutral)' }));
-  }
-  ajouterSlot('interrupteur', ix, 82, 52, 26, 'Bouton', !!etat.interrupteur, vise);
 }
 
-function ajouterSlot(id, x, y, w, h, texte, plein, vise) {
-  const base = id.split(':')[0];
-  const surligne = !plein && vise === base;
-  const g = el('g', {
-    class:'slot' + (plein ? ' plein' : '') + (surligne ? ' vise' : ''),
-    'data-slot':id, role:'button', tabindex:plein ? '-1' : '0',
-    'aria-label':(plein ? 'Enlever : ' : 'Choisir : ') + texte,
-  });
-  g.appendChild(el('rect', { x, y, width:w, height:h, class:'zone' }));
-  g.appendChild(el('rect', { x, y, width:w, height:h, fill:'transparent' }));
-  if (!plein) g.appendChild(el('text', { x:x + w / 2, y:y + h / 2 + 4, class:'etiq-slot' }, texte));
-  plan.appendChild(g);
+// L'ampoule : culot vissé dans la douille, verre, et les deux fils du filament
+const VERRE = g => {
+  g.moveTo(124, -11); g.bezierCurveTo(132, -12, 130, -25, 152, -25); g.bezierCurveTo(170, -25, 180, -14, 180, 0);
+  g.bezierCurveTo(180, 14, 170, 25, 152, 25); g.bezierCurveTo(130, 25, 132, 12, 124, 11); g.closePath();
+};
+function peindreAmpoule(t) {
+  modeler(t, arrondi(100, -11, 26, 22, 3),
+    { fond:degrade(t, 0, -11, 0, 11, ['#6d7378', '#e6eaed', '#9aa1a6']), trait:'rgba(20,25,30,.6)', te:.6, ombre:false, rim:false });
+  for (let u = 103; u < 124; u += 4) tracer(t, g => { g.moveTo(u, -11); g.lineTo(u + 2.5, 11); }, 'rgba(40,45,50,.45)', 1);
+  remplir(t, arrondi(95, -4, 6, 8, 2), '#c9a24a');
+  remplir(t, VERRE, rayonne(t, 156, -6, 30, ['rgba(235,245,255,.3)', 'rgba(200,225,245,.14)', 'rgba(160,200,235,.3)']));
+  tracer(t, VERRE, 'rgba(225,240,255,.8)', 1.3);
+  tracer(t, g => { g.moveTo(126, -4); g.lineTo(146, -9); }, 'rgba(205,210,215,.95)', 1.1);
+  tracer(t, g => { g.moveTo(126, 4); g.lineTo(146, 9); }, 'rgba(205,210,215,.95)', 1.1);
+  brillance(t, 161, -13, 8, 4, -.3, .55);
 }
+
+// Une pile, centrée sur 0, le + vers les u positifs
+const TEINTE_PILE = { r6:['#123f16', '#43a047', '#2e7d32'], r20:['#6e1313', '#e53935', '#b71c1c'], plate:['#0b2f55', '#1e88e5', '#0d47a1'] };
+function peindrePile(t, modele, L) {
+  const plate = modele === 'plate', h = hauteurPile(modele), T = TEINTE_PILE[modele];
+  const corps = arrondi(-L / 2, -h, L - (plate ? 0 : 7), 2 * h, plate ? 6 : 5);
+  modeler(t, corps, { fond:degrade(t, 0, -h, 0, h, [T[0], T[1], T[1], T[0]]), trait:'rgba(0,0,0,.6)', te:.8,
+    ombre:'rgba(0,0,0,.45)', ro:5, rim:false, portee:[0, 4, 5, .35] });
+  const metal = (x, y, w, hh) => modeler(t, arrondi(x, y, w, hh, 2),
+    { fond:degrade(t, 0, y, 0, y + hh, ['#7c858b', '#eef1f3', '#a3abb0']), trait:'rgba(20,25,30,.55)', te:.5, ombre:false, rim:false });
+  if (!plate) {
+    dans(t, corps, () => remplir(t, g => g.rect(-L / 2, -h, L * .36, 2 * h), 'rgba(12,12,12,.85)'));
+    metal(-L / 2, -h + 1, 5, 2 * h - 2);                // le − : un disque plat
+    metal(L / 2 - 12, -h + 1, 5, 2 * h - 2);            // le + : un capuchon...
+    metal(L / 2 - 8, -h * .42, 8, h * .84);             // ... et son téton
+  } else {
+    dans(t, corps, () => remplir(t, g => g.rect(-L / 2, -h * .28, L, h * .56), 'rgba(255,255,255,.88)'));
+    metal(L / 2 - 2, -28, 12, 8);                       // la lame courte : le +
+    metal(L / 2 - 2, 18, 22, 8);                        // la lame longue : le −
+  }
+  brillance(t, -L * .05, -h * .55, L * .3, h * .15, 0, .35);
+}
+
+// Le contact du fond : un ressort qui s'étire, ou une lame rigide
+function peindreRessort(t, L, I) {
+  const n = 7, a = I * .62;
+  for (let k = 0; k < n; k++) {
+    const u1 = (k + .5) * L / n, u2 = (k + 1) * L / n;
+    tracer(t, g => { g.moveTo(u1, -a); g.lineTo(u2, a); }, 'rgba(70,78,84,.95)', 2.4);
+  }
+  for (let k = 0; k < n; k++) {
+    const u0 = k * L / n, u1 = (k + .5) * L / n;
+    tube(t, g => { g.moveTo(u0, a); g.lineTo(u1, -a); }, '#d7dde1', 2.6);
+  }
+  tube(t, g => { g.moveTo(L - 1, -a * .9); g.lineTo(L - 1, a * .9); }, '#d7dde1', 3);
+}
+function peindreLame(t, L, I) {
+  const a = I * .7, b = I * .42;
+  tube(t, g => { g.moveTo(0, -a); g.lineTo(L - 6, -b); }, '#c9d0d5', 3);
+  tube(t, g => { g.moveTo(0, a); g.lineTo(L - 6, b); }, '#c9d0d5', 3);
+  modeler(t, arrondi(L - 7, -I * .55, 7, I * 1.1, 2),
+    { fond:degrade(t, L - 7, 0, L, 0, ['#8a9398', '#eef1f3', '#9aa2a7']), trait:'rgba(20,25,30,.6)', te:.6, ombre:false, rim:false });
+}
+
+// La vitre de plastique, dans la bague de la tête
+function peindreVitre(t, G) {
+  const HH = G.HH, f = arrondi(TETE - 1, -HH + 5, 8, 2 * HH - 10, 3);
+  remplir(t, f, degrade(t, 0, -HH, 0, HH, ['rgba(170,220,255,.32)', 'rgba(225,246,255,.55)', 'rgba(170,220,255,.28)']));
+  tracer(t, f, 'rgba(225,246,255,.85)', 1.2);
+  tracer(t, g => { g.moveTo(TETE + 2, -HH * .7); g.lineTo(TETE + 2, -HH * .1); }, 'rgba(255,255,255,.9)', 1.6);
+}
+
+// L'interrupteur, sur le dessus du corps
+function peindreInterrupteur(t, G) {
+  modeler(t, arrondi(G.us - 30, -G.H - 15, 60, 18, 5),
+    { fond:degrade(t, 0, -G.H - 15, 0, -G.H + 3, ['#3d454c', '#1b2025']), trait:'rgba(0,0,0,.7)', te:.8, ombre:false, rim:'rgba(140,220,255,.32)', rr:4 });
+  remplir(t, arrondi(G.us - 20, -G.H - 9, 40, 6, 3), '#07090b');
+}
+
+// L'établi : un plateau de bois vu un peu d'en haut, de a à b. Le dessus, puis
+// le chant, puis l'ombre qu'il jette ; ses deux bouts s'effacent (fondu).
+function peindrePlateau(t, a, b, y0, prof, chant, fondu) {
+  const y1 = y0 + prof, y2 = y1 + chant, l = b - a;
+  remplir(t, g => g.rect(a, y0, l, prof), degrade(t, 0, y0, 0, y1, ['#7a5536', '#5b3d24']));
+  remplir(t, g => g.rect(a, y1, l, chant), degrade(t, 0, y1, 0, y2, ['#3b2716', '#1d130a']));
+  remplir(t, g => g.rect(a, y2, l, 10), degrade(t, 0, y2, 0, y2 + 10, ['rgba(0,0,0,.3)', 'rgba(0,0,0,0)']));
+  for (let i = 0, n = Math.round(l / 28); i < n; i++) {
+    const v = alea(y0 + 2, y1 - 2), u = alea(a - 120, b);
+    tracer(t, g => { g.moveTo(u, v); g.bezierCurveTo(u + 60, v + alea(-2, 2), u + 120, v + alea(-2, 2), u + alea(160, 260), v + alea(-1, 1)); },
+      `rgba(40,24,10,${alea(.15, .35).toFixed(2)})`, alea(.6, 1.4));
+  }
+  tracer(t, g => { g.moveTo(a, y0 + 1); g.lineTo(b, y0 + 1); }, 'rgba(255,220,170,.35)', 1.2);
+  tracer(t, g => { g.moveTo(a, y1 + .5); g.lineTo(b, y1 + .5); }, 'rgba(255,220,170,.14)', 1);
+  estomper(t, { gauche:fondu, droite:fondu });
+}
+// Le mètre ruban, posé sur l'établi
+function peindreMetre(t) {
+  const { u0, k } = METRE, u1 = u0 + 12 * k;
+  modeler(t, arrondi(u0 - 6, 130, u1 - u0 + 14, 18, 3),
+    { fond:degrade(t, 0, 130, 0, 148, ['#ffe066', '#f2c200', '#c99a00']), trait:'rgba(60,40,0,.6)', te:.6, ombre:false, rim:false, portee:[0, 3, 4, .4] });
+  for (let m = 0; m <= 24; m++) {
+    const u = u0 + m * k / 2, grand = m % 2 === 0;
+    tracer(t, g => { g.moveTo(u, 130); g.lineTo(u, 130 + (grand ? 10 : 5)); }, 'rgba(30,20,0,.85)', grand ? 1.6 : 1);
+  }
+  // le boîtier enrouleur, au bout
+  modeler(t, arrondi(u1 + 6, 122, 34, 30, 8),
+    { fond:degrade(t, 0, 122, 0, 152, ['#4a5259', '#22282d']), trait:'rgba(0,0,0,.7)', te:.7, ombre:false, rim:'rgba(140,220,255,.3)', rr:4 });
+}
+
+/* ---- Les vignettes des pièces, pour la feuille de choix ---- */
+const VIGNETTES = {};
+function vignettePiece(cle, id) {
+  const k = cle + ':' + id + (cle === 'reflecteur' || cle === 'vitre' ? ':' + etat.boitier : '');
+  if (k in VIGNETTES) return VIGNETTES[k];
+  let boite, peindre;
+  const G = geo(etat.boitier);
+  if (cle === 'boitier') { const g = geo(id); boite = [g.BX0 - 12, -g.HH - 10, TETE + 12, g.HH + 10]; peindre = t => { peindreCorps(t, id); peindreVitre(t, g); }; }
+  else if (cle === 'pile') { const L = LONG_PILE[PILES[id].type]; boite = [-L / 2 - 6, -50, L / 2 + 24, 50]; peindre = t => peindrePile(t, id, L); }
+  else if (cle === 'ampoule') { boite = [92, -30, 184, 30]; peindre = t => { peindreAmpoule(t); filamentFixe(t.g, 0); }; }
+  else if (cle === 'contact') { boite = [-4, -48, 46, 48]; peindre = t => id === 'ressort' ? peindreRessort(t, 40, 44) : peindreLame(t, 40, 44); }
+  else if (cle === 'reflecteur') { boite = [AV - 6, -G.HH - 4, TETE + 6, G.HH + 4]; peindre = t => { peindreAmpoule(t); peindreReflecteur(t, id, G); }; }
+  else if (cle === 'vitre') { boite = [TETE - 40, -G.HH - 6, TETE + 40, G.HH + 6]; peindre = t => peindreVitre(t, G); }
+  else { const g2 = Object.assign({}, G, { us:0, H:20 }); boite = [-36, -40, 36, 10]; peindre = t => { peindreInterrupteur(t, g2); remplir(t, arrondi(-2, -36, 16, 12, 4), '#e8eef2'); }; }
+  const F = Math.min(2, 150 / (boite[2] - boite[0]), 100 / (boite[3] - boite[1]));
+  try {
+    semer(k.length * 11);
+    const t = toile(boite[0], boite[1], boite[2], boite[3], F);
+    peindre(t);
+    return (VIGNETTES[k] = t.c.toDataURL());
+  } catch (e) { return (VIGNETTES[k] = ''); }
+}
+
+// le filament, éteint ou chauffé (chaleur de 0 à 1)
+function filamentFixe(g, chaleur, grille) {
+  g.save();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = grille ? '#3a3632' : chaleur > .02 ? `rgb(255,${Math.round(150 + 100 * chaleur)},${Math.round(60 + 150 * chaleur)})` : '#8a7a5a';
+  g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(146, -9);
+  for (let k = 1; k <= 8; k++) {
+    if (grille && k === 5) { g.stroke(); g.beginPath(); g.moveTo(146 + (k % 2 ? 6 : 0), -9 + k * 2.25 + 1.5); continue; }
+    g.lineTo(146 + (k % 2 ? 6 : 0), -9 + k * 2.25);
+  }
+  g.stroke();
+  g.restore();
+}
+
+/* ---- La scène ---- */
+const SCENE = (() => {
+  const S = {
+    ambiance:'labo', vertical:false, lum:0, metre:0, grilleVue:false, fumee:[], F:0, banc:null,
+    sansClip:false,              // pour les essais : voir ce qui déborderait sans la découpe
+    // Le cadre serre la lampe pendant qu'on la monte : les pièces sont plus
+    // grandes sous le doigt. Allumée, la caméra recule pour montrer jusqu'où
+    // porte le faisceau, sur le mètre ruban.
+    cadre() {
+      choisirOrientation();
+      const G = geo(etat.boitier || 'pvc'), loin = eclaire();
+      return S.vertical
+        ? [-165, loin ? -630 : -TETE - 42, loin ? 212 : 165, PLATEAU.debout.bas - G.BX0]
+        : [G.BX0 - 40, -150, loin ? 626 : TETE + 64, 186];
+    },
+    peindre(F) { S.F = F; },
+    zones,
+    maj(dt, t) {
+      // la lampe se dresse ou se couche, la caméra serre ou recule : on recadre
+      const cle = (choisirOrientation(), S.vertical) + '|' + eclaire() + '|' + etat.boitier;
+      if (cle !== S.vue) { S.vue = cle; J.recadrer(); J.majZones(); }
+      // la caméra se pose ailleurs (un panneau s'ouvre, l'écran tourne) : la
+      // pastille du boîtier change de taille, sa zone la suit
+      else if (J.camCible.e !== S.eVise) { S.eVise = J.camCible.e; J.majZones(); }
+      const r = etat.teste ? etat.resultat : null;
+      const allume = !!(r && r.ok && r.portee > 0);
+      S.lum = allume ? Math.min(1, S.lum + dt * 1.6) : 0;
+      // le mètre ruban n'apparaît qu'avec la lumière : pendant le montage, la
+      // caméra serre la lampe, et il sortirait du cadre
+      S.metre = lerp(S.metre, eclaire() ? 1 : 0, Math.min(1, dt * 5));
+      const grille = !!(r && r.grille);
+      if (grille && !S.grilleVue) {
+        S.grilleVue = true; J.eclair(.55);
+        Son.glisse(1600, 90, .35, 'sawtooth', .1);
+        for (let i = 0; i < 14; i++) S.fumee.push({ u:hasard(140, 170), v:hasard(-8, 8), vu:hasard(8, 30), vv:hasard(-14, 14), r:hasard(5, 10), vie:hasard(1.2, 2.2) });
+      }
+      if (!grille) S.grilleVue = false;
+      for (let i = S.fumee.length - 1; i >= 0; i--) {
+        const f = S.fumee[i]; f.u += f.vu * dt; f.v += f.vv * dt; f.r += dt * 9; f.vie -= dt;
+        if (f.vie <= 0) S.fumee.splice(i, 1);
+      }
+    },
+    dessiner,
+  };
+  const P = (u, v) => S.vertical ? { x:v, y:-u } : { x:u, y:v };
+  const R = (u0, v0, u1, v1) => S.vertical ? { x:v0, y:-u1, w:v1 - v0, h:u1 - u0 } : { x:u0, y:v0, w:u1 - u0, h:v1 - v0 };
+  const eclaire = () => !!(etat.teste && etat.resultat && etat.resultat.ok && etat.resultat.portee > 0);
+  // Couchée ou dressée, selon la forme de la place libre. La décision ne se reprend
+  // que si l'écran lui-même change (on tourne le téléphone, on agrandit la
+  // fenêtre) : un panneau qui s'ouvre, le bilan surtout, ne fait pas basculer la
+  // lampe. Un écart entre les deux seuils évite qu'elle bascule sans cesse sur un
+  // écran presque carré.
+  let fenetre = '';
+  function choisirOrientation() {
+    const L = J.libre;
+    if (!L) return;
+    const f = innerWidth + 'x' + innerHeight;
+    if (f === fenetre) return;
+    const r = L.w / Math.max(1, L.h), premiere = !fenetre;
+    fenetre = f;
+    if (premiere) S.vertical = r < 1.02;
+    else if (!S.vertical && r < .95) S.vertical = true;
+    else if (S.vertical && r > 1.1) S.vertical = false;
+  }
+
+  // Ce que montre la caméra, en unités de scène : la place libre, vue par elle.
+  // La mise en page lit la caméra visée (là où elle va se poser) ; la découpe,
+  // la caméra du moment.
+  function vue(c) {
+    const L = J.libre || { x:0, y:0, w:innerWidth, h:innerHeight };
+    c = c || J.cam;
+    return { x0:(L.x - c.x) / c.e, y0:(L.y - c.y) / c.e, x1:(L.x + L.w - c.x) / c.e, y1:(L.y + L.h - c.y) / c.e, e:c.e };
+  }
+  // une boîte (x, y : son coin, w, h) ramenée dans la vue, à 8 px de son bord
+  function serrer(V, x, y, w, h) {
+    const m = 8 / V.e;
+    return { x:Math.max(V.x0 + m, Math.min(V.x1 - m - w, x)), y:Math.max(V.y0 + m, Math.min(V.y1 - m - h, y)) };
+  }
+
+  const img = (cle, boite, peindre) => peinte(cle, boite, S.F, peindre);
+
+  // les places des piles : la première posée glisse jusqu'à l'avant, contre la douille
+  function places(G) {
+    return Array.from({ length:G.n }, (_, j) => ({ j, u1:PX1 - j * G.l, u0:PX1 - (j + 1) * G.l, uc:PX1 - (j + .5) * G.l }));
+  }
+  // l'étiquette du boîtier : où elle se pose, et sa taille (pour sa zone). Elle
+  // est posée sur le chant de l'établi, sous le corps de la lampe : au-dessus,
+  // elle cacherait l'interrupteur d'un boîtier court. Elle reste toujours dans la
+  // vue. Sa taille se règle sur la caméra visée, pas sur celle du moment : la zone
+  // et le dessin coïncident même pendant que la caméra glisse, et l'étiquette ne
+  // se mesure pas à une taille nouvelle à chaque image (le cache des largeurs
+  // grossirait sans fin sur un téléphone).
+  function etiquetteBoitier(G) {
+    const texte = BOITIERS[etat.boitier].nom + '  ✎';
+    const taille = Math.round(Math.max(17, 11 / J.camCible.e) * 4) / 4;
+    const w = J.mesurer(J.g, texte, J.police(taille)) + taille * 1.12, h = taille * 1.56;
+    const D = S.vertical ? PLATEAU.debout : PLATEAU.couche;
+    const c = S.vertical ? { x:0, y:D.y0 - G.BX0 + D.prof + D.chant / 2 } : { x:G.us, y:D.y0 + D.prof + D.chant / 2 };
+    const p = serrer(vue(J.camCible), c.x - w / 2, c.y - h / 2, w, h);
+    return { texte, taille, x:p.x, y:p.y, w, h };
+  }
+
+  function zones() {
+    const L = [], ec = etapeCourante(), vise = ec ? cibleEffective(ec.e) : null;
+    const zr = (id, nom, u0, v0, u1, v1, sur, v) => L.push(Object.assign({ id, nom, sur, vise:!!v }, R(u0, v0, u1, v1)));
+    if (!etat.boitier) {
+      zr('slot-boitier', 'Choisir un boîtier', -330, -124, 272, 124, () => ouvrirFeuille('boitier'), vise === 'boitier');
+      return L;
+    }
+    const G = geo(etat.boitier), I = G.I, IH = G.HH - G.ep;
+    const e = etiquetteBoitier(G);
+    L.push({ id:'boitier', nom:'Changer de boîtier : ' + BOITIERS[etat.boitier].nom, x:e.x, y:e.y, w:e.w, h:e.h, sur:() => ouvrirFeuille('boitier') });
+    zr('contact', etat.contact ? 'Enlever : ' + CONTACTS[etat.contact].nom : 'Choisir : le contact du fond',
+      G.BX0 + 4, -I, G.PX0, I, () => etat.contact ? retirer('contact') : ouvrirFeuille('contact'), !etat.contact && vise === 'contact');
+    for (const p of places(G)) {
+      const pile = etat.piles[p.j];
+      if (pile) {
+        const h = hauteurPile(pile.modele);
+        zr('pile-' + p.j, 'Retourner : ' + PILES[pile.modele].nom, p.u0 + 3, -Math.max(h, 24), p.u1 - 3, Math.max(h, 24), () => tourner(p.j));
+        L.push(Object.assign({ id:'retire-pile-' + p.j, nom:'Retirer : ' + PILES[pile.modele].nom, r:13, sur:() => retirer('pile:' + p.j) }, P(p.uc, I + 21)));
+      } else zr('slot-pile-' + p.j, 'Choisir une pile', p.u0 + 4, -I + 5, p.u1 - 4, I - 5, () => ouvrirFeuille('pile'), vise === 'pile');
+    }
+    const place = (cle, nom, u0, v0, u1, v1) => zr(cle, (etat[cle] ? 'Enlever : ' : 'Choisir : ') + nom, u0, v0, u1, v1,
+      () => etat[cle] ? retirer(cle) : ouvrirFeuille(cle), !etat[cle] && vise === cle);
+    place('ampoule', 'l’ampoule', 94, -28, 184, 28);
+    place('reflecteur', 'le réflecteur', 188, -IH + 8, 252, IH - 8);
+    place('vitre', 'la vitre', 254, -G.HH, 282, G.HH);
+    place('interrupteur', 'l’interrupteur', G.us - 32, -G.H - 20, G.us + 32, -G.H + 4);
+    return L;
+  }
+
+  // un emplacement vide : des pointillés, qui s'illuminent quand c'est lui qu'on attend
+  function emplacement(g, u0, v0, u1, v1, vise, t) {
+    const a = vise ? .55 + .4 * Math.sin(t * 5) : .35;
+    g.save();
+    g.setLineDash([7, 6]); g.lineWidth = 2.2;
+    g.strokeStyle = J.rgba(COUL.holo, a); g.fillStyle = J.rgba(COUL.holo, vise ? .1 + .06 * Math.sin(t * 5) : .05);
+    g.beginPath(); arrondi(u0, v0, u1 - u0, v1 - v0, 8)(g); g.fill(); g.stroke();
+    g.restore();
+  }
+  // Un texte de la scène, toujours droit, posé en (x, y) d'écran. Il garde sa
+  // place tant qu'il tient dans la vue ; sinon il glisse juste ce qu'il faut pour
+  // y rentrer, halo compris. Sa largeur se mesure une fois pour toutes à la taille
+  // 100, puis à la règle de trois : la taille change à chaque image quand la
+  // caméra glisse, et chaque taille nouvelle remplirait le cache des largeurs.
+  function ecrire(g, txt, x, y, o) {
+    const taille = o.taille || 22, halo = o.lueur ? taille * .75 : 0;
+    const w = J.mesurer(g, txt, J.police(100, o.graisse || 800)) * taille / 100 + taille * .3 + 2 * halo, h = taille * 1.3 + 2 * halo;
+    const gauche = (o.align === 'left' ? taille * .15 : w / 2 - halo) + halo;
+    const p = serrer(vue(J.camCible), x - gauche, y - h / 2, w, h);
+    J.texte(g, txt, p.x + gauche, p.y + h / 2, o);
+  }
+  // le même, posé en (u, v) dans le repère de la lampe
+  function texte(g, txt, u, v, o) { const p = P(u, v); ecrire(g, txt, p.x, p.y, o); }
+
+  // L'établi, aussi large que ce que la caméra montrera : ses deux bouts
+  // s'effacent avant le bord de la vue. Il est repeint à chaque nouveau cadrage,
+  // pas à chaque image.
+  function dessinerEtabli(g, G, V) {
+    const D = S.vertical ? PLATEAU.debout : PLATEAU.couche;
+    const y0 = S.vertical ? D.y0 - G.BX0 : D.y0, m = 10 / V.e;
+    const a = Math.ceil((V.x0 + m) / 4) * 4, b = Math.floor((V.x1 - m) / 4) * 4;
+    if (b - a < 60) return;
+    const cle = [a, b, y0, S.vertical, Math.round(S.F * 100)].join('|');
+    if (!S.banc || S.banc.cle !== cle) {
+      semer(29);
+      const t = toile(a, y0 - 2, b, y0 + D.prof + D.chant + 12, S.F);
+      peindrePlateau(t, a, b, y0, D.prof, D.chant, Math.min(110, (b - a) * .2));
+      S.banc = { cle, t };
+    }
+    J.img(g, S.banc.t);
+  }
+  // Dressée, le mètre est tenu debout par une potence posée sur la planche,
+  // comme au laboratoire : un pied, une tige, une pince.
+  function dessinerPotence(g, G) {
+    const x = 139, yb = PLATEAU.debout.y0 - G.BX0 + 7, yh = -(METRE.u0 - 6);
+    g.save(); g.globalAlpha *= S.metre;
+    const tige = g.createLinearGradient(x - 3, 0, x + 3, 0);
+    tige.addColorStop(0, '#7c858b'); tige.addColorStop(.5, '#e6ebee'); tige.addColorStop(1, '#6a7379');
+    g.fillStyle = tige; g.fillRect(x - 3, yh + 6, 6, yb - yh - 10);
+    g.fillStyle = '#262d33'; g.strokeStyle = 'rgba(140,220,255,.3)'; g.lineWidth = 1;
+    g.beginPath(); arrondi(x - 26, yb - 7, 52, 11, 4)(g); g.fill(); g.stroke();
+    g.beginPath(); arrondi(x - 15, yh, 30, 12, 3)(g); g.fill(); g.stroke();
+    g.restore();
+  }
+
+  // Le faisceau : une lumière qui s'élargit en s'éloignant de la tête, aux bords
+  // doux, et qui s'éteint au bout. Peinte point par point, une fois par portée,
+  // à demi-finesse : une lumière floue n'en demande pas plus.
+  function faisceau(lg, w0, w1) {
+    const cle = Math.round(lg) + '|' + Math.round(w0) + '|' + Math.round(w1);
+    if (S.fx && S.fx.cle === cle) return S.fx.c;
+    const q = .5, W = Math.max(2, Math.ceil(lg * q)), H = Math.max(2, Math.ceil(2 * w1 * q));
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const cg = c.getContext('2d'), im = cg.createImageData(W, H), d = im.data;
+    for (let x = 0; x < W; x++) {
+      const f = (x + .5) / W, w = (w0 + (w1 - w0) * f) * q;
+      const loin = Math.pow(1 - f, 1.1);               // plein contre la vitre, à moitié vers le milieu, rien au bout
+      for (let y = 0; y < H; y++) {
+        const s = Math.abs(y + .5 - H / 2) / w;
+        if (s >= 1) continue;
+        const b = (1 - s * s) * (1 - s * s), i = (y * W + x) * 4;   // plus clair sur l'axe, nul au bord
+        d[i] = 255; d[i + 1] = 236; d[i + 2] = 170; d[i + 3] = Math.round(loin * b * .72 * 255);
+      }
+    }
+    cg.putImageData(im, 0, 0);
+    S.fx = { cle, c };
+    return c;
+  }
+
+  // Tout ce qui est dessiné reste dans la place libre : une découpe aux coins
+  // arrondis la borde. Rien ne passe sous les panneaux ni ne sort de l'écran.
+  function dessiner(g, t) {
+    if (!(S.F > 0)) return;
+    g.save();
+    if (!S.sansClip) {
+      const V = vue();
+      g.beginPath(); arrondi(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0, 16 / V.e)(g); g.clip();
+    }
+    dessinerScene(g, t);
+    g.restore();
+  }
+
+  function dessinerScene(g, t) {
+    const r = etat.teste ? etat.resultat : null, k = S.lum;
+    const allume = k > 0, eclat = r && r.eclat ? Math.min(1.2, r.eclat) : 0;
+    const G = geo(etat.boitier), I = G.I, IH = G.HH - G.ep;
+    const vide = !etat.boitier;
+    const ec = etapeCourante(), vise = ec ? cibleEffective(ec.e) : null;
+    const VC = vue(J.camCible);
+
+    // ---- l'établi ; dressée, l'ombre de la lampe sur la planche et la potence du mètre ----
+    dessinerEtabli(g, G, VC);
+    if (S.vertical) {
+      g.save(); g.globalAlpha = .5;
+      g.drawImage(J.lueur('#000000'), -G.H - 26, PLATEAU.debout.y0 - G.BX0 - 9, 2 * G.H + 52, 20);
+      g.restore();
+      if (S.metre > .02) dessinerPotence(g, G);
+    }
+
+    // ---- le mètre ruban, dans le repère de la lampe ----
+    g.save();
+    if (S.vertical) g.transform(0, -1, 1, 0, 0, 0);
+    if (S.metre > .02) J.img(g, img('metre', [METRE.u0 - 10, 118, METRE.u0 + 12 * METRE.k + 46, 160], peindreMetre), S.metre);
+    // la portée atteinte, sur le mètre : une bande lumineuse
+    if (r && r.portee > 0 && allume) {
+      const u1 = METRE.u0 + Math.min(12.4, r.portee) * METRE.k * J.ease.sortie(k);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      g.fillStyle = J.rgba(COUL.or, .45 * S.metre); g.fillRect(METRE.u0, 128, u1 - METRE.u0, 22);
+      g.restore();
+      J.sprite(g, J.lueur(COUL.or), u1, 139, 70, .8 * S.metre, true);
+    }
+    // ce que la mission demande : un fanion sur le mètre
+    const mis = missionCourante(), besoin = mis && mis.besoins && mis.besoins.portee;
+    if (besoin && S.metre > .02) {
+      const ub = METRE.u0 + besoin * METRE.k;
+      g.strokeStyle = J.rgba(COUL.holo, .9 * S.metre); g.lineWidth = 2.4; g.setLineDash([5, 4]);
+      g.beginPath(); g.moveTo(ub, 150); g.lineTo(ub, 96); g.stroke(); g.setLineDash([]);
+    }
+
+    if (vide) {
+      // pas encore de boîtier : la silhouette d'une lampe, en pointillés
+      g.save(); g.setLineDash([9, 7]); g.lineWidth = 2.4;
+      const a = vise === 'boitier' ? .5 + .4 * Math.sin(t * 4) : .4;
+      g.strokeStyle = J.rgba(COUL.holo, a); g.fillStyle = J.rgba(COUL.holo, .05);
+      g.beginPath(); g.moveTo(G.BX0 - 8, -G.H); g.lineTo(AV, -G.H); g.lineTo(TETE, -G.HH); g.lineTo(TETE + 8, -G.HH);
+      g.lineTo(TETE + 8, G.HH); g.lineTo(TETE, G.HH); g.lineTo(AV, G.H); g.lineTo(G.BX0 - 8, G.H); g.closePath();
+      g.fill(); g.stroke(); g.restore();
+      g.restore();
+      texte(g, 'Touche ici', -20, S.vertical ? 0 : -14, { taille:lisible(30, 15), couleur:'#fff', lueur:COUL.holo });
+      texte(g, 'pour choisir un boîtier', S.vertical ? -60 : -20, S.vertical ? 0 : 22, { taille:lisible(18, 12), couleur:COUL.clair });
+      dessinerMetre(g, r, besoin);
+      return;
+    }
+
+    // ---- le faisceau, derrière la lampe ----
+    // Il s'éteint avant le bord de la vue et ne s'élargit pas au-delà.
+    if (allume) {
+      const gain = etat.reflecteur ? REFLECTEURS[etat.reflecteur].gain : 1;
+      const inten = Math.min(1, eclat * gain / 2.4) * J.ease.sortie(k);
+      const d0 = TETE + 6, m = 12 / VC.e;
+      const bout = S.vertical ? -VC.y0 : VC.x1;                        // le bord de la vue, devant la lampe
+      const cote = S.vertical ? Math.min(-VC.x0, VC.x1) : Math.min(-VC.y0, VC.y1);
+      const lg = Math.max(40, Math.min(Math.max(112, r.portee * METRE.k * 1.25), bout - m - d0));
+      const w0 = etat.reflecteur ? IH * .8 : IH * .95, pente = ((etat.reflecteur ? IH * 1.5 : IH * 3.4) - w0) / 1400;
+      const w1 = Math.max(w0, Math.min(w0 + pente * lg, cote - m));
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= inten;
+      g.drawImage(faisceau(lg, w0, w1), d0, -w1, lg, 2 * w1);
+      g.restore();
+    }
+
+    // ---- l'ombre de la lampe sur l'établi ----
+    if (!S.vertical) {
+      g.save(); g.globalAlpha = .5;
+      g.drawImage(J.lueur('#000000'), G.BX0 - 30, 106, TETE - G.BX0 + 60, 30);
+      g.restore();
+    }
+
+    // ---- le boîtier, puis ce qu'il contient ----
+    J.img(g, img('corps-' + G.cle, [G.BX0 - 12, -G.HH - 10, TETE + 14, G.HH + 10], tt => peindreCorps(tt, G.cle)));
+    // le fil de retour : du culot de l'ampoule, le long du dessus, jusqu'au contact du fond
+    const vf = -(I - 6), cuivre = allume ? '#ffb36b' : '#d9884a';
+    const fil = gg => {
+      gg.moveTo(104, -16); gg.lineTo(104, vf);
+      if (etat.interrupteur) { gg.lineTo(G.us + 16, vf); gg.lineTo(G.us + 16, -G.H - 6); gg.moveTo(G.us - 16, -G.H - 6); gg.lineTo(G.us - 16, vf); }
+      gg.lineTo(G.BX0 + 14, vf); gg.lineTo(G.BX0 + 14, 0); gg.lineTo(G.BX0 + 5, 0);
+    };
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(40,15,0,.6)'; g.lineWidth = 5.4; g.beginPath(); fil(g); g.stroke();
+    g.strokeStyle = cuivre; g.lineWidth = 3.4; g.beginPath(); fil(g); g.stroke();
+    if (allume) { g.globalCompositeOperation = 'lighter'; g.strokeStyle = J.rgba('#ffb36b', .35 * k); g.lineWidth = 8; g.beginPath(); fil(g); g.stroke(); }
+    g.restore();
+
+    // les piles, poussées vers l'avant
+    const pl = places(G);
+    let fond = PX1;                                       // le bout arrière de la dernière pile posée
+    for (const p of pl) {
+      const pile = etat.piles[p.j];
+      if (!pile) { emplacement(g, p.u0 + 4, -I + 5, p.u1 - 4, I - 5, vise === 'pile', t); continue; }
+      fond = p.u0;
+      const L = G.l;
+      g.save(); g.translate(p.uc, 0); if (pile.sens < 0) g.scale(-1, 1);
+      J.img(g, img('pile-' + pile.modele + '-' + L, [-L / 2 - 6, -50, L / 2 + 24, 50], tt => peindrePile(tt, pile.modele, L)));
+      g.restore();
+    }
+    // le contact du fond, collé au bouchon : le ressort s'étire jusqu'à la pile, la lame non
+    const libre = Math.max(20, fond - (G.BX0 + 6));
+    if (etat.contact === 'ressort') {
+      const L = Math.round(libre);
+      g.save(); g.translate(G.BX0 + 6, 0);
+      J.img(g, img('ressort-' + G.cle + '-' + L, [-4, -I, L + 4, I], tt => peindreRessort(tt, L, I)));
+      g.restore();
+    } else if (etat.contact === 'lame') {
+      const L = G.PX0 - (G.BX0 + 6);
+      g.save(); g.translate(G.BX0 + 6, 0);
+      J.img(g, img('lame-' + G.cle, [-4, -I, L + 4, I], tt => peindreLame(tt, L, I)));
+      g.restore();
+      // la lame ne rattrape pas le vide : le courant ne passe pas
+      if (fond > G.PX0 + 2 && etat.piles.length) {
+        J.sprite(g, J.lueur(COUL.rouge), (G.PX0 + fond) / 2, 0, 60, .5 + .3 * Math.sin(t * 6), true);
+      }
+    } else emplacement(g, G.BX0 + 6, -I + 5, G.PX0 - 2, I - 5, vise === 'contact', t);
+
+    // l'ampoule, dans la tête, au creux du réflecteur
+    if (etat.reflecteur) J.img(g, img('refl-' + etat.reflecteur + '-' + G.cle, [AV - 4, -G.HH, TETE + 2, G.HH], tt => peindreReflecteur(tt, etat.reflecteur, G)));
+    else emplacement(g, 190, -IH + 10, 250, -30, vise === 'reflecteur', t), emplacement(g, 190, 30, 250, IH - 10, vise === 'reflecteur', t);
+    if (etat.ampoule) {
+      J.img(g, img('ampoule', [90, -30, 184, 30], peindreAmpoule));
+      const grille = !!(r && r.grille);
+      const chaleur = allume ? Math.min(1, (r.sousTension ? .45 : 1) * k) * (1 + .03 * Math.sin(t * 31)) : 0;
+      filamentFixe(g, chaleur, grille);
+      if (grille) { g.save(); g.globalAlpha = .55; g.beginPath(); VERRE(g); g.fillStyle = '#2a2420'; g.fill(); g.restore(); }
+    } else emplacement(g, 98, -26, 182, 26, vise === 'ampoule', t);
+    if (etat.vitre) J.img(g, img('vitre-' + G.cle, [TETE - 4, -G.HH, TETE + 10, G.HH], tt => peindreVitre(tt, G)));
+    else emplacement(g, 256, -G.HH + 10, 280, G.HH - 10, vise === 'vitre', t);
+    if (etat.interrupteur) {
+      J.img(g, img('inter-' + G.cle, [G.us - 34, -G.H - 18, G.us + 34, -G.H + 6], tt => peindreInterrupteur(tt, G)));
+      const ku = allume ? 8 : -8;
+      g.fillStyle = '#e8eef2'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1;
+      g.beginPath(); arrondi(G.us + ku - 9, -G.H - 21, 18, 13, 4)(g); g.fill(); g.stroke();
+    } else emplacement(g, G.us - 30, -G.H - 18, G.us + 30, -G.H + 2, vise === 'interrupteur', t);
+
+    // la lumière de l'ampoule, et la fumée d'une ampoule grillée
+    if (allume && etat.ampoule) {
+      const s = r.sousTension;
+      J.sprite(g, J.lueur(s ? '#ff8a3a' : '#ffe7a8'), 150, 0, (s ? 90 : 170) * (.5 + .5 * eclat) * k, (s ? .55 : .9) * k, true);
+      J.sprite(g, J.point('#fffbe8'), 149, 0, (s ? 14 : 26) * k, k, true);
+    }
+    for (const f of S.fumee) J.sprite(g, J.lueur('#9a9a9a'), f.u, f.v, f.r * 4, Math.min(.35, f.vie / 3), false);
+
+    // les ✕ pour retirer une pile
+    for (const p of pl) if (etat.piles[p.j]) {
+      g.fillStyle = 'rgba(255,107,129,.92)'; g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1.2;
+      g.beginPath(); g.arc(p.uc, I + 21, 11, 0, TAU); g.fill(); g.stroke();
+    }
+    g.restore();
+
+    // ---- les textes, toujours droits ----
+    const tPetit = lisible(15, 10), tEtiq = lisible(14, 10);
+    for (const p of pl) {
+      const pile = etat.piles[p.j];
+      if (!pile) { texte(g, 'Pile', p.uc, 0, { taille:tEtiq, couleur:COUL.clair, graisse:700, alpha:.85 }); continue; }
+      const plus = pile.sens > 0 ? 1 : -1, demi = G.l / 2 - 18;
+      texte(g, fnb(PILES[pile.modele].u) + ' V', p.uc, 0, { taille:tPetit, couleur:'#fff' });
+      texte(g, '+', p.uc + plus * demi, 0, { taille:lisible(18, 12), couleur:COUL.or });
+      texte(g, '−', p.uc - plus * demi, 0, { taille:lisible(18, 12), couleur:'#fff' });
+      const q = P(p.uc, I + 21); J.texte(g, '✕', q.x, q.y, { taille:lisible(13, 9), couleur:'#fff' });
+    }
+    if (!etat.contact) texte(g, 'Contact', (G.BX0 + G.PX0) / 2 + 2, 0, { taille:tEtiq, couleur:COUL.clair, graisse:700, alpha:.85 });
+    if (!etat.ampoule) texte(g, 'Ampoule', 140, 0, { taille:tEtiq, couleur:COUL.clair, graisse:700, alpha:.85 });
+    else texte(g, r && r.grille ? 'grillée' : fnb(AMPOULES[etat.ampoule].un) + ' V', 150, 40,
+      { taille:tPetit, couleur:r && r.grille ? COUL.rouge : COUL.or });
+    if (!etat.reflecteur) texte(g, 'Réflecteur', 220, -(IH - 10 + 30) / 2 - 0, { taille:tEtiq, couleur:COUL.clair, graisse:700, alpha:.85 });
+    // la vitre : couchée, son nom se lit juste devant la tête ; dressée, dans sa bande
+    if (!etat.vitre) texte(g, 'Vitre', S.vertical ? 268 : TETE + 36, 0, { taille:tEtiq, couleur:COUL.clair, graisse:700, alpha:.85 });
+    if (!etat.interrupteur) texte(g, 'Bouton', G.us, S.vertical ? -G.H - 52 : -G.H - 8, { taille:tEtiq, couleur:COUL.clair, graisse:700, alpha:.85 });
+    // le nom du boîtier : une pastille qu'on touche pour en changer
+    const e = etiquetteBoitier(G);
+    J.etiquette(g, { texte:e.texte, x:e.x + e.taille * .56, y:e.y + e.h / 2, cote:1, couleur:COUL.holo }, e.taille);
+    dessinerMetre(g, r, besoin);
+  }
+
+  // les nombres du mètre, la portée atteinte et ce que la mission demande
+  function dessinerMetre(g, r, besoin) {
+    if (S.metre < .02) return;
+    g.save(); g.globalAlpha *= S.metre;
+    const { u0, k } = METRE, tN = lisible(14, 10);
+    for (let m = 0; m <= 12; m += 2) {
+      const p = S.vertical ? P(u0 + m * k, 168) : P(u0 + m * k, 166);
+      ecrire(g, m === 12 ? '12 m' : String(m), p.x + (S.vertical ? 6 : 0), p.y, { taille:tN, couleur:'#ffe9a6', graisse:700, align:S.vertical ? 'left' : 'center' });
+    }
+    // Couchée, les deux textes s'empilent au-dessus du mètre ; dressée, ils sont
+    // côte à côte sur l'axe : le plus grand des deux passe au-dessus de l'autre.
+    const vu = r && r.portee > 0 && S.lum > .3, up = vu ? Math.min(12.4, r.portee) : 0;
+    const dessus = vu && besoin ? (up >= besoin ? 1 : -1) : 0, ecart = lisible(15, 10);
+    if (besoin) {
+      const ub = u0 + besoin * k;
+      if (S.vertical) texte(g, 'il faut ' + besoin + ' m', ub - dessus * ecart, 62, { taille:lisible(15, 10), couleur:COUL.holo });
+      else texte(g, 'il faut ' + besoin + ' m', ub, 84, { taille:lisible(15, 10), couleur:COUL.holo });
+    }
+    if (vu) {
+      const u = u0 + up * k, o = { taille:lisible(18, 12), couleur:COUL.or, lueur:COUL.or, alpha:Math.min(1, (S.lum - .3) * 2) };
+      if (S.vertical) texte(g, 'portée ' + fnb(r.portee) + ' m', u + dessus * ecart, 62, o);
+      else texte(g, 'portée ' + fnb(r.portee) + ' m', u, besoin && Math.abs(r.portee - besoin) < 2.2 ? 60 : 104, o);
+    }
+    g.restore();
+  }
+
+  return S;
+})();
+
+// Redessiner, c'est désormais reposer les zones : la scène s'anime toute seule
+function dessiner() { J.majZones(); }
 
 /* ============================================================================
    6. Feuille de choix d'un composant
@@ -1479,9 +2752,9 @@ const SOURCES = {
   pile:{ titre:'Les piles', ico:'🔋', source:PILES },
   ampoule:{ titre:'L’ampoule', ico:'💡', source:AMPOULES },
   contact:{ titre:'Le contact du fond', ico:'🔗', source:CONTACTS },
-  interrupteur:{ titre:'L’interrupteur', ico:'🎚️', source:INTERRUPTEURS },
-  reflecteur:{ titre:'Le réflecteur', ico:'🪞', source:REFLECTEURS },
-  vitre:{ titre:'La vitre', ico:'🪟', source:VITRES },
+  interrupteur:{ titre:'L’interrupteur', ico:'🔘', source:INTERRUPTEURS },
+  reflecteur:{ titre:'Le réflecteur', ico:'🔆', source:REFLECTEURS },
+  vitre:{ titre:'La vitre', ico:'🔲', source:VITRES },
 };
 
 // Ce que la mission en cours conseille de poser à cet emplacement
@@ -1521,9 +2794,10 @@ function ouvrirFeuille(cle) {
       else if (etat.piles.length >= b.piles) { off = true; note = 'le boîtier est déjà plein'; }
     } else if (cle !== 'boitier' && !b) { off = true; note = 'choisis d’abord un boîtier'; }
     const pose = cle === 'pile' ? etat.piles.some(p => p.modele === id) : etat[cle] === id;
+    const vue = vignettePiece(cle, id);
     return `<button class="option${pose ? ' pose' : ''}${conseil === id && !off ? ' conseil' : ''}"
       data-choix="${cle}:${id}" ${off ? 'disabled' : ''}>
-      <b>${o.nom}</b><span>${note}</span></button>`;
+      ${vue ? `<img class="vignette" src="${vue}" alt="">` : ''}<b>${o.nom}</b><span>${note}</span></button>`;
   }).join('');
 
   $('f-carte').innerHTML = `
@@ -1641,6 +2915,13 @@ function tester() {
 
   const mis = missionCourante();
   const gagne = mis && r.ok && mis.test(r, m);
+  // ce qu'on entend : le déclic, puis la réussite ou la panne (le grésillement
+  // d'une ampoule qui grille est joué par la scène, au moment où elle claque)
+  // J.celebrer joue lui-même la fanfare. Une lampe qui reste noire (portée nulle,
+  // tant la tension est faible) n'a pas droit au son de la réussite.
+  if (r.pannes.length) Son.erreur();
+  else if (gagne) J.celebrer();
+  else if (!r.grille) { if (r.portee > 0) Son.bien(r.sousTension ? 1 : 2); else Son.erreur(); }
   if (gagne && etat.faites.indexOf(etat.mission) === -1) {
     etat.faites.push(etat.mission);
     sauver();
@@ -1668,9 +2949,9 @@ function jauge(nom, valeur, max, unite, seuilFaible, besoin) {
   const pct = Math.max(0, Math.min(100, valeur / max * 100));
   const atteint = besoin != null && valeur >= besoin;
   const classe = atteint ? ' bon' : valeur === 0 ? ' mauvais' : (besoin != null || valeur < seuilFaible ? ' faible' : '');
-  const demande = besoin != null ? ` <span class="besoin">/ il faut ${besoin}${unite}</span>` : '';
+  const demande = besoin != null ? ` <span class="besoin">/ il faut ${fnb(besoin)}${unite}</span>` : '';
   return `<div class="jauge">
-    <div class="haut"><b>${nom}</b><span${atteint ? ' class="atteint"' : ''}>${atteint ? '✓ ' : ''}${valeur}${unite}${demande}</span></div>
+    <div class="haut"><b>${nom}</b><span${atteint ? ' class="atteint"' : ''}>${atteint ? '✓ ' : ''}${fnb(valeur)}${unite}${demande}</span></div>
     <div class="barre${classe}"><i style="width:${pct}%"></i></div></div>`;
 }
 
@@ -1774,20 +3055,22 @@ function rendreQcm() {
     <div class="q-avance">✅ Mission réussie · question ${qcm.n + 1} sur ${qcm.liste.length}</div>
     <div class="q-question">${q.q}</div>
     <div id="q-choix">${q.choix.map((c, i) =>
-      `<button class="q-choix" data-rep="${i}">${c}</button>`).join('')}</div>
+      `<button class="q-rep" data-rep="${i}">${c}</button>`).join('')}</div>
     <div class="q-expl" id="q-expl"></div>
     <div id="q-suite"></div>`;
 }
 
 function repondre(i) {
   const q = qcm.liste[qcm.n];
-  const boutons = $('q-choix').querySelectorAll('.q-choix');
+  const boutons = $('q-choix').querySelectorAll('.q-rep');
+  // le verdict s'écrit aussi en toutes lettres, pas seulement en couleur : un
+  // lecteur d'écran, ou un élève qui confond le rouge et le vert, le lit aussi
   boutons.forEach((b, k) => {
     b.disabled = true;
-    if (k === q.bonne) { b.classList.add('bon'); b.textContent = '✔️ ' + b.textContent; }
-    else if (k === i) { b.classList.add('mauvais'); b.textContent = '❌ ' + b.textContent; }
+    if (k === q.bonne) { b.classList.add('juste'); b.insertAdjacentText('afterbegin', '✔️ '); }
+    else if (k === i) { b.classList.add('faux'); b.insertAdjacentText('afterbegin', '❌ '); }
   });
-  if (i === q.bonne) qcm.justes++;
+  if (i === q.bonne) { qcm.justes++; Son.bien(2); } else Son.erreur();
   const e = $('q-expl');
   e.innerHTML = q.expl;
   e.classList.add('visible');
@@ -1896,7 +3179,7 @@ function carteExercer() {
   return '<button class="d-carte" data-mission="exercer"' + (ouvert ? '' : ' disabled') + '>' +
     '<span class="num">' + (ouvert ? '🏅' : '🔒') + '</span>' +
     '<span class="txt"><b>M’exercer</b><span>' + (ouvert
-      ? 'Trois séries de questions, et un score de maîtrise.'
+      ? 'Deux séries de questions, et un score de maîtrise.'
       : 'Termine le parcours pour l’ouvrir.') + '</span></span></button>';
 }
 
@@ -1926,27 +3209,6 @@ function majTout() {
    11. Interactions
    ========================================================================== */
 
-plan.addEventListener('click', e => {
-  const ret = e.target.closest('[data-retire]');
-  if (ret) { retirer(ret.dataset.retire); return; }
-  const tou = e.target.closest('[data-tourne]');
-  if (tou) { tourner(+tou.dataset.tourne); return; }
-  const s = e.target.closest('[data-slot]');
-  if (!s) return;
-  const cible = s.dataset.slot;
-  const base = cible.split(':')[0];
-  // Emplacement occupé (hors boîtier et piles) : on l'enlève ; sinon on ouvre le choix
-  if (s.classList.contains('plein') && base !== 'boitier') retirer(cible);
-  else ouvrirFeuille(base);
-});
-plan.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  const c = e.target.closest('[data-retire],[data-tourne],[data-slot]');
-  if (!c) return;
-  e.preventDefault();
-  c.dispatchEvent(new MouseEvent('click', { bubbles:true }));
-});
-
 $('feuille').addEventListener('click', e => {
   if (e.target === $('feuille') || e.target.closest('[data-ferme-feuille]')) { fermerFeuille(); return; }
   const o = e.target.closest('[data-choix]');
@@ -1957,9 +3219,13 @@ $('feuille').addEventListener('click', e => {
 
 $('btn-tester').addEventListener('click', tester);
 $('btn-vider').addEventListener('click', vider);
+// Rouvrir les mesures après une réussite doit rendre « Continuer » : on refait le
+// verdict, sur la même lampe (toute retouche efface le résultat et cache ce bouton).
 $('btn-mesures').addEventListener('click', () => {
   $('btn-mesures').classList.remove('appelle');
-  if (etat.resultat) afficherBilan(etat.resultat, maquette(), false);
+  if (!etat.resultat) return;
+  const m = maquette(), mis = missionCourante();
+  afficherBilan(etat.resultat, m, !!(mis && etat.resultat.ok && mis.test(etat.resultat, m)));
 });
 $('m-plier').addEventListener('click', () => {
   const m = $('mission');
@@ -2032,24 +3298,27 @@ function toast(msg, alerte) {
   minuteurToast = setTimeout(() => t.classList.remove('visible'), 2600);
 }
 
-/* ---- Thème, partagé avec le reste du site ---- */
-const btnTheme = $('btn-theme');
-function appliquerTheme(sombre) {
-  document.body.classList.toggle('sombre', sombre);
-  btnTheme.textContent = sombre ? '☀️' : '🌙';
-  document.querySelector('meta[name=theme-color]')
-    .setAttribute('content', sombre ? '#14181C' : '#F7F5F0');
-  try { localStorage.setItem('ike-theme', sombre ? 'sombre' : 'clair'); } catch (e) {}
-  dessiner();
+/* ---- Le son ---- */
+function majBoutonSon() {
+  const b = $('btn-son');
+  b.textContent = Son.actif ? '🔊' : '🔇';
+  b.classList.toggle('muet', !Son.actif);
+  b.setAttribute('aria-pressed', Son.actif ? 'true' : 'false');
+  b.title = Son.actif ? 'Couper le son' : 'Remettre le son';
 }
-btnTheme.addEventListener('click', () => appliquerTheme(!document.body.classList.contains('sombre')));
-try {
-  const t = localStorage.getItem('ike-theme');
-  appliquerTheme(t ? t === 'sombre' : window.matchMedia('(prefers-color-scheme: dark)').matches);
-} catch (e) { appliquerTheme(false); }
 
 /* ---- Démarrage ---- */
 charger();
+Jeu.demarrer({ canvas:$('plan'), zones:$('zones'), cadre:$('cadre-scene'),
+  hud:() => [$('colonne'), document.querySelector('main')] });
+Jeu.monter(SCENE);
+majBoutonSon();
+$('btn-son').onclick = () => { Son.basculer(); majBoutonSon(); };
+// un petit clic sur chaque bouton de l'interface : on sent qu'on a appuyé
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('button');
+  if (b && !b.classList.contains('zone')) Son.clic();
+}, true);
 ovrirDepart();
 majTout();
 /* ============================================================================
@@ -2097,9 +3366,9 @@ $('ac-experimenter').addEventListener('click', () => {
    ========================================================================== */
 const VISITE = [
   { cible:'#mission', titre:'🎯 Le plan de mission', texte:"Ton but du moment et les étapes à cocher. Le chevron <b>▼</b> le replie quand tu veux de la place pour travailler." },
-  { cible:'#plan', titre:'🔦 Le plan de travail', texte:"Ta lampe se monte ici. Les emplacements vides sont en <b>pointillés</b> ; celui qu'on attend de toi <b>clignote en bleu</b>. Touche-le pour choisir la pièce." },
+  { cible:'#cadre-scene', titre:'🔦 L’établi', texte:"Ta lampe se monte ici, vue en coupe. Les emplacements vides sont en <b>pointillés</b> ; celui qu'on attend de toi <b>s'illumine</b>. Touche-le pour choisir la pièce. Quand elle s'allume, un mètre ruban mesure jusqu'où porte sa lumière." },
   { cible:'#actions', titre:'💡 Les commandes', texte:"« Tester ma lampe » allume le montage et te donne la portée, l'autonomie et la solidité." },
-  { cible:'.tete-fin', titre:'🎓 Les boutons du haut', texte:"Les missions, le lexique des mots difficiles, ce guide, et le thème clair ou sombre." },
+  { cible:'.tete-fin', titre:'🎓 Les boutons du haut', texte:"Les missions, le lexique des mots difficiles, ce guide, et le son." },
 ];
 let visiteIdx = -1, visiteEtapes = [];
 
@@ -2302,7 +3571,7 @@ function rendreAccueilQuiz() {
   $('quiz-carte').innerHTML = `
     <button class="fermer-x" data-ferme="v-quiz" aria-label="Fermer">✕</button>
     <h2>🏅 M’exercer</h2>
-    <p>Trois séries de ${PAR_SERIE} questions. Tu peux les refaire autant de fois que tu veux :
+    <p>Deux séries de ${PAR_SERIE} questions. Tu peux les refaire autant de fois que tu veux :
        c’est ton <b>meilleur</b> résultat qui compte.</p>
     <div class="qz-maitrise">
       <div class="qz-m-haut"><span>Ma maîtrise de la notion</span><b>${p} %</b></div>

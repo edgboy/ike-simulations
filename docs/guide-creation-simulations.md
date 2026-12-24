@@ -424,9 +424,14 @@ La simulation n'a rien à écrire pour ces comportements ; il faut seulement les
 
 - **Zones qui se chevauchent.** Une zone trop petite est grossie à 44 px pour le doigt, sans
   sortir de la place libre : au bord d'un panneau, son bouton peut donc rester plus petit. Quand
-  deux boutons grossis se recouvrent, un toucher ou un clic ne va pas au bouton du dessus : il va
-  à la plus petite zone dont la **forme réelle** contient le doigt, sinon à celle dont le centre
-  est le plus proche. Le clavier (Entrée, Espace) et les `el.click()` de la visite guidée visent
+  deux boutons grossis se recouvrent, un toucher ou un clic ne va pas au bouton du dessus. Le
+  moteur mesure où tombe le doigt dans chaque zone, en proportion de sa **forme réelle** (0 au
+  centre, 1 au bord). Parmi les zones dont la forme contient le doigt, une zone bien plus petite
+  que les autres l'emporte : un médaillon posé dans un bac, une dent sur une mâchoire. Entre zones
+  de taille voisine (2,5 fois au plus), c'est celle où le doigt est le plus au cœur : avant, la
+  plus petite gagnait toujours, et des testeurs obtenaient la mâchoire en touchant le crochet. Si
+  aucune forme ne contient le doigt, c'est la zone la plus proche, toujours en proportion de sa
+  taille. Le clavier (Entrée, Espace) et les `el.click()` de la visite guidée visent
   toujours le bouton lui-même. Conséquence pour les essais : `elementFromPoint` ne dit plus quelle
   zone reçoit le toucher ; il faut de vrais touchers et regarder l'effet.
 - **La rangée de boutons du bas** (`#liste-outils`). Au doigt, elle glisse de côté. À la souris,
@@ -462,20 +467,34 @@ de temps et non en moyenne image par image). La boucle dort dès
 qu'une fenêtre couvre la scène ou que l'onglet est caché. Le son n'existe pas tant qu'il est
 coupé. Les autres simulations gardent la règle du README.
 
-### Ce que les trois conversions ont appris
+### Ce que les conversions ont appris
 
 - **Le téléphone en portrait a sa propre disposition.** On y entre quand la place libre a un
   rapport largeur/hauteur inférieur à 0,95 ; on n'en sort qu'au-dessus de 1,1. Sans cet écart, un
   clavier qui s'ouvre ou une barre d'adresse qui se replie fait osciller la mise en page. La scène
-  retient la disposition qu'elle a peinte et repeint si elle change.
+  retient la disposition qu'elle a peinte et repeint si elle change. Dans la lampe de poche, la
+  décision ne se reprend que si l'écran lui-même change de taille : le bilan qui s'ouvre ne fait
+  plus basculer la lampe.
 - **Les décors débordent du cadre et s'estompent** sur les bords (`estomper`) : un écran plus
   large que prévu ne montre jamais une coupure nette.
+- **Rien ne sort de la place libre.** Retour sur la lampe de poche : l'établi filait sous les
+  panneaux et jusqu'au bord de l'écran, il « dépassait du plan ». La scène de la lampe borne
+  maintenant tout son dessin à `J.libre`, par une découpe aux coins arrondis. Elle peint son
+  établi à la largeur que la caméra montrera (`J.camCible`), avec des bouts qui s'effacent avant
+  le bord. Ses textes glissent juste assez pour rentrer dans la vue, et le mètre ruban n'apparaît
+  qu'avec la lumière, quand la caméra recule pour le montrer. Le banc d'essai dessine la scène
+  seule sur une toile transparente, sans la découpe : aucun pixel ne doit tomber hors de la place
+  libre, sur onze tailles d'écran.
 - **Pas d'emoji récent.** Ceux d'Unicode 13 et après (🪰 🫙 🪣 🪵 🪞 🪢…) s'affichent en carré
   vide sur Windows 10 et les vieux Android. Dans les listes, la scène peint elle-même ses
   **vignettes** (`imageAnimal`, `imageOutil` dans « Les outils pour manger ») ; sinon, prendre un
   emoji ancien.
 - **Le texte de la scène reste lisible à tous les zooms** :
   `lisible(base, mini) = max(base, mini / J.cam.e)` lui garde une taille minimale à l'écran.
+  Cette taille change à chaque image quand la caméra glisse : un texte qu'il faut mesurer se
+  mesure donc à la taille 100, puis à la règle de trois, sinon chaque image ajoute une entrée au
+  cache de `J.mesurer`. Une étiquette (`J.etiquette` mesure elle-même) prend sa taille sur
+  `J.camCible`, arrondie.
 - **Ce qui bouge se peint en couches.** Un crâne de mammifère tient en trois toiles : la boîte
   crânienne, la mandibule (tournée autour de son articulation), puis la face (arcade
   zygomatique, orbite, dents du haut). La mâchoire s'ouvre entre elles, sans trou ni chevauchement.

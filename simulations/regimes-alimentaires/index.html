@@ -172,6 +172,17 @@ header .sous {
 .me-ligne { display:inline-flex; align-items:baseline; gap:7px; font-size:12.5px; line-height:1.65; }
 .me-ligne .nom { color:var(--texte-doux); font-weight:600; }
 .me-ligne .val { font-family:var(--font-display); font-weight:800; font-size:15px; color:#fff; }
+/* une valeur importante porte sa couleur ; quand elle change, elle s'allume un instant */
+.me-ligne .val.cyan { color:var(--cyan); }
+.me-ligne .val.or { color:var(--or); }
+.me-ligne .val.vert { color:var(--vert); }
+.me-ligne .val.co2 { color:var(--co2); }
+.me-ligne .val.rouge { color:var(--rouge); }
+.me-ligne .val.change { animation:valChange .9s var(--ease) both; transform-origin:0 60%; }
+@keyframes valChange {
+  0% { transform:scale(1.35); text-shadow:0 0 12px currentColor, 0 0 3px currentColor; }
+  100% { transform:none; text-shadow:0 0 0 transparent, 0 0 0 transparent; }
+}
 .me-sep { flex-basis:100%; height:0; }
 .me-egalite { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; line-height:1.6; margin-right:14px; }
 .me-egalite .memb { font-family:var(--font-display); font-weight:800; }
@@ -1144,10 +1155,13 @@ function peinte(cle, boite, F, peindre) {
 
    Ce que le moteur fait seul, sans rien demander à la simulation :
    - Zones : une zone trop petite est grossie à 44 px pour le doigt, sans sortir
-     de la place libre. Quand deux zones grossies se chevauchent, le toucher va à
-     celle dont la forme réelle contient le doigt, sinon à celle dont le centre
-     est le plus proche. Le clavier et les clics par programme (visite guidée)
-     visent toujours le bouton lui-même.
+     de la place libre. Quand deux zones grossies se chevauchent, on mesure où
+     tombe le doigt dans chacune, en proportion de sa forme réelle (0 au centre,
+     1 au bord). Parmi celles dont la forme contient le doigt, une zone bien plus
+     petite que les autres l'emporte ; entre zones de taille voisine (2,5 fois au
+     plus), c'est celle où le doigt est le plus au cœur. Si aucune ne contient le
+     doigt, c'est la plus proche, toujours en proportion. Le clavier et les clics
+     par programme (visite guidée) visent toujours le bouton lui-même.
    - Rangée #liste-outils : la molette verticale la fait défiler de côté, une
      barre fine apparaît avec une souris, et des flèches ‹ › se montrent au bord
      tant qu'il reste des boutons cachés de ce côté (on peut les toucher).

@@ -21,6 +21,8 @@ v('canne à sucre + réactif des sucres à froid → négatif', M.reaction('cann
 v('canne à sucre + réactif des sucres à froid → il manque la chaleur', M.reaction('canne', 'fehling', false).manqueChaleur, true);
 v('canne à sucre + réactif des sucres à chaud → positif', M.reaction('canne', 'fehling', true).positif, true);
 v('mangue + réactif des sucres à chaud → positif', M.reaction('mangue', 'fehling', true).positif, true);
+v('riz + réactif des sucres à froid → il manque aussi la chaleur (rien ne trahit la réponse)', M.reaction('riz', 'fehling', false).manqueChaleur, true);
+v('riz + réactif des sucres à chaud → négatif, sans manque de chaleur', !M.reaction('riz', 'fehling', true).positif && !M.reaction('riz', 'fehling', true).manqueChaleur, true);
 v('plus de « sucre de canne » raffiné sur l’étal', M.ALIMENTS.sucre === undefined, true);
 v('poisson + acide nitrique → positif', M.reaction('poisson', 'nitrique', false).positif, true);
 v('igname + acide nitrique → négatif', M.reaction('igname', 'nitrique', false).positif, false);

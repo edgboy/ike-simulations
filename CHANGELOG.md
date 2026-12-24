@@ -5,6 +5,50 @@ https://github.com/edgboy/ike-simulations/releases
 
 Revenir à une version pour la consulter : `git checkout v1.5.0` (puis `git checkout main` pour revenir au présent).
 
+## v4.56.0 — 2026-12-24
+
+🔦 **La lampe de poche passe au style jeu, et le repas de la journée suit les retours d'un testeur.**
+
+### Fabrique ta lampe de poche : la lampe se monte sur l'établi
+
+C'est la première simulation de PCT au style des simulations de SVT. La lampe est peinte en
+coupe, sans aucune image dans le fichier, et l'interface flotte par-dessus en panneaux de verre.
+
+- **Couchée ou debout** : sur un écran large, la lampe est couchée sur l'établi et son faisceau
+  file au-dessus d'un mètre ruban. Sur un téléphone tenu droit, elle se tient debout sur une
+  planche, tête en haut, plus grande, et une potence tient le mètre debout à côté d'elle.
+- **Le corps change avec le boîtier** : long tube de PVC pour trois piles rondes, bambou à nœuds
+  ou tube de carton pour deux, boîte de conserve courte et large pour la pile plate.
+- **On touche un emplacement en pointillés** pour choisir la pièce ; celui qu'on attend
+  s'illumine. Chaque choix montre une image de la pièce. Toucher une pile la retourne, sa croix
+  rouge la retire.
+- **À l'essai**, l'ampoule s'allume, orange si elle manque de tension. Elle grille, avec un éclair
+  et de la fumée, si elle en reçoit trop. La caméra recule pour montrer la portée sur le mètre
+  ruban.
+- **Rien ne sort du plan** : la lampe, l'établi, le faisceau et les textes restent dans la place
+  laissée par les panneaux, sur toutes les tailles d'écran. Les bouts de l'établi s'effacent avant
+  le bord. La lampe ne bascule plus quand le bilan s'ouvre.
+- **Des sons** accompagnent les gestes ; le bouton 🔊 les coupe. Une lampe qui reste noire n'a
+  pas droit au son de la réussite.
+- **Le questionnaire de fin de mission écrit ✔️ ou ❌** devant les réponses : le verdict ne tient
+  plus à la seule couleur.
+- **Rouvrir 📊 Mesures après une mission réussie** rend le bouton « Continuer », au lieu de
+  demander ce qu'il reste à faire. « M'exercer » annonce bien deux séries de questions.
+
+### Le repas de la journée
+
+- **Mission 2 (les sucres)** : déposer la canne à sucre puis chauffer ne donnait rien. Le réactif
+  chauffe maintenant avec l'aliment qui est dans le tube, et la consigne dit de toucher
+  « 🔥 Chauffer ». Le bouton clignote tant qu'il faut chauffer, et le bilan dit quoi faire selon
+  l'aliment qui est dans le tube. Le précipité n'apparaît qu'une fois l'aliment tombé.
+- **L'étal est mélangé** : les aliments qui réagissent ne sont plus rangés en premier. L'élève
+  peut tester aussi des aliments qui ne réagissent pas, et en tirer une leçon. Au début de chaque
+  mission, l'aliment à tester est en vue.
+- **Missions 10 à 12 (le trajet des aliments)** : dans le carnet d'observation, l'organe, le
+  pourcentage transformé et le passage dans le sang ont chacun leur couleur, celle de la scène :
+  or, cyan comme la jauge, rouge comme la goutte de sang. Chaque valeur s'allume un instant quand
+  elle change.
+
 ## v4.55.0 — 2026-12-22
 
 🧪 **Les retours des testeurs : l'élève décide quand passer aux questions.**

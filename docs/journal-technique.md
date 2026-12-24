@@ -623,3 +623,75 @@ mâchoire. La règle de `zoneSous` est maintenant la suivante :
 
 Limite connue : sur un écran de 360 px, l'incisive et la canine du lion sont à moins de 30 px
 l'une de l'autre, et aucune règle ne départage un doigt posé entre les deux.
+
+## La lampe de poche au style jeu (v4.56.0)
+
+« Fabrique ta lampe de poche » est la première simulation de PCT à passer au style jeu, avec le
+moteur commun (`outils/jeu/`). Le fichier ne contient aucune image : boîtiers, piles, ampoule,
+réflecteur et établi sont peints au démarrage avec `peinture.js`.
+
+### Décision : un repère de lampe, couchée ou dressée
+
+Tout est dessiné dans le repère de la lampe : u le long de son axe, v en travers. Une seule
+fonction, `P(u, v)`, la couche (écran large) ou la dresse (téléphone en portrait), où elle est une
+fois et demie plus grande. Seuls les textes restent droits. L'orientation se décide une fois par
+taille d'écran. Avant, le bilan qui s'ouvre rognait la place libre et faisait basculer la lampe
+au moment même où l'élève regardait sa portée.
+
+### Rien ne sort du plan
+
+Retour sur la première version : des éléments dépassaient du plan. Un audit dessine la scène
+seule sur une toile transparente, sans découpe, avec la caméra posée, et compte les pixels hors de
+`J.libre`. Au départ, 10 cas sur 12 débordaient. Le premier responsable était l'établi, peint
+d'une seule pièce de -560 à 760 unités : il filait sous la colonne et jusqu'au bord de l'écran.
+
+- **Une découpe** aux coins arrondis borne tout le dessin à la place libre : c'est la garantie.
+- **L'établi est peint à la largeur que la caméra montrera** (`J.camCible`), avec des bouts qui
+  s'effacent avant le bord. Il est repeint à chaque nouveau cadrage, pas à chaque image.
+- **Le mètre ruban n'apparaît qu'avec la lumière** : pendant le montage, la caméra serre la lampe
+  et il sortait du cadre. Dressée, une potence le tient debout sur la planche.
+- **Les textes glissent juste assez pour rentrer dans la vue**, halo compris. L'étiquette du
+  boîtier est posée sur le chant de l'établi : au-dessus du corps, elle cachait l'interrupteur de
+  la boîte de conserve.
+- **L'étiquette du boîtier se règle sur la caméra visée**, zone et dessin. Sa taille dépendait du
+  zoom du moment (`lisible`) : sa zone, mesurée pendant un mouvement de caméra, restait périmée,
+  une fois 631 px de large. Et chaque image la mesurait à une taille nouvelle : 317 entrées de
+  plus dans le cache de `J.mesurer` à chaque recul de la caméra, sans fin sur un téléphone. Les
+  autres textes de la scène se mesurent à la taille 100, puis à la règle de trois : 18 mesures
+  pour toute une glissade.
+- **Le faisceau est peint point par point**, une fois par portée, à demi-finesse : plus clair sur
+  l'axe, nul au bord, éteint avant le bord de la vue. Trois trapèzes superposés faisaient des
+  marches.
+
+### La relecture
+
+- **Une seule fanfare** : `J.celebrer()` joue déjà `Son.victoire()`, la lampe la jouait deux
+  fois. Une lampe qui reste noire (portée nulle, tant la tension est faible) joue `Son.erreur()`
+  et non le carillon de la réussite. Une bonne réponse joue `Son.bien(2)` : le moteur n'a pas de
+  niveau 3.
+- **Le verdict du questionnaire s'écrit** (✔️, ❌ devant la réponse), comme dans la version
+  publiée : la couleur seule n'atteint ni un lecteur d'écran, ni un élève qui confond le rouge et
+  le vert.
+- **📊 Mesures refait le verdict.** Rouvert après une réussite, le bilan perdait « Continuer » ;
+  le défaut datait de la version publiée.
+
+## Le repas de la journée : les retours d'un testeur (v4.56.0)
+
+- **Chauffer après avoir déposé l'aliment.** Le réactif des sucres ne réagit qu'à chaud. Déposer
+  la canne à sucre puis chauffer ne faisait rien : l'essai à froid restait figé. `basculerChauffe`
+  refait à chaud chaque essai resté « il faut chauffer », et le tube change de couleur sous les
+  yeux de l'élève. Le précipité d'un essai précédent est retiré quand un nouvel aliment tombe dans
+  le tube, et le nouveau n'apparaît qu'une fois l'aliment tombé.
+- **La consigne suit ce qui est dans le tube.** L'étape « à froid » ne se coche qu'avec la canne
+  à sucre ; le bouton « Chauffer » ne clignote que s'il reste à chauffer (une étape peut avoir une
+  cible calculée, lue partout par `cibleDe`) ; le bilan sans résultat positif dit quoi faire selon
+  l'aliment testé et l'état du réactif.
+- **L'aliment attendu est en vue au départ** : l'étal mélangé pouvait le cacher hors de l'écran.
+  Les premières étapes des missions 2, 3 et 5 portent un `voir`, et l'étal est rangé avant que la
+  mission ne s'affiche.
+- **L'étal est mélangé** à chaque mission (Fisher-Yates), sans commencer par l'aliment écrit en
+  premier. L'ordre écrit plaçait les aliments qui réagissent en tête.
+- **Le carnet d'observation** : une valeur importante porte une couleur, celle de la scène, et
+  s'allume un instant quand elle change. Le carnet est refait à chaque geste ; une valeur qui
+  vient de changer reprend son éclat là où il en était, par un `animation-delay` négatif. Le
+  thème commun gagne les classes `.val.cyan`, `.or`, `.vert`, `.co2`, `.rouge` et `.val.change`.

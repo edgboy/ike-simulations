@@ -160,6 +160,17 @@ header .sous {
 .me-ligne { display:inline-flex; align-items:baseline; gap:7px; font-size:12.5px; line-height:1.65; }
 .me-ligne .nom { color:var(--texte-doux); font-weight:600; }
 .me-ligne .val { font-family:var(--font-display); font-weight:800; font-size:15px; color:#fff; }
+/* une valeur importante porte sa couleur ; quand elle change, elle s'allume un instant */
+.me-ligne .val.cyan { color:var(--cyan); }
+.me-ligne .val.or { color:var(--or); }
+.me-ligne .val.vert { color:var(--vert); }
+.me-ligne .val.co2 { color:var(--co2); }
+.me-ligne .val.rouge { color:var(--rouge); }
+.me-ligne .val.change { animation:valChange .9s var(--ease) both; transform-origin:0 60%; }
+@keyframes valChange {
+  0% { transform:scale(1.35); text-shadow:0 0 12px currentColor, 0 0 3px currentColor; }
+  100% { transform:none; text-shadow:0 0 0 transparent, 0 0 0 transparent; }
+}
 .me-sep { flex-basis:100%; height:0; }
 .me-egalite { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; line-height:1.6; margin-right:14px; }
 .me-egalite .memb { font-family:var(--font-display); font-weight:800; }
