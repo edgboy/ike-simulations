@@ -5,6 +5,107 @@ https://github.com/edgboy/ike-simulations/releases
 
 Revenir à une version pour la consulter : `git checkout v1.5.0` (puis `git checkout main` pour revenir au présent).
 
+## v4.58.0 — 2026-12-24
+
+🔥 **« Combustions vives » passe au style jeu avec un modèle corrigé, la lampe de poche retrouve sa
+taille sur les petits téléphones, et une erreur dans une scène ne fige plus l'écran.**
+
+### Combustions vives : la paillasse peinte
+
+- **La scène est peinte**, comme celles de SVT et de la lampe : une paillasse d'ardoise, une
+  bougie qui raccourcit en brûlant, une flamme qui vit et faiblit quand l'air manque, une cloche
+  qui se lit comme du verre, la buée qui s'y dépose, une étagère de quatre cloches (1, 2, 3 et
+  4 L), un flacon d'eau de chaux, un pot de sulfate de cuivre.
+- **Un analyseur à deux jauges** : dioxygène et dioxyde de carbone, nommés en toutes lettres,
+  avec un trait vers 15 %. Il dit s'il mesure « l'air de la pièce » ou « l'air sous la cloche ».
+- **Le carnet d'observation** remplace le panneau du triangle du feu et le compteur
+  d'« unités » : flamme, dioxygène, dioxyde de carbone, chrono, temps notés pour chaque cloche.
+- **Aucune question ne s'ouvre seule** : l'élève touche « ✅ Terminer l'expérience → questions »
+  quand il a fini de regarder. Le coup de pouce automatique devient un bouton 💡 qui clignote
+  après 45 s.
+
+### Combustions vives : ce que la paillasse enseigne maintenant
+
+- **La flamme s'éteint vers 15 % de dioxygène, pas à zéro.** Il en reste, mais plus assez.
+  L'ancien bilan disait que « rien ne disparaît » : la cire et une partie du dioxygène
+  disparaissent, le dioxyde de carbone et l'eau apparaissent, comme l'écrit le guide.
+- **Le temps de flamme suit la taille de la cloche** : 8, 16, 24 et 32 s pour 1, 2, 3 et 4 L. Le
+  chrono ne compte que sous la cloche. On n'allume pas sous la cloche, on ne change pas une
+  cloche posée, et lever la cloche renouvelle l'air.
+- **Chaque réactif a son témoin, et le témoin est une étape.** L'eau de chaux reste limpide dans
+  l'air de la pièce, puis devient blanche après la flamme (mission 5). Le sulfate de cuivre reste
+  blanc sur une cloche sèche, puis bleuit sur la buée (mission 6).
+- **La paillasse est neuve à chaque mission.** Retour d'un testeur : la mission 6 était validée
+  presque tout de suite. La buée laissée par la mission 5 suffisait à la gagner.
+- **Mission 4, « Reste-t-il du dioxygène ? »** : l'élève lit lui-même la jauge à l'extinction. Le
+  titre ne donne plus la réponse avant l'expérience.
+- **Mission 7 est un tri au doigt** : quatre étiquettes à ranger dans « ce qui disparaît » et
+  « ce qui apparaît ». Le mélange change à chaque départ, et chaque erreur est expliquée.
+- **Missions 8 et 9** : le souffle pousse la flamme loin de la mèche et la refroidit, il n'enlève
+  pas l'air. Et « jamais d'eau sur du pétrole en feu » : on étouffe la flamme.
+- **Mission 10, le défi** : 28 s de flamme, que seule la cloche de 4 L permet. L'indice ne donne
+  plus la réponse.
+- **Les questions ne se devinent plus à leur forme.** La bonne réponse était la plus longue dans
+  30 questions sur 43 : elle ne l'est plus que dans 13. Les sept pièges du quiz se répondaient
+  tous par « Non » : trois se répondent maintenant par « Oui ». Le mot « corps » entre au lexique.
+
+### Combustions vives : ce que la relecture a corrigé avant la publication
+
+- **Un relevé faux pouvait gagner la mission 4.** Après l'extinction, lever puis reposer la cloche
+  faisait noter « La flamme s'est éteinte à 21 % de dioxygène ». Lever la cloche efface
+  maintenant la cause de l'extinction : le relevé est refusé.
+- **Changer de mission pendant une animation figeait la scène**, jusqu'au rechargement de la
+  page : il suffisait de toucher « Terminer » pendant que l'allumette volait encore. Une
+  animation ne survit plus au changement de mission.
+- **Deux titres s'écrivaient l'un sur l'autre** quand l'observation terminait la mission : « La
+  flamme s'éteint » sous « Mission réussie ! ». La réussite attend son tour.
+- **En paysage sur téléphone**, le bouton de la carte de passage passait sous l'écran après une
+  réponse fausse. Il reste dans l'écran.
+
+### La lampe de poche sur les petits téléphones
+
+- **Sur un téléphone de 360 × 640**, le plan de mission ouvert ne laissait qu'une bande de 94 px
+  à la scène : la lampe y tenait à 14 % de sa taille. Le plan reste maintenant replié au départ
+  quand il laisserait moins de 300 px à la scène : la lampe remonte à 54 %. Sur un téléphone
+  ordinaire, en mission 6, elle passe de 34 % à 85 %.
+- **L'orientation de la lampe** (couchée ou dressée) suit la forme de l'écran, plus la place
+  libre : elle ne bascule plus quand un panneau s'ouvre.
+
+### Le moteur commun : une erreur ne fige plus l'écran
+
+- Une erreur dans une scène (une animation, un dessin) arrêtait la boucle du jeu pour de bon, dans
+  les cinq simulations au style jeu : écran figé jusqu'au rechargement. La boucle continue
+  maintenant, l'animation fautive est retirée, et l'erreur reste visible dans la console.
+  Vingt pannes provoquées sur les cinq simulations : aucune ne fige plus le jeu.
+
+### Limites connues
+
+- **Sur un très petit téléphone (320 × 568)**, l'analyseur reste difficile à lire (de 6 à 11 px),
+  et la paillasse devient une bande étroite quand le plan de mission est ouvert. À partir de
+  360 × 640, tout se lit et se touche.
+- **Sur un petit téléphone couché (568 × 320)**, les dernières lignes du carnet passent sous
+  l'écran : la colonne défile.
+- **Pendant la lecture du bilan du tri** (mission 7), sur téléphone, le bilan recouvre les bacs :
+  « Je corrige » les rend.
+- **En paysage sur téléphone**, les boutons du bas font 40 px de haut au lieu de 44, dans toutes
+  les simulations au style jeu : à reprendre dans le thème commun.
+- **« La flamme de la bougie »** dit encore que la flamme s'éteint « une fois ce gaz épuisé » :
+  à accorder avec « vers 15 % de dioxygène ».
+
+### Vérifié
+
+- Tests du modèle des combustions : 285 vérifications, 0 échec (141 avant la relecture).
+- Les dix missions jouées au doigt, de l'accueil à la paillasse libre, sur téléphone, téléphone
+  couché, petit téléphone et ordinateur : dix sur dix partout, 22 réponses de questionnaire,
+  aucune erreur.
+- Rien ne sort du plan : 638 cas dessinés sans découpe sur onze formats d'écran ; un seul laisse
+  6 pixels d'un halo sous la découpe (mission 6, écran de 1024 × 600), invisibles à l'écran.
+- Les bancs des relecteurs, rejoués après correction : relevé à 21 % refusé, scène vivante après
+  un changement de mission en pleine animation, 22 ordres de tri sur 24.
+- Vingt pannes provoquées dans les cinq simulations au style jeu : le temps du jeu continue.
+- Poids : « Combustions vives » passe de 232 à 359 Ko (limite : 500). Les dix-neuf fichiers
+  téléchargeables, ouverts seuls sur téléphone et sur ordinateur : aucune erreur, aucune requête
+  vers l'extérieur. 5,7 Mo au total ; l'archive fait 2,7 Mo.
 ## v4.57.0 — 2026-12-24
 
 📷 **Le repas de la journée montre la maladie en photo, l'atelier des outils pour manger laisse

@@ -414,3 +414,25 @@ Les retours sur les simulations de SVT passées au style jeu. Le détail techniq
 | Mission 9 : les animaux ne sont pas mélangés, il suffit de les ranger dans l'ordre | Ordre tiré au hasard à chaque départ et à « Tout ressortir », lion jamais premier, pas trois du même régime à la suite |
 | Mission 11 : toucher le régime mène droit au bon outil ; l'enfant doit pouvoir se tromper | Atelier refait : l'animal est décrit par ce qu'il mange, l'élève pioche dans un tiroir mélangé et essaie ; l'essai raté explique ce qui gêne et ce qui manque |
 | Des animations légères des mâchoires et des outils en action, fournies par l'équipe | **En attente des clips.** Fiche technique pour l'équipe : `docs/animations-outils-pour-manger.md`. Au plus trois ou quatre clips tiennent dans 500 Ko : le choix du plafond revient à l'équipe |
+
+## Les retours sur la PCT de 6ᵉ (décembre 2026)
+
+Les retours sur les simulations de PCT, traités pendant leur passage au style jeu. Le détail
+technique est dans `docs/journal-technique.md`.
+
+### Fabrique ta lampe de poche — traité de v4.55.0 à v4.58.0
+
+| Constat | Traitement |
+|---|---|
+| Mission 6 : la consigne dit « tout doit être au vert », alors que les mesures s'affichent en bleu | Une jauge qui atteint ce que Jean demande passe au vert avec une coche ; sinon elle passe à l'orange (v4.55.0) |
+| Des éléments dépassent ou sortent du plan | Tout le dessin est borné à la place libre ; audit sur onze formats d'écran (v4.56.0) |
+| Sur un petit téléphone, la lampe est minuscule | Le plan de mission reste replié s'il laisse moins de 300 px à la scène : la lampe passe de 14 % à 54 % de sa taille sur 360 × 640 (v4.58.0) |
+
+### Combustions vives — traité en v4.55.0 et v4.58.0
+
+| Constat | Traitement |
+|---|---|
+| Les questions apparaissent trop vite après la validation ; proposition d'un bouton « Terminer l'expérience » | Plus aucune question ne s'ouvre seule : bouton « ✅ Terminer l'expérience → questions » dans toutes les simulations (v4.55.0) |
+| Mission 6 : validée presque tout de suite, sans laisser le temps de faire l'expérience | La cause était ailleurs : la paillasse gardait l'état de la mission 5, et la buée déjà là validait la mission 6. La paillasse est neuve à chaque mission ; la mission 6 a ses gestes à elle : le témoin, la buée, le sulfate de cuivre (v4.58.0) |
+| La mention « CO₂ produit » est trop discrète | Le compteur d'« unités » a disparu. Le dioxyde de carbone a sa jauge, son nom en toutes lettres et sa ligne dans le carnet d'observation (v4.58.0) |
+| Retour plus ancien (v4.16.0) : un test d'identification se fait avec des objets, pas avec des boutons | Le flacon d'eau de chaux et le pot de sulfate de cuivre sont des objets de la paillasse, qu'on touche pour verser ou saupoudrer ; le bilan de la mission 7 est un tri d'étiquettes au doigt (v4.58.0) |

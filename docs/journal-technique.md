@@ -820,3 +820,104 @@ plus lent ; le banc attend maintenant 900 ms.
 publiée de « Tous respirent », dans un navigateur privé de `roundRect`, s'arrête sur
 « g2.roundRect is not a function ». Le bloc commun trace maintenant l'arrondi lui-même quand la
 méthode manque (`rectRond`, quatre `arcTo`) ; même essai, aucune erreur, la maquette se peint.
+
+## Combustions vives au style jeu (v4.58.0)
+
+« Combustions vives » est la deuxième simulation de PCT au style jeu. La scène est peinte au
+démarrage avec `peinture.js` : paillasse, bougie, cloche, étagère, flacon d'eau de chaux, pot de
+sulfate de cuivre, analyseur à deux jauges. Le modèle tient entre `/*__DEBUT MODELE__*/` et
+`/*__FIN MODELE__*/` ; `test-modele.js` le rejoue sans navigateur.
+
+### Décision : le modèle ne dit que ce que la paillasse montre
+
+L'ancienne version comptait des « unités » de dioxygène, et son bilan disait que « rien ne
+disparaît ». Le guide de 6ᵉ fait observer : des corps disparaissent, d'autres apparaissent. Le
+modèle suit ce qu'un élève verrait sur la paillasse :
+
+- la flamme s'éteint **vers 15 % de dioxygène**, pas à zéro ; le dioxyde de carbone vaut
+  0,7 fois le dioxygène consommé, soit environ 4 % à l'extinction ;
+- 8 s de flamme par litre d'air : 8, 16, 24 et 32 s pour les quatre cloches ; le défi de 28 s ne
+  se gagne qu'avec la cloche de 4 L ;
+- le chrono ne compte que sous la cloche ; on n'allume pas sous la cloche ; on ne change pas une
+  cloche posée ;
+- la paillasse est neuve à chaque mission. C'était la cause du retour des testeurs sur la
+  mission 6 : la buée laissée par la mission 5 validait ses étapes dès l'ouverture ;
+- chaque réactif a son **témoin**, et le témoin est une étape : l'eau de chaux reste limpide
+  dans l'air de la pièce, le sulfate de cuivre reste blanc sur une cloche sèche.
+
+### Lever la cloche efface la cause de l'extinction
+
+Constat de relecture, bloquant. Après l'extinction, l'élève levait la cloche, puis la reposait
+sur la bougie éteinte : l'air était neuf, la jauge clignotait comme cible, et le carnet notait
+« La flamme s'est éteinte à 21 % de dioxygène ». La mission 4 était gagnée sur le contraire de
+ce qu'elle enseigne. Le modèle gardait `cause = 'air'` après la levée. Lever la cloche renouvelle
+maintenant l'air **et** remet la cause à zéro : le relevé est refusé, le carnet écrit « éteinte »
+et le triangle du feu montre ce qui manque vraiment pour rallumer, la chaleur.
+
+### Une animation ne survit pas au changement de mission
+
+Le moteur met les animations en pause sous une fenêtre et les reprend ensuite. Une allumette
+encore en vol quand l'élève touchait « Terminer » reprenait donc dans la mission suivante, sur
+une paillasse remise à zéro : erreur JavaScript, boucle arrêtée, écran figé jusqu'au
+rechargement. Même cause, autre effet : une cloche dessinée posée quand le modèle la disait
+levée, et une flamme qui brûlait sans fin sous ce verre.
+
+- **Dans la simulation** : `recaler` augmente un compteur de génération. Chaque animation garde
+  le sien et abandonne, étape et fin, s'il a changé.
+- **Dans le moteur** (`outils/jeu/moteur.js`) : une erreur levée par une scène n'arrête plus la
+  boucle. L'animation fautive est retirée ; une image en panne referme ce que le dessin a laissé
+  ouvert ; l'erreur est relancée à part, pour rester visible dans la console et dans les bancs.
+  Après soixante images en panne de suite, la boucle s'arrête, comme avant, et repart à la
+  prochaine fenêtre fermée. Essai sur les cinq simulations au style jeu (animation, fin
+  d'animation, dessin, mise à jour en panne) : avant, la première erreur figeait le temps du
+  jeu ; après, il continue dans les vingt cas.
+
+### Le tri qu'on ne devine pas
+
+Mission 7 : quatre étiquettes à ranger dans « ce qui disparaît » et « ce qui apparaît ». La
+première règle de mélange interdisait l'ordre de la réponse ligne par ligne et colonne par
+colonne. Il ne restait que 8 ordres sur 24, toujours en diagonale : savoir où va la cire donnait
+les trois autres. Tout ordre est maintenant permis, sauf celui de la réponse et son miroir.
+
+### Des questions qu'on ne devine pas à leur forme
+
+La relecture a compté : dans 30 questions sur 43, la bonne réponse était la plus longue, souvent
+deux à trois fois plus que les autres, et les sept pièges du quiz se répondaient tous par
+« Non ». Les mauvaises réponses portent maintenant une fausse raison, tirée d'une idée fausse
+d'élève. Après correction, la bonne réponse n'est la plus
+longue que dans 13 questions sur 43, et trois pièges sur sept se répondent par « Oui ».
+
+### Deux titres au même endroit
+
+Quand l'évènement observé terminait la mission, « La flamme s'éteint » et « Mission réussie ! »
+partaient au même instant, au même point : illisibles pendant une seconde et demie, et c'est
+l'observation qui était cachée. Les titres passent maintenant par une file (`annoncer`,
+`majTitres`) : la réussite attend la fin du titre de l'observation, et sa fanfare part avec
+elle. Sur écran large, l'analyseur est accroché en haut à droite : le titre se centre à sa
+gauche (`bandeTitre`), au lieu de s'écrire dessus.
+
+### Le temps borné
+
+La construction a pris deux heures, les trois relectures une heure et demie : 31 constats, dont
+deux bloquants. Le correcteur a reçu une échéance et a été arrêté à l'heure dite, bloquants et
+importants corrigés. La dernière vérification a été faite à la main, sur le fichier final. Ce
+qui reste est écrit dans le CHANGELOG, sous « Limites connues » : le très petit téléphone
+(320 × 568), les boutons de 40 px en paysage (thème commun), et l'accord à trouver avec « La
+flamme de la bougie ». Une relecture trouve toujours un défaut de plus : sans échéance, la
+version ne sort pas.
+
+### Au banc
+
+- `node simulations/combustions/test-modele.js` : 285 vérifications, 0 échec. Le test couvre
+  aussi les missions (la cible mène toujours au bout, les départs ratés désignent un geste qui
+  peut réussir) et la progression sauvegardée.
+- Les dix missions au doigt, de l'accueil à la paillasse libre, sur 390 × 844, 844 × 390,
+  360 × 640 et 1366 × 768 : dix sur dix, 22 réponses de questionnaire, aucune erreur. Même
+  parcours sur le fichier téléchargeable.
+- Audit sans découpe, onze formats, 638 cas : aucun pixel hors de la place libre, sauf 6 pixels
+  d'un halo en mission 6 sur un écran de 1024 × 600, cachés par la découpe. Douze autres cas
+  signalent des zones sous le bilan du tri, ouvert par-dessus la scène sur petit écran ; cinq, le
+  plan de mission ouvert de force sur 320 × 568.
+- Bancs des relecteurs rejoués : relevé à 21 % refusé ; boucle vivante après un changement de
+  mission en pleine animation ; 22 ordres de tri sur 24, six motifs de bacs.
+- Poids du fichier téléchargeable : 359 Ko (232 avant), sous les 500 Ko.

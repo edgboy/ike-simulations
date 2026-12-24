@@ -1190,13 +1190,20 @@ lin: k => k,
 J.animer = (duree, maj, courbe = J.ease.sortie, fin) => {
 animations.push({ t: 0, duree, maj, courbe, fin });
 };
+const signaler = e => setTimeout(() => { throw e; }, 0);
 function majAnimations(dt) {
 for (let i = animations.length - 1; i >= 0; i--) {
 const a = animations[i];
 a.t += dt;
 const k = Math.min(1, a.t / a.duree);
+try {
 a.maj(a.courbe(k));
 if (k >= 1) { animations.splice(i, 1); a.fin && a.fin(); }
+} catch (e) {
+const j = animations.indexOf(a);
+if (j >= 0) animations.splice(j, 1);
+signaler(e);
+}
 }
 }
 J.piece = (px = 0, py = 0) => ({ px, py, x: px, y: py, sx: 1, sy: 1, rot: 0 });
@@ -1569,10 +1576,18 @@ verifie++;
 }
 }
 const couverte = () => document.hidden || !!document.querySelector('.voile.visible');
+let pannes = 0;
 function boucle(ts) {
 const brut = dernier ? (ts - dernier) / 1000 : 1 / 60;
 dernier = ts;
-if (brut > 0) etape(Math.min(0.05, brut), Math.min(0.25, brut), brut);
+if (brut > 0) {
+try { etape(Math.min(0.05, brut), Math.min(0.25, brut), brut); pannes = 0; }
+catch (e) {
+for (let i = 0; i < 64; i++) J.g.restore();
+if (pannes < 3) signaler(e);
+if (++pannes >= 60) { pannes = 0; tourne = false; dernier = 0; Son.souffle('rien', 0); return; }
+}
+}
 if (couverte()) { tourne = false; dernier = 0; Son.souffle('rien', 0); return; }
 requestAnimationFrame(boucle);
 }
@@ -2358,18 +2373,17 @@ const SCENE = (() => {
   const P = (u, v) => S.vertical ? { x:v, y:-u } : { x:u, y:v };
   const R = (u0, v0, u1, v1) => S.vertical ? { x:v0, y:-u1, w:v1 - v0, h:u1 - u0 } : { x:u0, y:v0, w:u1 - u0, h:v1 - v0 };
   const eclaire = () => !!(etat.teste && etat.resultat && etat.resultat.ok && etat.resultat.portee > 0);
-  // Couchée ou dressée, selon la forme de la place libre. La décision ne se reprend
-  // que si l'écran lui-même change (on tourne le téléphone, on agrandit la
-  // fenêtre) : un panneau qui s'ouvre, le bilan surtout, ne fait pas basculer la
-  // lampe. Un écart entre les deux seuils évite qu'elle bascule sans cesse sur un
-  // écran presque carré.
+  // Couchée sur un écran large, debout sur un écran tenu droit : c'est la forme
+  // de l'écran qui décide, pas celle de la place libre. Celle-ci change dès qu'un
+  // panneau s'ouvre (le bilan surtout), et sa première mesure tombait sous
+  // l'écran d'accueil : la lampe était debout à la première visite, couchée aux
+  // suivantes sur le même téléphone. Un écart entre les deux seuils évite qu'elle
+  // bascule sans cesse sur un écran presque carré.
   let fenetre = '';
   function choisirOrientation() {
-    const L = J.libre;
-    if (!L) return;
     const f = innerWidth + 'x' + innerHeight;
     if (f === fenetre) return;
-    const r = L.w / Math.max(1, L.h), premiere = !fenetre;
+    const r = innerWidth / Math.max(1, innerHeight), premiere = !fenetre;
     fenetre = f;
     if (premiere) S.vertical = r < 1.02;
     else if (!S.vertical && r < .95) S.vertical = true;
@@ -2857,9 +2871,21 @@ const placePourLePlan = () => window.innerHeight >= 500;
 
 // Ouvre le plan — mais seulement s'il reste de la place pour la scène.
 function ouvrirLePlan() {
-  const ok = placePourLePlan();
+  let ok = placePourLePlan();
   $('mission').classList.toggle('ouvert', ok);
+  if (ok && !resteDeLaPlace()) { ok = false; $('mission').classList.remove('ouvert'); }
   $('m-plier').setAttribute('aria-expanded', ok ? 'true' : 'false');
+}
+
+/* Téléphone tenu droit : le plan s'empile au-dessus de la scène. Sur un petit
+   écran (360 × 640), ouvert avec toutes ses étapes et l'astuce, il ne laissait
+   à la lampe qu'une bande de 94 px de haut, jusqu'au premier geste ; sur un
+   téléphone ordinaire, 234 px à la dernière mission. Sous 300 px de scène, il
+   reste replié : l'étape en cours se lit toujours, le chevron ▼ ouvre le reste. */
+function resteDeLaPlace() {
+  const c = $('colonne').getBoundingClientRect(), a = $('actions').getBoundingClientRect();
+  if (c.width < innerWidth * .8) return true;          // le plan est à côté de la scène
+  return a.top - c.bottom >= 300;
 }
 
 // À chaque changement de taille : si la place a disparu, le plan se replie.

@@ -487,8 +487,14 @@ coupé. Les autres simulations gardent la règle du README.
   la place libre : la disposition ne bouge pas tant qu'un bilan ou une fenêtre couvre la scène
   (`choixDisposition` dans « Les outils pour manger »). Mais ne figez pas le choix à la première
   mesure : elle tombe avant que le carnet ne s'affiche, et un petit téléphone (360 × 640) se
-  croyait alors en portrait dans une place en réalité large. La lampe de poche fige encore son
-  choix jusqu'au prochain changement de taille de l'écran.
+  croyait alors en portrait dans une place en réalité large. La lampe de poche, elle, suit la
+  forme de l'écran lui-même (debout s'il est tenu droit) : la place libre qui change ne la fait
+  jamais basculer, et elle se tient de la même façon à chaque visite.
+- **Le plan de mission ne doit pas écraser la scène.** Sur un téléphone tenu droit, il s'empile
+  au-dessus d'elle. Ouvert avec toutes ses étapes, il ne laissait à la lampe qu'une bande de
+  94 px sur un écran de 360 × 640. Il ne s'ouvre donc au début d'une mission que s'il reste au
+  moins 300 px de scène (`resteDeLaPlace` dans la lampe) ; sinon il reste replié, l'étape en
+  cours visible. Les simulations de SVT le replient d'office sur téléphone.
 - **Les décors débordent du cadre et s'estompent** sur les bords (`estomper`) : un écran plus
   large que prévu ne montre jamais une coupure nette.
 - **Rien ne sort de la place libre.** Retour sur la lampe de poche : l'établi filait sous les
@@ -533,6 +539,33 @@ coupé. Les autres simulations gardent la règle du README.
 - **Le script des scènes s'exécute avant le script principal.** Une scène ne lit les tables du
   modèle (`ANIMAUX`, `COMMANDES`) qu'au moment de peindre ou de répondre, jamais à sa création :
   à ce moment-là, elles n'existent pas encore.
+- **Une animation ne survit pas à une remise à zéro.** Le moteur met les animations en pause
+  sous une fenêtre, puis les reprend. Dans « Combustions vives », l'allumette encore en vol quand
+  l'élève touchait « Terminer » reprenait dans la mission suivante, sur une paillasse neuve :
+  erreur, puis écran figé jusqu'au rechargement. La scène tient donc un compteur de génération,
+  augmenté à chaque remise à zéro (`recaler`). Chaque animation garde le sien et abandonne, étape
+  et fin, s'il a changé. Le moteur, lui, ne s'arrête plus sur une erreur de scène : il retire
+  l'animation fautive et relance l'erreur à part, pour qu'elle reste visible dans la console.
+- **Une explication s'efface avec sa cause.** « Éteinte : plus assez de dioxygène » restait
+  affiché après la levée de la cloche, à côté d'une jauge revenue à 21 %. L'élève pouvait même
+  faire noter « éteinte à 21 % de dioxygène » et gagner la mission. Quand un geste change le
+  monde (lever la cloche renouvelle l'air), il efface aussi ce qui n'est plus vrai.
+- **Un réactif a son témoin, et le témoin est une étape.** L'eau de chaux reste limpide dans
+  l'air de la pièce avant de se troubler après la flamme. Le sulfate de cuivre reste blanc sur
+  une cloche sèche avant de bleuir sur la buée. Sans témoin, l'élève ne peut pas dire ce que la
+  flamme a changé.
+- **Un mélange se compte.** Interdire « l'ordre de la réponse » ligne par ligne et colonne par
+  colonne ne laissait que 8 ordres sur 24 au tri des combustions, toujours en diagonale : savoir
+  où va une étiquette donnait les trois autres. Le test du modèle tire des milliers de mélanges
+  et compte les motifs : tous doivent sortir.
+- **Une question ne se devine pas à sa forme.** À compter avant de publier : la bonne réponse
+  est-elle la plus longue ? Les pièges se répondent-ils tous par « Non » ? Dans les combustions,
+  30 bonnes réponses sur 43 étaient les plus longues, et les sept pièges étaient des « Non ».
+  Une mauvaise réponse porte une fausse raison, à peu près de la même longueur que la bonne,
+  tirée d'une idée fausse d'élève.
+- **Deux annonces ne partent pas ensemble.** Quand l'évènement observé termine la mission, son
+  titre (« La flamme s'éteint ») et « Mission réussie ! » s'écrivaient l'un sur l'autre, et c'est
+  l'observation qui était cachée. La réussite attend que le titre de l'observation soit passé.
 - **Étoiles** : chaque mission en rapporte `max(1, 3 − indice vu − quiz raté)`. Elles sont
   gardées dans `etat.etoiles` et montrées dans la liste des missions.
 

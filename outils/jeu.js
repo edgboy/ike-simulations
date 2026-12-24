@@ -28,6 +28,7 @@ const SIMULATIONS = {
   alimentation: ['peinture', 'anatomie', 'moteur'],
   'regimes-alimentaires': ['peinture', 'moteur'],
   'lampe-de-poche': ['peinture', 'moteur'],
+  combustions: ['peinture', 'moteur'],
 };
 
 const CSS_DEBUT = '/* ▼ THÈME JEU — bloc commun posé par outils/jeu.js, ne pas le modifier ici */';

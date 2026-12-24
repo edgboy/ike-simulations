@@ -171,13 +171,24 @@ const Jeu = (() => {
   J.animer = (duree, maj, courbe = J.ease.sortie, fin) => {
     animations.push({ t: 0, duree, maj, courbe, fin });
   };
+  /* Une panne dans une scène (animation, mise à jour, dessin) ne fige pas le jeu.
+     L'erreur est relancée à part : elle reste visible dans la console et dans les
+     bancs d'essai, et la boucle continue. */
+  const signaler = e => setTimeout(() => { throw e; }, 0);
   function majAnimations(dt) {
     for (let i = animations.length - 1; i >= 0; i--) {
       const a = animations[i];
       a.t += dt;
       const k = Math.min(1, a.t / a.duree);
-      a.maj(a.courbe(k));
-      if (k >= 1) { animations.splice(i, 1); a.fin && a.fin(); }
+      try {
+        a.maj(a.courbe(k));
+        if (k >= 1) { animations.splice(i, 1); a.fin && a.fin(); }
+      } catch (e) {
+        // l'animation en panne est retirée : elle lèverait la même erreur à chaque image
+        const j = animations.indexOf(a);
+        if (j >= 0) animations.splice(j, 1);
+        signaler(e);
+      }
     }
   }
 
@@ -597,10 +608,21 @@ const Jeu = (() => {
 
   /* ---- La boucle : elle dort sous une fenêtre plein écran ou onglet caché ---- */
   const couverte = () => document.hidden || !!document.querySelector('.voile.visible');
+  let pannes = 0;
   function boucle(ts) {
     const brut = dernier ? (ts - dernier) / 1000 : 1 / 60;
     dernier = ts;
-    if (brut > 0) etape(Math.min(0.05, brut), Math.min(0.25, brut), brut);
+    if (brut > 0) {
+      try { etape(Math.min(0.05, brut), Math.min(0.25, brut), brut); pannes = 0; }
+      catch (e) {
+        // une image en panne : on referme ce que le dessin a laissé ouvert (découpe,
+        // repère) et on continue. Soixante de suite : la boucle s'arrête, et repart
+        // à la prochaine fenêtre fermée.
+        for (let i = 0; i < 64; i++) J.g.restore();
+        if (pannes < 3) signaler(e);
+        if (++pannes >= 60) { pannes = 0; tourne = false; dernier = 0; Son.souffle('rien', 0); return; }
+      }
+    }
     if (couverte()) { tourne = false; dernier = 0; Son.souffle('rien', 0); return; }
     requestAnimationFrame(boucle);
   }
