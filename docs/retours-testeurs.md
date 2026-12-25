@@ -94,7 +94,7 @@ commun à plusieurs simulations, puis le travail de dessin simulation par simula
 | A3 | Pollution : le tuyau relevé du moulin doit se voir | Plus grave que l'affichage : la mission 3 **raconte** que Faton a relevé son tuyau, mais `etat.actions.tuyau` est faux et le panneau Agir est en lecture seule jusqu'à la mission 5. Le tuyau est donc bas — au dessin **et dans le calcul des mesures** — pendant toute la mission qui parle de lui |
 | A4 | Pollution, dernière mission : l'astuce « appuie sur Vérifier » est cachée par le repli du plan | Le repli masque toute étape sans `a-montrer`, l'astuce comprise. Rien ne distingue cette mission, où l'action ne se fait pas sur le plan de travail |
 | A5 | « Trouve la bonne pile » est identique à « Fabrique ta lampe de poche » | Exact : le chantier n'a jamais commencé. Le catalogue affiche pourtant **deux cartes qui ouvrent le même fichier** (`dos: 'lampe-de-poche'` pour les deux) |
-| A6 | Flamme de la bougie : sur mobile, déplacer les instruments est très peu fluide | À instrumenter |
+| A6 | Flamme de la bougie : sur mobile, déplacer les instruments est très peu fluide | Lu dans le code : toute la scène SVG était refaite à chaque image, et `getScreenCTM` rappelé à chaque mouvement du doigt. **Non reproduit au navigateur de test** : l'ancienne version y tient 60 images par seconde, processeur ralenti 4 fois. La simulation est réécrite au style jeu en v4.60.0 (canvas du moteur commun, 0,6 ms de dessin par image) ; **à vérifier sur le téléphone du testeur** |
 
 **Audit mené (v4.21.0)** : les neuf simulations passées en revue. Un seul autre cas — « allume et
 laisse la marmite noircir », que le nettoyage effaçait —, corrigé de la même façon. Partout ailleurs

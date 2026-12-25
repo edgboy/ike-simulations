@@ -30,6 +30,7 @@ const SIMULATIONS = {
   'lampe-de-poche': ['peinture', 'moteur'],
   combustions: ['peinture', 'moteur'],
   optique: ['peinture', 'moteur'],
+  'flamme-bougie': ['peinture', 'moteur'],
 };
 
 const CSS_DEBUT = '/* ▼ THÈME JEU — bloc commun posé par outils/jeu.js, ne pas le modifier ici */';

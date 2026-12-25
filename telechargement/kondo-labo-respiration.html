@@ -47,8 +47,8 @@ b { font-weight:700; }
 button { font-family:inherit; }
 ::-webkit-scrollbar { width:8px; height:8px; }
 ::-webkit-scrollbar-thumb { background:rgba(120,225,255,.25); border-radius:8px; }
-#plan { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:0; touch-action:none; }
-#zones { position:fixed; inset:0; z-index:2; pointer-events:none; }
+#plan { position:fixed; top:0; right:0; bottom:0; left:0; inset:0; width:100%; height:100%; display:block; z-index:0; touch-action:none; }
+#zones { position:fixed; top:0; right:0; bottom:0; left:0; inset:0; z-index:2; pointer-events:none; }
 .zone {
 position:absolute; left:0; top:0; pointer-events:auto; padding:0; margin:0;
 background:transparent; border:0; border-radius:16px; cursor:pointer;
@@ -69,6 +69,7 @@ background:var(--verre); border:1px solid var(--bord); border-radius:18px; box-s
 #colonne {
 position:fixed; z-index:5; top:max(8px, env(safe-area-inset-top)); left:8px; right:8px;
 display:flex; flex-direction:column; gap:7px; pointer-events:none;
+max-height:calc(100vh - 16px);      /* repli : avant Chrome 108, dvh n'existe pas */
 max-height:calc(100dvh - 16px);
 }
 #colonne > * { pointer-events:auto; }
@@ -268,7 +269,7 @@ background:rgba(94,240,255,.1); border:1px solid var(--bord); color:var(--cyan);
 #bilan .phrase b { color:var(--cyan); }
 #bilan .actions { display:flex; gap:8px; margin-top:10px; }
 .voile {
-position:fixed; inset:0; z-index:40; display:none; padding:14px; overflow-y:auto;
+position:fixed; top:0; right:0; bottom:0; left:0; inset:0; z-index:40; display:none; padding:14px; overflow-y:auto;
 background:radial-gradient(ellipse at 50% 40%, rgba(7,18,48,.72), rgba(3,8,22,.93));
 }
 .voile.visible { display:flex; align-items:center; justify-content:center; }
@@ -461,7 +462,7 @@ opacity:0; pointer-events:none; transition:opacity .2s, transform .25s var(--reb
 }
 #toast.visible { opacity:1; transform:translateX(-50%); }
 #toast.alerte { border-color:var(--rouge); color:#ffd6dd; }
-#visite { position:fixed; inset:0; z-index:48; display:none; }
+#visite { position:fixed; top:0; right:0; bottom:0; left:0; inset:0; z-index:48; display:none; }
 #visite.visible { display:block; }
 #visite-halo {
 position:absolute; border-radius:18px; border:3px solid var(--cyan);
@@ -488,7 +489,7 @@ background:linear-gradient(180deg, #7dffd0, #1de9b6); box-shadow:0 4px 0 #0a8f74
 }
 .socle { position:relative; width:118px; height:118px; display:grid; place-items:center; flex:none; margin:6px auto 2px; }
 .socle .guide {
-position:absolute; inset:-5px; border-radius:50%; border:4px solid var(--cyan); pointer-events:none;
+position:absolute; top:-5px; right:-5px; bottom:-5px; left:-5px; inset:-5px; border-radius:50%; border:4px solid var(--cyan); pointer-events:none;
 box-shadow:0 0 24px rgba(94,240,255,.55), inset 0 0 24px rgba(94,240,255,.3);
 }
 .gros-bouton {

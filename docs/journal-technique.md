@@ -1049,3 +1049,179 @@ touche plus la graduation.
   ancienne forme `faits`.
 - Poids du fichier téléchargeable : 376 Ko (254 avant), sous les 500 Ko. Les dix-neuf fichiers
   ouverts seuls sur téléphone et sur ordinateur : aucune erreur, aucune requête vers l'extérieur.
+
+## La flamme de la bougie au style jeu (v4.60.0)
+
+« La flamme de la bougie » est la quatrième simulation de PCT au style jeu. C'est la première où
+l'élève tient un outil par une prise, et où le temps passé sans bouger compte. La flamme est
+peinte avec `peinture.js`, en gros plan. Le modèle tient entre `/*__DEBUT MODELE__*/` et
+`/*__FIN MODELE__*/` ; `test-modele.js` le rejoue sans navigateur (555 vérifications).
+
+### Décision : les quatre zones du guide, et son fil de métal
+
+Le guide officiel (p. 59 à 61, figure 4) explore la flamme avec un fil de métal fin. Il nomme
+quatre zones : sombre, jaune, orange, bleue. Il écrit une seule température : « 1000 °C env. »,
+pour le fil devenu incandescent dans la zone bleue et la zone orange. L'ancienne version avait
+trois « parties », un « liseré » bleu sur tout le pourtour, un thermomètre et trois températures
+(600, 1000 et 1400 °C) qui ne viennent pas du guide.
+
+La nouvelle version reprend la figure du guide : le bleu en bas, la zone sombre autour du haut de
+la mèche, le jaune au milieu, l'orange en haut et sur le bord. Le thermomètre disparaît. L'élève
+regarde le bout du fil : il ne change pas, il se couvre de noir, il devient rouge. Les noms des
+zones n'apparaissent qu'à la réussite de la mission 1 (`masques(i, mem).noms`, vrai = cacher) :
+jusque-là le carnet note des lieux (« tout en bas », « près de la mèche », « au milieu », « tout
+en haut »).
+
+### Le modèle : des formes, pas des bandes
+
+Les zones sont des fonctions de la hauteur `y` (unité « u », la flamme mesure 50 u) :
+
+- `demiLargeur(y) = W × sin(π × (y / H)^0,6)` : le fuseau, le plus large vers y = 16 ;
+- `hautBleu(x) = Y_BLEU + C_BLEU × (x / W)²` : le haut du bleu est une coupelle ;
+- `demiSombre(y)` : un dôme posé sur le bleu, de Y_BLEU à Y_SOMBRE ;
+- `demiJaune(y)` : une part de la largeur, fermée par une arche de Y_ARCHE à Y_ORANGE.
+
+`zoneEn(x, y)` en sort. Aucune zone ne finit par une coupe droite : la première version du
+modèle avait des bandes, et la flamme peinte avait des marches. Chaque zone contient un disque de
+4 u de rayon : c'est ce qui la rend trouvable au doigt.
+
+### Le modèle : un trait ne gagne rien
+
+- **Un effet demande du temps sans bouger.** Le noir, le rouge, le dépôt sur la soucoupe et la
+  brûlure de l'allumette ne s'accumulent que sous `V_MAX` (14 u/s). La vitesse monte d'un coup et
+  retombe en douceur : un doigt qui file ne « s'arrête » pas entre deux images.
+- **Une étape ne se valide que lorsque l'outil est lâché** (`evaluer` ne rend rien tant que
+  `pose === 'main'`), et une étape au plus par appel. L'outil lâché reste dans la flamme et
+  continue de chauffer ou de noircir : ses constats arrivent alors par `avancer`, et la scène
+  revoit la mission. L'allumette était l'exception : ses marques n'étaient lues qu'au lâcher ou
+  à la sortie de la flamme. Glissée puis lâchée aussitôt (le geste le plus naturel au doigt),
+  elle noircissait sans que le jeu le voie. `avancer` lit maintenant ses marques tant qu'elle
+  est lâchée dans la flamme. Le test compare 200 « glisser-lâcher » à « tenir 2,5 s puis
+  lâcher » : même fin partout, et aucun reproche lu avant une réussite.
+- **Le bout du fil, ce sont ses trois premiers points.** Un constat demande qu'ils soient tous
+  dans la même zone. Sinon le fil reste muet : la relecture a trouvé que cela arrivait un arrêt
+  sur deux dans la zone orange. Un diagnostic le dit maintenant.
+- **Un constat se fait une fois par paillasse** et porte son rang : le carnet sait dans quel
+  ordre l'élève a trouvé les deux endroits rouges.
+- **Pas de reproche après une réussite.** `evaluer` marque le geste qui vient de valider une
+  étape (`geste.fini`) ; `diagnostic` se tait jusqu'au prochain `prendre`. Sans cela, l'élève qui
+  venait de couvrir son fil de noir lisait « Ce n'est pas ce que tu cherches » : l'outil lâché
+  était déjà jugé pour l'étape suivante.
+- **« Deux marques » demande la zone sombre.** L'allumette compte le temps passé à brûler avec
+  son milieu à l'abri (`allumette.abri`). Deux arrêts de suite, loin de la mèche, donnaient les
+  mêmes deux marques.
+- **La soucoupe bute sur la mèche** (`basPour`) : près de l'axe, elle ne descend pas sous
+  y = 13 ; plus loin la borne redescend en pente, sans saut.
+
+Le test rejoue chaque mission par ses seuls gestes, vérifie qu'un trait à 40 u/s ne laisse ni
+trace ni constat, balaie 1132 arrêts du fil dans la flamme (aucun ne reste sans constat ni
+message), et relit les textes du modèle : 15 mots au plus par phrase, aucun mot écarté, aucun
+diagnostic qui nomme une zone.
+
+### La peinture suit le modèle
+
+La flamme est peinte point par point d'après `demiLargeur`, `hautBleu`, `demiSombre` et
+`demiJaune` : la couleur de chaque point vient de sa zone et de sa distance aux limites, avec un
+fondu de 0,8 u à cheval sur chaque limite. Un contrôle compare la toile peinte à `zoneEn` sur une
+grille de 0,25 u : 19 970 points, aucun désaccord. L'ancienne version dessinait la zone sombre
+en amande et la mesurait en tronc : en haut de la zone, le dessin était jaune là où le
+thermomètre lisait « zone sombre ».
+
+Les outils sont des objets tenus par une prise : le manche du fil, une pince en bois pour la
+soucoupe et l'allumette. La prise est à 30, 26 ou 52 u du point utile (`DESSIN.L`) : le doigt ne
+cache pas ce qu'il faut regarder. Le côté de la prise suit le doigt quand il passe l'axe. La
+flamme s'écrase sous la soucoupe : `DESSIN.flamme` reçoit `plafond` et `plafondX`.
+
+### Décision : la mission 5 s'accorde avec « Combustions vives »
+
+L'ancienne mission 5 disait le dioxygène « épuisé », faisait monter l'eau d'un cinquième et en
+tirait la composition de l'air, et écrivait que « seul le dioxygène a brûlé ». Trois erreurs, et
+une contradiction avec « Combustions vives », publiée, où la flamme s'éteint vers 15 % : « il en
+reste, mais plus assez ». Ici `O2_EXTINCTION = 15`, jamais affiché. L'eau monte « un peu »
+(`EAU_FIN = 0,13`), surtout après l'extinction, quand le gaz refroidit. Le litre sur cinq est
+donné comme un fait, avec la phrase du guide (p. 61) : « Des expériences plus précises le
+montrent. » Le guide, lui, fait retourner un bocal et l'ouvrir sous l'eau ; la cloche posée sur
+l'eau est gardée de l'ancienne version.
+
+### Ce que la relecture a trouvé
+
+Deux tours. Le premier sur le modèle et les textes (deux relecteurs, 22 constats, un bloquant : le
+« à retenir » de la mission 4 contredisait l'étape que l'élève venait de réussir). Le second sur
+le code de la scène, sans navigateur, par deux relecteurs (le parcours et la progression ; les
+gestes et les vieux navigateurs), puis un vérificateur par relecteur, chargé de réfuter chaque
+constat : 14 constats, tous confirmés, 13 corrigés.
+
+- **Les boutons des choix empilés** (prédictions des missions 3, 4 et 5). `zones()` calculait
+  leur place par rapport à l'écran (la place libre), en unités de scène, avec la caméra du
+  moment ; le moteur ne rappelle `zones()` qu'à `J.majZones()`. Quand le plan de mission se
+  repliait, la caméra glissait, le dessin (recalculé à chaque image) suivait l'écran et les
+  boutons suivaient la scène. `maj` compare maintenant une clé (caméra et place libre,
+  arrondies) et rappelle `J.majZones()` quand elle change, tant qu'une pile attend. Les autres
+  simulations ne sont pas touchées : leurs zones de prédiction sont des objets de la scène.
+- **Le diagnostic n'était relu qu'au lâcher et sur événement.** Un outil lâché là où le constat
+  est déjà fait ne produit plus d'événement : le message restait celui du lâcher. `maj` le relit
+  toutes les demi-secondes tant qu'un outil est lâché (`relireDiagnostic`, sans valider d'étape).
+- **La cloche tenue.** `poserCloche` et `leverCloche` n'étaient appelés qu'au lâcher : tenue en
+  l'air, la cloche restait posée pour le modèle. `glisse` lève le modèle dès que la cloche
+  tenue passe le seuil de 2 u.
+- **Le temps s'arrête sous la visite guidée** (`maj` sort si `visiteIdx >= 0`) : la visite
+  n'est pas un `.voile`, la boucle ne dormait pas.
+- **Une vérification manquée sous une fenêtre est rejouée** (`missionARevoir`) à la première
+  image sans fenêtre. **Une revue par lâcher** : `surEvenements(ev, true)` laisse `finDeGeste`
+  évaluer seul, sinon deux étapes se validaient dans le même instant.
+
+Les bancs existants n'avaient vu aucun de ces défauts. Le défaut des boutons leur échappait par
+construction : ils répondaient aux prédictions par le bouton (ou par `predireChoix`), jamais en
+touchant l'endroit où le choix est dessiné. Le banc `pile.js` touche le centre du dessin et lit
+la réponse notée ; rejoué sur la page d'avant, il échoue (témoin).
+
+### Le thème commun : deux propriétés sans repli
+
+`inset` date de Chrome 87 et `dvh` de Chrome 108. Un navigateur plus ancien ignore la
+déclaration : `.voile` n'avait plus ni côtés ni taille, `#colonne` plus de hauteur maximale.
+Le thème écrit maintenant `top:0; right:0; bottom:0; left:0;` avant `inset:0`, et
+`max-height:calc(100vh - 16px)` avant la ligne en `dvh`. Faute de vieux navigateur, l'essai
+retire ces déclarations d'une copie (c'est ce que fait un navigateur qui ne les connaît pas) et
+compare neuf mesures de mise en page à celles de la page entière, sur trois formats : identiques
+après la correction, huit différences avant.
+
+### La fluidité (retour A6)
+
+Un testeur avait écrit : « sur mobile, déplacer les instruments est très peu fluide ». Cause lue
+dans l'ancien code : toute la scène SVG était détruite et refaite à chaque image (une quarantaine
+de nœuds, six dégradés repassés par l'analyseur HTML), et `getScreenCTM` était appelé à chaque
+mouvement du doigt. Le canvas du moteur supprime ces causes.
+
+La mesure ne prouve pas le gain. Banc : 360 × 640 × 2, un doigt promène l'outil, processeur
+ralenti 4 fois (`Emulation.setCPUThrottlingRate`).
+
+| Images par seconde | Sans carte graphique | Avec |
+|---|---|---|
+| Ancienne version | 60 | 59 |
+| Nouvelle version | 15 | 60 |
+| « Combustions vives », « Banc d'optique » (au repos) | 16 | 60 |
+
+Deux biais. Le ralenti ne touche que le fil principal. Et le navigateur de test, sans carte
+graphique, dessine la toile sur ce fil, alors que le SVG de l'ancienne page est tramé ailleurs.
+L'ancienne page est avantagée, et la plainte du testeur n'est pas reproduite : seul son
+téléphone tranchera. Ce qu'on sait : `dessiner` coûte 0,6 ms par image (0,9 pour le banc
+d'optique) et `maj` 0,02 ms.
+
+Le départ, lui, a une image longue : peindre les vignettes de la flamme prend de 120 à 180 ms sur
+l'ordinateur d'essai. Le moteur ne mesure la cadence que deux fois, au départ (après 1,5 s, puis
+3 s) : une image longue à ce moment peut faire baisser la qualité pour toute la séance. À
+reprendre : peindre les vignettes avant la première mesure.
+
+Leçon de banc : les parties au doigt se jouent à deux navigateurs au plus. À trois, un trait à
+40 u/s a ralenti sous la vitesse limite et a laissé un constat ; rejouée seule, la partie passe.
+
+### Limites
+
+- Aucun vrai téléphone, aucun vrai vieux navigateur : voir le CHANGELOG.
+- Le clavier ne tient aucun outil : la toile n'écoute que les pointeurs.
+- `placerZones` grossit les boutons à 44 px : sur 320 px, deux ronds de prédiction de la
+  mission 2 se recouvrent d'un demi-pixel.
+- Le message du lâcher d'une allumette posée trop vite reste « Trop vite. Reste sans bouger »
+  pendant la seconde où ses marques se forment, alors qu'elle ne bouge plus.
+- Les relecteurs de la scène n'ont pas relu les peintures, ni comparé ligne à ligne avec le banc
+  d'optique.

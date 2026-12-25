@@ -5,6 +5,221 @@ https://github.com/edgboy/ike-simulations/releases
 
 Revenir à une version pour la consulter : `git checkout v1.5.0` (puis `git checkout main` pour revenir au présent).
 
+## v4.60.0 — 2026-12-25
+
+🕯️ **« La flamme de la bougie » passe au style jeu : une flamme en gros plan qu'on explore avec
+un fil de métal, les quatre zones du guide, des prédictions, et une mission 5 qui ne dit plus que
+le dioxygène est « épuisé ».**
+
+### La flamme en gros plan, sur tous les écrans
+
+- **La flamme occupe tout le plan de travail.** Elle est peinte : la zone bleue en coupelle tout
+  en bas, la zone sombre en dôme autour du haut de la mèche, la zone jaune au milieu, la zone
+  orange en haut et sur le bord. La peinture suit les limites du modèle point par point : la
+  couleur que l'élève voit est celle de la zone que le jeu juge (19 970 points comparés, aucun
+  désaccord).
+- **Les outils sont des objets qu'on tient par leur prise** : le fil de métal par son manche, la
+  soucoupe et l'allumette par une pince en bois. Ils attendent sur un support, en haut à droite.
+  Reposer un outil l'essuie, ou donne une allumette neuve.
+- **La soucoupe écrase la flamme** : la flamme s'arrête contre son dessous et s'y étale. Elle bute
+  sur la mèche, comme une vraie soucoupe.
+- **Retour d'un testeur (A6)** : « sur mobile, déplacer les instruments est très peu fluide ».
+  L'ancienne version détruisait et refaisait tout son dessin à chaque image, même quand rien ne
+  bougeait. La scène est maintenant dessinée par le moteur commun : dessiner une image coûte
+  0,6 ms de calcul sur l'ordinateur d'essai. **Le gain n'est pas démontré** : le navigateur de
+  test ne reproduit pas la lenteur que le testeur a vue (voir les limites).
+- **Des zones à la taille d'un doigt.** Sur 360 × 640, la flamme faisait 65 px de large et sa
+  bande jaune 6 px. Elle fait maintenant de 92 à 109 px de large selon la mission, et chaque
+  zone contient un rond de 28 px de diamètre au moins.
+
+### Les mots et la science du guide officiel
+
+- **Quatre zones, avec les mots du guide** : zone sombre, zone jaune, zone orange, zone bleue (le
+  bleu en bas, l'orange en haut, comme sur la figure du guide). On ne dit plus « trois parties »,
+  « liseré », « cœur » ni « flamme creuse ».
+- **Le thermomètre disparaît**, avec ses trois températures (600, 1000 et 1400 °C) qui ne
+  viennent pas du guide. L'outil est celui du guide : un fil de métal fin. L'élève regarde son
+  bout : il ne change pas, il se couvre de noir, ou il devient rouge. Une seule température est
+  donnée, celle du guide : « environ 1000 °C ».
+- **La mission 5 disait trois choses fausses.** « Une fois ce gaz épuisé, elle s'éteint » : une
+  flamme s'éteint vers 15 % de dioxygène, « Combustions vives » le dit déjà. « L'eau est montée
+  d'un cinquième, donc le dioxygène occupait un cinquième de l'air » : l'eau monte surtout parce
+  que le gaz chaud refroidit. « Seul le dioxygène a brûlé » : il aide à brûler, c'est la vapeur de
+  cire qui brûle. Maintenant : la flamme faiblit et s'éteint quand il ne reste plus assez de
+  dioxygène ; il reste beaucoup de gaz sous la cloche ; l'eau monte un peu, surtout après
+  l'extinction. La part d'un litre sur cinq est donnée comme un fait, avec la phrase du guide :
+  « Des expériences plus précises le montrent. » Aucun pourcentage n'est affiché.
+- **Rien n'écrit la réponse avant que l'élève la trouve.** Les noms des zones n'apparaissent qu'à
+  la réussite de la mission 1. Plus de graduation « un cinquième » sur la cloche, plus de titre
+  de mission qui donne la réponse (« L'allumette qui ne brûle pas au milieu » devient « Où
+  l'allumette va-t-elle noircir ? »).
+
+### Cinq missions qui demandent un geste et une observation
+
+- **Un trait du doigt ne gagne plus rien.** Les missions 1 et 2 se gagnaient en balayant la
+  flamme. Un effet demande maintenant que l'outil reste presque immobile un moment, et une étape
+  ne se valide que lorsque l'outil est lâché : l'élève regarde ce qu'il a obtenu.
+- **L'élève prédit avant de voir**, dans quatre missions : où fait-il le plus chaud (il touche
+  l'endroit sur la flamme), où la soucoupe va noircir, où l'allumette va noircir, jusqu'où l'eau
+  va monter. Une prédiction fausse est expliquée à la réussite, pas punie.
+- **Mission 1** : trois endroits à trouver avec le fil (il se couvre de noir, il devient rouge, il
+  ne change pas). Le carnet note des lieux ; les noms des zones viennent à la fin.
+- **Mission 2** : couvrir le fil de noir, trouver où ce noir disparaît, puis les deux endroits où
+  le fil devient rouge : tout en haut et tout en bas.
+- **Mission 3** : la soucoupe tenue juste au-dessus de la flamme reste blanche ; descendue dans la
+  flamme, elle noircit dessous. Le noir vient de la zone jaune.
+- **Mission 4** : l'allumette en travers, juste au-dessus de la mèche, porte deux marques. Plus
+  haut, une allumette neuve n'en porte qu'une. L'ancienne mission se gagnait d'avance, et avec
+  une seule marque.
+- **Mission 5** : allumer la bougie, poser la cloche, regarder la flamme puis l'eau. Lever la
+  cloche trop tôt rend l'air : l'expérience est à refaire, et le carnet le dit.
+- **Un essai au mauvais endroit donne un constat vrai**, jamais la solution : « Ici, le fil
+  devient rouge. Ce n'est pas ce que tu cherches. »
+- **Un indice par mission**, qu'on demande : après 45 s sans avancer, le bouton clignote. Aucun
+  indice ne donne la réponse.
+- **Deux pannes du parcours sont réparées.** Rejouer une mission déjà faite refermait la mission
+  en cours, pour de bon ; et une mission rejouée ne se terminait jamais. La progression des
+  élèves est gardée (même clé, mêmes numéros de mission).
+- **Aucune question ne s'ouvre seule** : à la dernière étape, le bouton « Terminer l'expérience »
+  clignote, et l'élève décide.
+
+### Les questions et les textes
+
+- **Tous les textes sont réécrits pour un élève qui sort de l'école primaire** : une idée par
+  phrase, 15 mots au plus, aucun mot savant sans sa définition au lexique (21 mots).
+- **Les questions ne portent que sur ce que l'élève vient de faire et de voir** : 10 questions de
+  mission et 24 de quiz (8 par niveau). La bonne réponse est la plus longue dans 7 questions sur
+  34, la plus courte dans 11.
+- Le quiz ne se contredit plus : il demandait si « tout le dioxygène a été consommé » (non),
+  après une mission qui disait le gaz « épuisé ».
+
+### Ce que la relecture a corrigé avant la publication
+
+Deux relecteurs ont relu le modèle et les textes : 22 constats, dont un bloquant. Deux autres ont
+relu le code de la scène, et un vérificateur a repris chacun de leurs constats : 14 constats, tous
+confirmés, dont un bloquant. Un seul n'est pas corrigé (le clavier, voir les limites).
+
+- **Bloquant, les textes** : le « à retenir » de la mission 4 disait que l'allumette « ne noircit
+  que sur les deux bords », juste après une étape où l'élève la voit noircir d'un bord à l'autre.
+  Il dit maintenant les deux : sur les deux bords juste au-dessus de la mèche, où le milieu du
+  bois est dans la zone sombre ; d'un bord à l'autre plus haut. « Dans la flamme, ça brûle là où
+  l'air arrive. »
+- **Bloquant, la scène** : dans les missions 3, 4 et 5, les trois choix de prédiction n'étaient
+  plus sous leur dessin dès que le plan de mission se repliait ou se rouvrait. Sur une tablette,
+  toucher « un peu » notait « jusqu'au milieu » (93 px d'écart) et toucher « jusqu'en haut » ne
+  notait rien ; sur 360 × 640, l'écart était de 8 à 10 px. Les boutons suivent maintenant le
+  dessin. Les bancs ne l'avaient pas vu : ils répondaient par le bouton, pas par l'endroit où le
+  choix est dessiné.
+- **Une allumette glissée puis lâchée aussitôt n'était jamais lue** (mission 4). Lâchée moins
+  d'une seconde après son arrivée, elle portait ses deux marques et le jeu ne disait rien : il
+  fallait la reprendre et la relâcher. Une allumette lâchée dans la flamme est maintenant lue
+  tant qu'elle y reste, comme le fil et la soucoupe.
+- **Un outil lâché là où tout est déjà trouvé restait sans réponse**, ou gardait « Trop vite.
+  Reste sans bouger » alors qu'il ne bougeait plus. Son message est relu deux fois par seconde.
+- **La cloche tenue en l'air restait « posée »** : la flamme s'éteignait sous une cloche levée,
+  et la mission 5 pouvait se gagner ainsi.
+- **La visite guidée n'arrêtait pas le temps** : rouverte pendant l'expérience, elle laissait la
+  mission se finir derrière elle.
+- **La soucoupe tenue « juste au-dessus de la flamme »**, comme le dit la consigne, ne validait
+  rien entre 0,5 et 3 unités au-dessus de la pointe, et le jeu répondait « loin de la flamme ».
+- **Une allumette neuve posée un peu plus haut** recevait « Cette allumette est déjà brûlée », en
+  boucle. Le jeu dit maintenant ce qui s'est passé : « Ici, elle noircit sur les deux bords.
+  Repose-la, puis essaie plus haut. »
+- **« Deux marques » se gagnaient loin de la mèche**, par deux arrêts de suite. Le milieu du bois
+  doit maintenant avoir été à l'abri dans la zone sombre. Et quand « une seule marque » avait été
+  trouvée d'abord, deux étapes se validaient au même lâcher : une étape par annonce.
+- **Le fil restait muet un arrêt sur deux dans la zone orange** : son bout n'était pas tout
+  entier dans la même zone, et rien ne le disait. Un message le dit (« Le fil touche à peine la
+  flamme… »).
+- **Un reproche tombait juste après une réussite** : l'élève qui venait de couvrir son fil de
+  noir lisait « Ce n'est pas ce que tu cherches ». Le jeu se tait jusqu'au geste suivant.
+- **« C'est noté. Vérifie avec l'expérience. » n'était jamais vu** : « Étape réussie »
+  l'effaçait dans l'instant. Un outil lâché pendant qu'une fenêtre était ouverte n'était jamais
+  vérifié. Le message de la paillasse d'avant restait sur la neuve. Une progression abîmée
+  pouvait afficher « 500 % ».
+- **Deux questions avaient deux réponses défendables** (« près de la mèche », « sur le bord ») :
+  elles sont réécrites. « Incandescent » était demandé au quiz sans avoir été montré : il entre
+  dans la leçon de la mission 2.
+- **La part d'un cinquième** arrivait sans la phrase du guide (« Des expériences plus précises le
+  montrent ») : l'élève l'aurait attribuée à la montée de l'eau.
+- Après l'assemblage : le nom d'une zone s'efface quand la soucoupe écrase cette zone ; sur un
+  écran de 1024 px, la rangée du matériel de l'exploration libre était coupée de 8 px.
+
+### Le thème commun : les vieux navigateurs
+
+La relecture a trouvé deux propriétés récentes sans repli dans le thème du style jeu. Elles
+touchent les sept simulations qui le portent (respiration, alimentation, régimes alimentaires,
+lampe de poche, combustions, banc d'optique, flamme de la bougie).
+
+- **Les fenêtres couvrent l'écran sur un vieux navigateur.** Le thème écrivait `inset:0`, que
+  Chrome ne connaît que depuis sa version 87 (Safari 14.1). Avant, une leçon ou une question
+  s'affichait en haut à gauche, sans fond, et ne défilait plus : le bas du lexique était hors
+  d'atteinte. Les quatre côtés sont maintenant écrits avant `inset`.
+- **La colonne de mission garde une hauteur maximale** : `100dvh` n'existe que depuis
+  Chrome 108 (Safari 15.4). Un repli en `100vh` le précède.
+- Un navigateur récent ne voit aucune différence : la propriété récente, écrite après, l'emporte.
+
+### Limites connues
+
+- **Aucun vrai téléphone n'a été essayé.** Tout est mesuré dans un navigateur de test. Le repli
+  pour les vieux navigateurs est vérifié en retirant les deux propriétés d'une copie de la page,
+  pas sur un vrai Chrome 80.
+- **La fluidité (retour A6) n'est pas démontrée.** Le navigateur de test ne reproduit pas la
+  lenteur de l'ancienne version : elle y tient 60 images par seconde. Seul un essai sur le
+  téléphone du testeur tranchera. Au premier affichage, peindre la flamme prend de 0,12 à 0,18 s
+  sur l'ordinateur d'essai : sur un téléphone lent, c'est un arrêt d'une seconde environ, et le
+  moteur peut alors choisir une image moins fine pour toute la séance.
+- **La mission 5 s'écarte de la lettre du guide.** Le guide fait monter l'eau « d'un cinquième » ;
+  ici elle monte « un peu », et le litre sur cinq est donné comme un fait. Ce choix reste à
+  confirmer ; `docs/recensement-6e-spct.md` (l. 90-91) décrit encore l'ancienne version.
+- **Sur un écran de 320 px** (de large, ou de haut pour un téléphone couché), la scène est
+  petite : la flamme fait de 67 à 96 px de large, et deux ronds de prédiction de la mission 2 se
+  touchent.
+- **Plan de mission déplié à la main sur un petit téléphone** (360 × 640) : la scène devient
+  très petite (flamme de 34 à 76 px), et un grand titre peut toucher la pointe de la flamme. La
+  page, elle, garde le plan replié.
+- **Au clavier seul, aucune mission ne se finit** : les outils se prennent au doigt ou à la
+  souris. Les prédictions et les questions, elles, sont de vrais boutons.
+- **L'outil ne se prend que par sa prise** (36 px autour d'elle).
+- Le message qui suit une prédiction couvre le titre de la mission pendant quelques secondes. Le
+  nom d'une zone s'efface quand un outil passe dessus.
+- Le bord bleu, sur les côtés de la flamme, porte le lieu « tout en bas ». Le dessous bombé de
+  la soucoupe est dessiné 1,1 à 1,5 unité au-dessus de la ligne que le modèle juge.
+- Les parties complètes au doigt sont jouées sur quatre formats (390 × 844, 360 × 640,
+  1366 × 768, 844 × 390). Les sept autres formats sont vérifiés pour la mise en page seulement.
+- **Huit simulations de PCT** gardent l'ancien style.
+
+### Vérifié
+
+- Tests du modèle : 555 vérifications sans navigateur, 0 échec (dont 200 « glisser-lâcher » de
+  l'allumette comparés à « tenir puis lâcher »). Contrôle des textes : 60 règles, 0 échec.
+- Les cinq missions jouées au doigt, de l'accueil à l'exploration libre, sur téléphone, petit
+  téléphone, téléphone couché et ordinateur : cinq missions sur cinq partout, aucune anomalie
+  (la partie sur téléphone a été rejouée seule). Rejouées aussi sur le fichier à télécharger,
+  sur petit téléphone : aucune anomalie.
+- Les choix de prédiction touchés là où ils sont dessinés : 54 touchers sur six formats, 54
+  réponses justes (écart de 0 à 1 px entre le bouton et son dessin). Le même banc, sur la page
+  d'avant la correction, note une autre réponse dans 5 cas sur 9 sur tablette.
+- Un contrôle par correction de la relecture, rejoué au doigt sur deux formats : 46 sur 46 pour
+  le modèle et les textes, 34 sur 34 pour la scène.
+- Rien ne sort du plan : 660 cas sur onze formats d'écran. Plan de mission comme la page le pose,
+  ou replié : 2 cas en défaut sur 485, tous deux sur 320 px (deux ronds de prédiction qui se
+  touchent). Plan déplié à la main là où la page le garde replié : 37 cas sur 175 (voir les
+  limites).
+- Les cinq leçons tiennent dans la fenêtre sur quatre formats, bouton « Commencer » visible sans
+  défiler. Démarrage : 21 cas sans erreur (stockage interdit, plein ou abîmé, ancienne forme de
+  la progression). Catalogue : la carte dans quatre états de progression.
+- Vieux navigateurs : sans `inset` ni `dvh`, la page se met en page comme la page entière
+  (9 mesures, trois formats) ; la page d'avant, elle, en change 8.
+- Fluidité (retour A6), un doigt promenant l'outil sur 360 × 640, processeur ralenti 4 fois.
+  Avec la carte graphique : 60 images par seconde pour la nouvelle version, 59 pour
+  l'ancienne. Sans elle, le navigateur de test dessine la toile avec le processeur : 15 images
+  par seconde (16 pour « Combustions vives » et « Banc d'optique », au repos), et 60 pour
+  l'ancienne version. Ce banc ne reproduit pas la plainte du testeur.
+- Fichier à télécharger : 393 Ko (235 avant), sous les 500 Ko. Le test du modèle passe aussi
+  sur ce fichier (555 vérifications). Les dix-neuf fichiers à télécharger s'ouvrent seuls,
+  sans erreur ni appel vers l'extérieur.
+
 ## v4.59.0 — 2026-12-25
 
 🔭 **« Banc d'optique » passe au style jeu : un banc qu'on règle au doigt, l'écran vu de face, un

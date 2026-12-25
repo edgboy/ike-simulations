@@ -619,6 +619,70 @@ coupé. Les autres simulations gardent la règle du README.
   fait pas.
 - **Étoiles** : chaque mission en rapporte `max(1, 3 − indice vu − quiz raté)`. Elles sont
   gardées dans `etat.etoiles` et montrées dans la liste des missions.
+- **Un outil qu'on tient par une prise.** Dans « La flamme de la bougie », l'élève promène un
+  fil, une soucoupe, une allumette. Le doigt se pose sur une prise (un manche, une pince), à
+  90 px au moins du point utile : il ne cache pas ce qu'il faut regarder. Le côté de la prise
+  suit le doigt quand il passe l'axe. L'outil attend sur un support ; l'y reposer l'essuie ou le
+  remplace. Le modèle ne connaît que le point utile et le côté : la longueur de la prise est une
+  affaire de dessin.
+- **Le temps sans bouger compte, et l'outil se juge quand on le lâche.** Un effet (le noir, le
+  rouge, un dépôt) ne s'accumule que sous une vitesse limite, et une étape ne se valide que
+  lorsque l'outil est lâché. Sans ces deux règles, balayer la flamme gagnait deux missions. Le
+  test du modèle le prouve : il trace des traits à 40 unités par seconde, dans les deux sens, et
+  vérifie qu'ils ne laissent ni constat ni trace sur l'outil.
+- **La peinture suit le modèle, et un contrôle le prouve.** Les zones de la flamme sont des
+  fonctions du modèle (`demiLargeur`, `hautBleu`, `demiSombre`, `demiJaune`). La peinture les
+  lit pour colorer chaque point ; un contrôle compare ensuite la toile peinte à `zoneEn` sur une
+  grille. L'ancienne version dessinait une zone en amande et la mesurait en tronc : l'élève
+  voyait du jaune là où le jeu jugeait « zone sombre ».
+- **Des formes, pas des bandes.** Un modèle fait de bandes horizontales donne une flamme peinte
+  avec des marches. Chaque limite a une forme (une coupelle, un dôme, une arche), et chaque zone
+  doit contenir un disque assez grand pour un doigt : on l'écrit dans le test.
+- **Pas de reproche après une réussite.** Un outil lâché reste dans la scène, et il est aussitôt
+  jugé pour l'étape suivante : l'élève qui venait de réussir lisait « Ce n'est pas ce que tu
+  cherches ». Le geste qui valide une étape est marqué ; le diagnostic se tait jusqu'au geste
+  suivant.
+- **Un outil muet est une impasse.** Quand un constat demande plusieurs conditions (ici : les
+  trois premiers points du fil dans la même zone), il existe des endroits où rien ne se passe et
+  où rien ne le dit. Le test balaie les arrêts possibles et exige, pour chacun, un constat ou un
+  message.
+- **Une consigne se relit avec les nombres du modèle.** « Tiens la soucoupe juste au-dessus de
+  la flamme » n'était accepté qu'à 3 unités de la pointe : l'élève qui faisait ce qui est écrit
+  lisait « loin de la flamme ». Pour chaque consigne, chercher l'endroit où un élève la suivra
+  au plus près, et vérifier que le modèle l'accepte.
+- **Deux simulations qui racontent la même expérience disent la même chose.** La bougie sous la
+  cloche est dans « Combustions vives » et dans « La flamme de la bougie ». La seconde disait le
+  dioxygène « épuisé », la première « il en reste, mais plus assez ». Avant d'écrire une
+  mission, lire la simulation sœur déjà publiée, et reprendre ses nombres et ses mots.
+- **Ce que l'expérience ne montre pas se donne comme un fait.** La montée de l'eau sous la
+  cloche ne mesure pas la part de dioxygène : l'eau monte surtout parce que le gaz refroidit. On
+  fait dire à l'élève ce qu'il voit (la flamme s'éteint, il reste beaucoup de gaz, l'eau monte
+  un peu), et le litre sur cinq est donné comme un fait, avec la phrase du guide officiel : « Des
+  expériences plus précises le montrent. »
+- **Un bouton posé par rapport à l'écran se refait quand la caméra bouge.** Le moteur ne rappelle
+  `zones()` qu'à `J.majZones()` ; entre deux appels il déplace les boutons avec la scène. Trois
+  choix empilés au bord de l'écran étaient calculés une fois : dès que le plan de mission se
+  repliait, la caméra glissait et les boutons quittaient leur dessin. Toucher « un peu » notait
+  « jusqu'au milieu ». Une zone est soit un objet de la scène, soit refaite quand la caméra ou
+  la place libre change.
+- **Un banc touche le dessin, pas le bouton.** Les bancs répondaient aux prédictions par le
+  bouton : ils ne pouvaient pas voir qu'il n'était plus sous son dessin. Un banc de geste vise
+  l'endroit où l'élève voit la chose, puis lit ce que le jeu a noté. Et il se rejoue une fois
+  sur la page d'avant la correction : s'il n'y échoue pas, il ne prouve rien.
+- **Ce qui se lit au lâcher se relit tant que l'outil reste.** Glisser puis lâcher aussitôt est
+  le geste le plus naturel au doigt. L'allumette n'était lue qu'au lâcher : lâchée trop tôt,
+  elle noircissait sans que le jeu le voie. Le test compare, à toutes les hauteurs, « glisser et
+  lâcher » à « tenir puis lâcher » : la fin doit être la même. Même règle pour les messages : un
+  diagnostic affiché au lâcher se relit tant que l'outil reste dans la scène.
+- **La visite et les fenêtres arrêtent le temps.** Tout ce qui couvre la scène doit arrêter le
+  modèle : une visite guidée rouverte pendant l'expérience laissait la mission se finir derrière
+  elle. Et ce qu'on tient n'est pas posé : une cloche tenue en l'air restait « posée » pour le
+  modèle, qui n'était prévenu qu'au lâcher.
+- **Une propriété récente s'écrit après son repli.** `inset` (Chrome 87) et `dvh` (Chrome 108)
+  étaient seuls dans le thème : sur un vieux téléphone jamais mis à jour, les fenêtres ne
+  couvraient plus l'écran. Écrire d'abord `top:0; right:0; bottom:0; left:0;` ou `100vh`, puis
+  la propriété récente. Sans vieux navigateur, on vérifie en retirant la propriété d'une copie
+  de la page : la mise en page doit rester la même.
 
 ### Vérifier
 
