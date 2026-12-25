@@ -683,6 +683,36 @@ coupé. Les autres simulations gardent la règle du README.
   couvraient plus l'écran. Écrire d'abord `top:0; right:0; bottom:0; left:0;` ou `100vh`, puis
   la propriété récente. Sans vieux navigateur, on vérifie en retirant la propriété d'une copie
   de la page : la mise en page doit rester la même.
+- **Un objet redessiné à chaque image ne se prend plus à la souris.** Dans l'ancienne page des
+  marmites, l'animation de la flamme refaisait les groupes SVG des témoins à chaque image. L'objet
+  sous la souris au moment de l'appui n'existait plus à l'image suivante : flamme allumée, le
+  verre ne se prenait jamais. Au doigt, il se prenait, car le navigateur garde la cible d'un
+  toucher. Le testeur en a conclu qu'il fallait « prendre les témoins avant d'allumer ». Un objet
+  de la scène se prend par un point calculé (`SCENE.prise()`), et un banc le prend à la souris et
+  au doigt, pendant que tout s'anime.
+- **« Recommencer » garde ce que l'élève a déjà trouvé.** Le modèle gardait l'étape, mais la
+  paillasse neuve perdait les constats que les étapes suivantes relisent : cinq missions sur huit
+  ne se finissaient plus. La page, de son côté, n'appelait pas `etatNeuf(i, mem)` : elle repartait
+  d'une mission neuve. Le contrat écrit en tête du modèle ne suffit pas. Un test du modèle joue
+  « Recommencer » au milieu de chaque mission, puis la finit ; un banc fait de même dans la page.
+- **La question d'une prédiction est le texte de son étape.** Le modèle des marmites rangeait la
+  question dans `prediction.question`, et l'étape disait « D'abord, dis ce que tu penses. » : la
+  scène dessinait trois réponses, et la question n'était affichée nulle part. Une seule place pour
+  la question : celle que le plan de mission montre toujours, même replié. Le banc des prédictions
+  vérifie qu'elle se lit pendant que les choix sont à l'écran.
+- **Le carnet ne donne pas la réponse.** Le carnet est visible dès le départ, avec ses libellés.
+  « Avec de l'air » disait ce qui manquait à la flamme ; « la buée » répondait à la prédiction.
+  Un libellé nomme le geste ou le moment (« Premier allumage », « Le verre froid, après la
+  flamme »), jamais le résultat. Même règle pour le lexique, qu'on ouvre depuis la leçon : « Le
+  mot savant pour dire : … ».
+- **Un nombre du modèle doit être vraisemblable, pas spectaculaire.** L'ancien calcul donnait à la
+  flamme qui fume un rendement quatre fois plus faible que la flamme bleue. Deux fois suffit à se
+  voir, et cela se défend. Le « à retenir » dit « ici, deux fois plus vite » : une règle ne se tire
+  pas d'un seul réglage.
+- **Un enfant ne joue pas le pompier.** Le guide demande de choisir le bon moyen contre un feu.
+  La mission 8 ne fait plus éteindre le feu par l'élève : un enfant de onze ans qui voit du
+  pétrole en feu s'éloigne, crie et appelle un adulte. Les voisins agissent ; l'élève prédit,
+  puis regarde ce que fait chaque moyen.
 
 ### Vérifier
 

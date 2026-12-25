@@ -31,6 +31,7 @@ const SIMULATIONS = {
   combustions: ['peinture', 'moteur'],
   optique: ['peinture', 'moteur'],
   'flamme-bougie': ['peinture', 'moteur'],
+  'marmites-noircies': ['peinture', 'moteur'],
 };
 
 const CSS_DEBUT = '/* ▼ THÈME JEU — bloc commun posé par outils/jeu.js, ne pas le modifier ici */';

@@ -437,6 +437,19 @@ technique est dans `docs/journal-technique.md`.
 | La mention « CO₂ produit » est trop discrète | Le compteur d'« unités » a disparu. Le dioxyde de carbone a sa jauge, son nom en toutes lettres et sa ligne dans le carnet d'observation (v4.58.0) |
 | Retour plus ancien (v4.16.0) : un test d'identification se fait avec des objets, pas avec des boutons | Le flacon d'eau de chaux et le pot de sulfate de cuivre sont des objets de la paillasse, qu'on touche pour verser ou saupoudrer ; le bilan de la mission 7 est un tri d'étiquettes au doigt (v4.58.0) |
 
+### Pourquoi mes marmites noircissent ? — traité en v4.61.0
+
+| Constat | Traitement |
+|---|---|
+| Mission 5 : il faut prendre le verre d'eau de chaux, la soucoupe ou la poudre blanche avant d'allumer la flamme ; une fois l'expérience lancée, on ne peut plus les déplacer, et rien ne le dit | Rejoué sur l'ancienne version : à la souris, flamme allumée, le verre ne se prenait jamais (6 essais sur 6) ; au doigt, il se prenait. Pendant que la flamme brûlait, la page refaisait le dessin des témoins à chaque image. La simulation est réécrite au style jeu : les témoins se prennent et se déplacent à tout moment, flamme allumée ou non, au doigt comme à la souris (v4.61.0) |
+
+### États de la matière — en partie traité
+
+| Constat | Traitement |
+|---|---|
+| Les questions apparaissent trop vite après la validation ; demande d'un bouton « Suivant » ou « Terminer l'expérience » | Plus aucune question ne s'ouvre seule : bouton « ✅ Terminer l'expérience → questions » (v4.55.0) |
+| Mission 5 : le résultat de la mission 4 remplit déjà ses conditions de réussite ; elle se valide toute seule, avant qu'on ait lu la consigne | **Pas encore traité** : prévu à son passage au style jeu |
+
 ## Les retours sur la PCT de 5ᵉ, 4ᵉ et 3ᵉ (décembre 2026)
 
 Les retours sur « Banc d'optique », traités pendant son passage au style jeu. Le détail technique

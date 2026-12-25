@@ -1225,3 +1225,147 @@ Leçon de banc : les parties au doigt se jouent à deux navigateurs au plus. À 
   pendant la seconde où ses marques se forment, alors qu'elle ne bouge plus.
 - Les relecteurs de la scène n'ont pas relu les peintures, ni comparé ligne à ligne avec le banc
   d'optique.
+
+## Pourquoi mes marmites noircissent ? au style jeu (v4.61.0)
+
+« Pourquoi mes marmites noircissent ? » est la cinquième simulation de PCT au style jeu. Un
+réchaud à mèche vu de côté, une marmite qu'on tient par son anse, une flamme en gros plan pour
+les témoins, et la lanterne tombée de la mission 8. Les peintures tiennent dans deux blocs :
+`DESSIN` pour la cuisine (missions 1 à 7), `DESSIN_FEU` pour l'incendie. Le modèle tient entre
+`/*__DEBUT MODELE__*/` et `/*__FIN MODELE__*/` ; `test-modele.js` le rejoue sans navigateur (586
+vérifications).
+
+### Le retour du testeur : un témoin qui n'existait plus au moment du clic
+
+Le testeur de la mission 5 a écrit qu'il fallait prendre le verre, la soucoupe ou la poudre
+blanche avant d'allumer : ensuite, on ne pouvait plus les déplacer. Rejoué sur l'ancienne page :
+à la souris, flamme allumée, le verre ne se prenait jamais (6 essais sur 6) ; au doigt, il se
+prenait (6 sur 6). La cause : `animer()` refaisait les groupes SVG `.temoin` à chaque image tant
+que la flamme brûlait. L'élément touché par la souris était remplacé avant le lâcher. Le doigt,
+lui, garde sa cible d'un bout à l'autre du toucher.
+
+La nouvelle scène ne garde aucun élément par objet : tout est peint sur la toile, et la prise d'un
+témoin est un point calculé à chaque appui (`SCENE.prise()`), là où il est dessiné. Le banc
+`temoin.js` le prend pendant que la flamme brûle 53 fois sur 54, au doigt comme à la souris ; le
+seul appui refusé tombe pendant une question de prédiction.
+
+### Décision : le réchaud se règle à la main
+
+- **La molette de la mèche** se glisse de haut en bas, **la bague de l'air** de gauche à droite.
+  Les curseurs et leurs nombres disparaissent : l'élève regarde la mèche qui dépasse, les fenêtres
+  de la bague, et la flamme.
+- **On allume avec une allumette** prise dans sa boîte. Sans air, la flamme s'allume, faiblit et
+  s'éteint (`etouffee`).
+- **La marmite se pose sur les supports du réchaud** : sa hauteur n'est plus un réglage.
+  L'ancienne commençait à 1 cm de la mèche, et toutes les flammes fumaient.
+- **La bague transpose la virole du bec Bunsen**, que montre le guide. Un vrai réchaud à mèche
+  n'en a pas : on y règle surtout la mèche. Ce choix est à faire relire par un enseignant.
+
+### Le modèle : la flamme qui fume
+
+- **La flamme fume quand la mèche dépasse ce que l'air peut brûler** : `exces = meche / air − 1`.
+  On ne dit plus « la flamme jaune » : une bougie est jaune et ne fume pas.
+- **Le rendement va de 0,52 (flamme bleue) à 0,26.** L'ancien calcul donnait 12 %, quatre fois
+  moins : l'eau mettait des heures. Mission 7, mèche 8 : 14 minutes avec la flamme bleue, 28 avec
+  l'air à 3. Le temps du modèle va 120 fois plus vite (`ACCEL`) : une seconde vaut deux minutes.
+- **Les témoins** : la soucoupe garde 15 échantillons de noir sur sa largeur ; le verre
+  porte son gaz, sa buée, son noir, l'eau de chaux et la poudre. Un effet ne s'accumule que sous
+  `V_MAX` (8 u/s). La prise est à 90 px au moins du point utile. Lâché près de son support, le
+  témoin y retourne (`reposer`) : la soucoupe est essuyée, le verre se remet à l'endroit.
+- **Une étape au plus par appel, et rien tant qu'un objet est tenu.** Pendant qu'une prédiction
+  attend, la scène ne prend aucun appui (`S.question()`). En mission 7, les réglages sont
+  verrouillés (`'tout'`) jusqu'à la prédiction ; ensuite, le verrou devient `'meche'` : l'air
+  s'ouvre, la mèche reste où elle est.
+- **Ce qui a validé une étape reste acquis** (`mem.acquis`). « Recommencer » appelle
+  `etatNeuf(i, mem)` : la paillasse est neuve, l'élève reprend à l'étape où il était.
+- **Une prédiction demande un essai après elle** (`mem.rangPrediction`) : en mission 5, l'élève
+  qui avait déjà fait les deux flammes voyait la question avec la réponse au carnet.
+
+### Mission 8 : l'élève ne joue plus le pompier
+
+La lanterne de Sissi est tombée. Sissi s'éloigne et crie ; les voisins, des adultes, arrivent.
+L'élève prédit ce que fera le seau d'eau, puis touche chaque moyen et regarde ce qu'il fait : l'eau
+étale le pétrole en feu (`ampleur` × 1,3), les feuilles l'éparpillent (quatre foyers), le sable et
+l'extincteur l'étouffent. Le « à retenir » commence par « éloigne-toi, crie « Au feu ! », appelle
+un adulte ». Les quatre moyens se touchent, ils ne se portent pas : c'est une limite connue.
+
+### La scène
+
+- **Trois cadres** (`GEO.cadres`) : la cuisine, la flamme, la lanterne. La caméra garde un cadre un
+  peu élargi : la marmite soulevée qui montre son fond, la tablette du témoin et sa pince.
+- **Les choix de prédiction sont dessinés sur la scène**, empilés, leur texte à 21 px au plus.
+  Après l'assemblage, la question n'était affichée nulle part : l'étape de prédiction disait « D'abord,
+  dis ce que tu penses. », et la vraie question dormait dans `prediction.question`. L'étape a
+  maintenant la question pour texte, comme dans « La flamme de la bougie ».
+- **« Recommencer »** : `paillasseNeuve` appelait `lancerMission(i)`, qui repart d'un
+  `suiviNeuf()`. Il appelle maintenant `etatNeuf(i, suivi)` et ne touche ni à `suivi`, ni à
+  `qcmPasse`, ni au plan de mission.
+- **Le bouton du flacon s'éteint** quand le verre n'est pas sur sa tablette : posé au-dessus de la
+  toile, il couvrait la pince du verre lâché en bas à droite. Le flacon touché à ce moment dit
+  « Repose d'abord le verre sur sa tablette. ».
+- **Un lâcher jamais reçu** : un nouveau premier doigt ne peut arriver que si l'ancien a quitté
+  l'écran. `appui` tient alors l'ancien geste pour annulé (`pointercancel`), sinon plus rien ne se
+  prenait.
+- **La pince reste dans le cadre que garde la caméra** (`S.cadre()`), pas seulement dans la vue
+  du moment : après un changement de taille, elle sortait de l'écran.
+- **L'allumette tenue ne prête plus sa longueur au témoin posé** (`S.tenu.quoi === 'outil'`).
+
+### Vérifié
+
+- `test-modele.js` : 586 vérifications, 0 échec ; `verifier-textes.js` : 77 règles, 0 échec.
+- `doigt.js` : les huit missions finies au doigt sur `petit`, `tel` et `pc`, 0 anomalie, le
+  témoin pris flamme allumée cinq fois par format (255, 254 et 241 s).
+- `recommencer.js` : les huit solutions coupées après chaque geste, « Recommencer », puis rejouées :
+  59 coupures sur 59 se finissent.
+- `corrections.js` : un contrôle par correction de la relecture de la scène, 23 sur 23 ; sur la page
+  d'avant, 20 échouent.
+- `temoin.js`, le retour du testeur : missions 4 à 6, six prises chacune flamme allumée, lâchées
+  tour à tour dans la flamme et à côté. Au doigt (`tel`, `petit`) : 36 sur 36. À la souris
+  (`pc`) : 17 sur 18 ; l'autre appui tombe juste après l'étape 0 de la mission 4, quand la
+  question de la prédiction s'ouvre, et la scène le refuse. Le flacon et le pot se versent flamme
+  allumée sur les trois formats. `ancien-temoin.js`, sur la page v4.60.0 : au doigt, 6 sur 6 ; à
+  la souris, flamme allumée, 0 sur 6.
+- `pile.js` : les 3 réponses des 8 prédictions touchées sur leur dessin, sur 6 formats, 198
+  vérifications ; la question fait 38 px de haut au moins pendant les choix.
+- `debord.js` : 1 cas sur 110, l'allumette sur `mini` (320 × 568).
+- `lecon.js` : 8 leçons sur 4 formats, 136 vérifications ; `tour.js tel` : 0 anomalie ;
+  `demarrage.js` : 22 cas, 0 défaut.
+- `vieux.js` : sans `inset` ni `dvh`, la page se met en page comme la page entière sur `petit`,
+  `paysage` et `pc` (9 mesures identiques par format).
+- `tremble.js`, le point E9 de la revue : petit téléphone (7,5 px par u), soucoupe tenue dans la
+  flamme qui fume, doigt qui tremble à 8 Hz. Noire en 1,3 s immobile, 1,5 s à 1 px, 2,8 s à 2 px,
+  5,5 s à 3 px ; pas en 8 s à 5 px (0,77 de noir). Le bruit du capteur, ±1 px à chaque événement
+  (le cas de la revue) : 1,4 s. « Ne bouge plus » ne s'affiche jamais. `V_MAX` reste à 8 u/s.
+- `fluidite.js`, le retour A6 : 360 × 640 × 2, soucoupe promenée dans la flamme qui fume,
+  processeur ralenti 4 fois. Images par seconde pendant le geste : marmites 9,2 sans carte
+  graphique, 58,1 avec ; « La flamme de la bougie » 11,4 et 60,1. Sans ralenti ni carte
+  graphique, au repos : 48 et 58. La cuisine coûte environ un cinquième de plus que la flamme ;
+  avec la carte graphique, 2 images lentes sur 815. Les biais notés en v4.60.0 restent : seul un
+  vrai téléphone tranchera.
+- `catalogue.js` : la carte, son lien, son texte et son état dans cinq progressions, dont deux
+  anciennes formes, 16 sur 16.
+- `telechargements.js` : les 19 fichiers ouverts seuls, sur téléphone et ordinateur, sans
+  erreur ni requête vers l'extérieur. Celui des marmites pèse 457 146 octets (446 Ko) ;
+  `test-modele.js` y passe, 586 sur 586, et `doigt.js tel` y finit les huit missions, 0
+  anomalie.
+
+### Noté, non fait
+
+- **Un titre ou des confettis figés sous une fenêtre** reprennent sur la paillasse suivante :
+  `majEffets` n'avance que si la boucle tourne, et rien ne vide `popups` ni `confettis`. La
+  correction tient en une fonction du moteur commun (`J.viderEffets`), appelée par `viderTitres` ;
+  elle touche les huit simulations au style jeu et viendra avec la prochaine.
+- **La marmite noire portée tout droit sur son torchon** est essuyée sans constat ni message.
+- **Le clavier** : la toile n'écoute que les pointeurs.
+- **« Recommencer » dans « La flamme de la bougie »** repart encore d'une mission neuve : même
+  défaut que celui corrigé ici. À reprendre avec la prochaine.
+- **Sur 320 px de large** : l'allumette tenue sur la mèche dépasse de 5 px la place libre, à
+  droite, sous le doigt (`debord.js` : 1 cas sur 110) ; le titre tient sur cinq lignes, dans la
+  place laissée entre le bouton retour et les quatre icônes.
+- **Laissé par le constructeur** : pendant une prédiction, les réponses couvrent la tablette du
+  témoin dans le cadre « flamme » ; un message passe un instant sur le haut de la carte de la
+  mission ; sur téléphone, le carnet garde une hauteur vide ; les peintures dépassent leur budget
+  (`cuisine.js` 59,5 Ko, `incendie.js` 31,9 Ko), le fichier restant sous les 500 Ko ; la
+  soucoupe ne va pas à gauche de x = −7, et noircit si on la tient contre ce bord ; ni moyens
+  portés sur le feu, ni éponge, ni buée sur la soucoupe.
+- **La fluidité sur un vrai téléphone** reste à vérifier (retour A6).

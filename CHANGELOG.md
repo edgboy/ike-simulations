@@ -5,6 +5,212 @@ https://github.com/edgboy/ike-simulations/releases
 
 Revenir à une version pour la consulter : `git checkout v1.5.0` (puis `git checkout main` pour revenir au présent).
 
+## v4.61.0 — 2026-12-25
+
+🍲 **« Pourquoi mes marmites noircissent ? » passe au style jeu : un réchaud qu'on règle à la
+main, une marmite qu'on soulève pour voir son fond, des témoins qu'on prend pendant que la flamme
+brûle, et une mission 8 où l'élève ne joue plus le pompier.**
+
+### Le retour du testeur : prendre les témoins quand on veut
+
+- **Retour d'un testeur (mission 5)** : « Une fois l'expérience lancée, on ne peut plus les
+  déplacer. » Il fallait prendre le verre, la soucoupe ou la poudre blanche avant d'allumer.
+  Rejoué sur l'ancienne version : à la souris, flamme allumée, le verre ne se prenait jamais
+  (6 essais sur 6) ; au doigt, il se prenait. Pendant que la flamme brûlait, la page effaçait
+  et refaisait le dessin des témoins à chaque image : au moment du clic, l'objet touché
+  n'existait plus.
+- **Les témoins se prennent maintenant pendant que la flamme brûle**, au doigt comme à la
+  souris. Ils se tiennent par une pince et attendent sur une tablette, en haut à droite.
+- L'ancienne consigne donnait justement l'ordre qui ne marchait pas (« Allume, puis prends le
+  verre »). Et le réchaud s'éteignait tout seul quand l'eau bouillait.
+
+### Le réchaud, la marmite et la flamme
+
+- **Deux réglages, sur le réchaud lui-même** : la molette de la mèche, qu'on glisse de haut en
+  bas, et la bague de l'arrivée d'air, qu'on glisse de gauche à droite. Les curseurs et leurs
+  nombres disparaissent. L'élève regarde la mèche qui dépasse, les fenêtres de la bague, et
+  surtout la flamme.
+- **On allume avec une allumette**, prise dans sa boîte. Sans air, la flamme s'allume, faiblit
+  et s'éteint.
+- **La marmite est un objet qu'on tient par son anse.** Posée sur le feu, elle chauffe ; si la
+  flamme fume, son fond noircit. Soulevée, elle bascule et montre son fond : c'est le geste de
+  la mère de Daouda. Reposée sur son torchon, elle est essuyée et son eau est changée.
+- **La hauteur de la marmite n'est plus un réglage** : elle se pose sur les supports du
+  réchaud. Au départ, l'ancienne marmite était à 1 cm de la mèche : toutes les flammes
+  fumaient, même bien réglées.
+- **Trois flammes peintes** : la flamme bleue, courte, en couronne ; la flamme aux pointes
+  jaunes, avec un filet de fumée ; la grande flamme orange qui lèche la marmite, sous une fumée
+  noire. Sur un écran de 360 × 640, les trois se reconnaissent.
+
+### Les mots et la science du guide officiel
+
+- **« La flamme qui fume »**, et non plus « la flamme jaune » : une bougie aussi est jaune, et
+  elle ne fume pas. Le signe du mauvais réglage, c'est la fumée.
+- **Chaque réactif a son témoin.** L'eau de chaux versée dans un verre qui n'a pas vu la flamme
+  reste claire ; la poudre blanche posée sur un verre sec reste blanche. L'élève compare ensuite
+  avec le verre passé au-dessus de la flamme. Mêmes mots que « Combustions vives ».
+- **Le verre se tient retourné au-dessus de la flamme**, comme en classe, sans jamais être posé
+  dessus : il lui prendrait son air. Il se couvre de buée et garde le gaz de la flamme.
+- **Le monoxyde de carbone est donné comme un fait**, dans le « à retenir » de la mission 2,
+  avec le conseil d'aérer : « On ne le voit pas. On ne le sent pas. Il rend malade et il peut
+  tuer. » Le quiz le demandait sans qu'aucune mission en parle. Rien ne laisse croire qu'une
+  flamme bleue est sans danger.
+- **Le mot « triangle » disparaît** : il n'est pas dans le guide. La mission 1 dit qu'une flamme
+  a besoin de trois choses : ce qui brûle, l'air et la chaleur.
+- **Mission 7 : à la même mèche, l'eau bout plus vite avec la flamme bleue** ; ici, deux fois
+  plus vite (14 minutes contre 28). L'ancien calcul donnait à la flamme qui fume un rendement de
+  12 %, quatre fois moins que la flamme bleue : c'était exagéré. Il est maintenant de 26 %,
+  contre 52 %. Le temps passe vite : une seconde vaut deux minutes, et une horloge tourne au mur.
+- **Mission 8 : l'élève ne joue plus le pompier.** La lanterne de Sissi est tombée ; Sissi
+  s'éloigne et crie ; les voisins, des adultes, arrivent. L'élève prédit ce que fera le seau
+  d'eau, puis regarde ce que fait chaque moyen : l'eau étale le pétrole en feu, les feuilles
+  l'éparpillent, le sable et l'extincteur l'étouffent. Le « à retenir » commence par :
+  « éloigne-toi, crie « Au feu ! », appelle un adulte ». Il ajoute que c'est pareil pour
+  l'huile de cuisine.
+- **Plus aucun nombre à lire**, sauf les minutes de la mission 7 : ni milligrammes, ni « ppm »,
+  ni pourcentage, ni jauge. Le bandeau qui nommait la flamme (« combustion complète ») disparaît :
+  c'est à l'élève de la reconnaître.
+
+### Huit missions qui demandent un geste et une observation
+
+- **Les huit missions gardent leur sujet, leur ordre et leur numéro** : la progression des élèves
+  est gardée (même clé).
+- **Plus aucune mission n'est gagnée d'avance.** L'ancienne paillasse gardait les tests déjà
+  faits et les flammes déjà vues d'une mission à l'autre, et même d'une séance à l'autre. La
+  paillasse est neuve à chaque mission.
+- **Les consignes ne donnent plus le réglage** (« au-dessus de 7 », « sous 4 », « 4 cm au
+  moins »). La fenêtre 🧪, qui gagnait les missions 4 à 6 d'un seul toucher, disparaît : on
+  touche le flacon d'eau de chaux et le pot de poudre blanche.
+- **L'élève prédit avant de voir, dans les huit missions.** Une prédiction fausse est expliquée
+  à la réussite, pas punie.
+- **Une étape ne se valide que lorsque l'élève a tout lâché** : il regarde ce qu'il a obtenu.
+  Un trait du doigt ne laisse ni trace ni constat.
+  1. *Allume le réchaud* : l'air fermé, la flamme s'éteint ; trouver ce qui lui manquait.
+  2. *Le problème de Daouda* : faire une flamme qui fume, puis soulever la marmite et voir son
+     fond noir.
+  3. *Le réglage de Thérèse* : une flamme qui ne fume plus, et une marmite qui reste propre.
+  4. *La soucoupe et les deux flammes* : la soucoupe noircit dans la flamme qui fume, et reste
+     blanche dans la flamme bleue.
+  5. *L'eau de chaux* : le témoin d'abord, puis le gaz des deux flammes.
+  6. *Le sulfate de cuivre* : le témoin, la buée sur le verre froid, la poudre qui bleuit.
+  7. *Vite, et sans gaspiller* : deux cuissons à la même mèche, l'air fermé puis ouvert.
+  8. *Au feu !* : ce que fait chaque moyen sur le pétrole en feu.
+- **Un indice par mission**, qu'on demande : après 45 s sans avancer, le bouton clignote.
+  Aucun indice ne donne la réponse.
+- **Aucune question ne s'ouvre seule** : à la dernière étape, le bouton « Terminer
+  l'expérience » clignote. L'ancien bilan, lui, s'ouvrait tout seul.
+
+### Les questions et les textes
+
+- **Tous les textes sont réécrits pour un élève qui sort de l'école primaire** : une idée par
+  phrase, 15 mots au plus, aucun mot savant sans sa définition au lexique (24 mots).
+- **Les questions ne portent que sur ce que l'élève vient de faire et de voir** : 16
+  questions de mission et 24 de quiz (8 par niveau). La bonne réponse était la plus longue
+  dans 29 questions sur 34 ; elle l'est maintenant dans 7 sur 40, et la plus courte dans 15.
+- Les mauvaises réponses sont de vraies idées d'élèves : « le pétrole était sale », « une
+  grande flamme chauffe mieux », « l'eau éteint vite le feu ».
+
+### Ce que la relecture a corrigé avant la publication
+
+Avant que la scène soit écrite, deux relecteurs ont relu le modèle et les textes : un « élève »,
+qui jouait les missions dans le désordre, et un « professeur », pour la science et la langue.
+35 constats, dont 4 bloquants. Deux autres ont relu le code de la scène, et un vérificateur a
+repris chacun de leurs constats : 10 constats, 9 confirmés, aucun bloquant. En tout, trois
+constats ne sont pas corrigés : ils sont dans les limites connues.
+
+- **Bloquant, « Recommencer » au milieu d'une mission.** Le modèle gardait l'étape où l'élève
+  était, mais perdait ce qui avait validé les étapes passées, que les suivantes relisent : cinq
+  missions sur huit ne se finissaient plus. Ce qui a validé une étape reste maintenant acquis.
+  La relecture de la scène a trouvé l'autre moitié du défaut : la page, elle, repartait d'une
+  mission neuve, reposait la question et, après la réussite, retirait le bouton des questions.
+  « Recommencer » donne maintenant une paillasse neuve, et la mission reprend à l'étape où elle
+  était.
+- **Bloquant, le carnet et le lexique donnaient la réponse.** Mission 6 : le carnet écrivait « la
+  buée » pendant que la prédiction demandait ce qu'on verrait sur le verre. Mission 1 : « Avec de
+  l'air » quand l'étape demande de trouver ce qui manquait. Le lexique, ouvert depuis une leçon,
+  montrait « La flamme est bleue » à côté de la question « De quelle couleur est sa flamme ? ».
+  Le carnet dit maintenant « Premier allumage », « Deuxième allumage », « Le verre froid, après la
+  flamme » ; le lexique, « Le mot savant pour dire : … ».
+- **Après l'assemblage, la question des prédictions ne s'affichait nulle part** : l'élève voyait
+  trois réponses sans la question. Elle est maintenant le texte même de l'étape, comme dans « La
+  flamme de la bougie ».
+- **Rien ne dit plus la réponse avant l'expérience** : le message de la mission 4 (« la soucoupe
+  reste blanche ») avant la question « La soucoupe propre va-t-elle noircir ? », l'indice de la
+  mission 8 qui désignait le sable avant tout essai.
+- **Une prédiction sert vraiment** : en mission 5, l'élève qui avait déjà fait les deux flammes
+  voyait la question une fois le résultat écrit au carnet. Il faut maintenant un essai après la
+  prédiction. Le retour sur la prédiction, qui s'effaçait quand les questions s'ouvraient, se
+  lit dans l'écran de passage.
+- **Plus de reproche injuste** : « C'est la même flamme que tout à l'heure » juste après la
+  prédiction, « La flamme fume » sous une flamme bleue, « loin de la flamme » pour un témoin posé
+  dans le bas de la flamme.
+- **La science** : le « à retenir » de la mission 7 ne tire plus une règle d'un seul réglage
+  (« Ici, elle a bouilli deux fois plus vite. »). Celui de la mission 8 dit « Les adultes
+  étouffent le feu de pétrole avec du sable ou un extincteur » : avant, la phrase semblait
+  donner le sable pour une poêle d'huile. Le quiz n'apprend plus qu'on se rattrape après l'eau.
+- **Les gestes** : la pince du verre lâché près du flacon se prend (le bouton du flacon la
+  couvrait), et le flacon touché à ce moment dit « Repose d'abord le verre sur sa tablette. » ;
+  l'allumette tenue ne déplace plus le témoin posé ; la pince ne sort plus de l'écran quand la
+  fenêtre change de taille ; un lâcher jamais reçu (un appel qui arrive, sur un vieil Android) ne
+  bloque plus la scène.
+
+### Limites connues
+
+- **Aucun vrai téléphone n'a été essayé.** Tout est mesuré dans un navigateur de test.
+- **Un vrai réchaud à mèche n'a pas de bague d'air** : on y règle surtout la mèche. La bague
+  transpose la virole du bec Bunsen, que montre le guide. Ce choix, le verre tenu retourné et
+  les phrases sur le monoxyde de carbone et l'huile de cuisine méritent l'avis d'un enseignant.
+  De même : « la flamme qui fume brûle plus de pétrole » est dit, pas montré ; au quiz, « l'air
+  de la pièce » se défend en partie ; le pétrole frelaté (kpayo), qui fume davantage, n'est pas
+  abordé.
+- **La marmite noire portée tout droit sur son torchon** est essuyée sans que le jeu dise rien :
+  l'élève qui n'a pas regardé son fond doit refaire la cuisson.
+- **Un titre ou des confettis** coupés par l'ouverture des questions peuvent finir sur la
+  mission suivante. La correction touche le moteur commun des simulations au style jeu : elle
+  viendra avec la prochaine.
+- **Les quatre moyens de la mission 8 se touchent, ils ne se portent pas** sur le feu.
+- **Au clavier seul, aucune mission ne se finit** : le réchaud, la marmite et les témoins se
+  prennent au doigt ou à la souris. Les prédictions et les questions, elles, sont de vrais
+  boutons.
+- Le noir sur les murs de la cuisine, le bois de chauffe et le charbon ne sont pas montrés.
+- **Sur un écran de 320 px de large**, l'allumette tenue sur la mèche touche le bord droit de
+  l'écran (5 px au-delà de la place prévue), et le titre tient sur cinq lignes.
+- **« États de la matière »** : le retour des testeurs sur sa mission 5, qui se valide toute
+  seule après la mission 4, n'est pas traité dans cette version.
+- **Sept simulations de PCT** gardent l'ancien style.
+
+### Vérifié
+
+- Tests du modèle : 586 vérifications sans navigateur, 0 échec. Contrôle des textes : 77
+  règles, 0 échec.
+- Les huit missions jouées au doigt jusqu'au bout, sur 360 × 640, 390 × 844 et 1366 × 768 :
+  aucune anomalie. « Recommencer » touché après chacun des gestes des huit missions : la
+  mission se finit dans les 59 cas.
+- Le témoin pris pendant que la flamme brûle, six fois dans chacune des missions 4 à 6 : au
+  doigt, 36 prises sur 36 ; à la souris, 17 sur 18, l'autre appui tombant pendant la question de
+  la prédiction, où rien ne se prend. L'eau de chaux et la poudre se versent flamme allumée. Sur
+  l'ancienne version, à la souris, flamme allumée : 0 prise sur 6.
+- Un contrôle par correction de la relecture de la scène : 23 sur 23 ; sur la page d'avant, 20
+  échouent.
+- Les trois réponses de chaque prédiction, touchées sur leur dessin, dans les huit missions et
+  sur six formats, de 320 × 568 à 1366 × 768 : chacune note sa réponse, et la question se lit
+  pendant les choix (198 vérifications, aucun défaut).
+- Rien ne sort du plan : 110 situations sur cinq formats, un seul cas, l'allumette sur 320 px.
+  Sans les deux propriétés récentes que les vieux navigateurs ignorent, la mise en page reste la
+  même.
+- Un doigt qui tremble un peu noircit quand même la soucoupe : en 1,3 s immobile, 1,5 s s'il
+  tremble de 1 px, 2,8 s de 2 px. Le jeu ne lui dit jamais « Ne bouge plus ».
+- Les huit leçons sur quatre formats (136 vérifications) ; le tour des écrans : accueil, visite,
+  lexique, indice, mission rejouée, exploration libre, quiz ; le démarrage dans 22 cas, dont un
+  vieux navigateur, un stockage interdit ou plein, et les progressions des anciennes versions :
+  aucun défaut. Le catalogue, rejoué dans cinq états de progression dont deux anciennes formes.
+- Fluidité, sur un petit téléphone simulé au processeur ralenti 4 fois : 58 images par seconde
+  pendant qu'on promène la soucoupe, avec la carte graphique ; 9 sans elle. « La flamme de la
+  bougie » fait 60 et 11 dans les mêmes conditions. Seul un vrai téléphone tranchera.
+- Fichier à télécharger : 446 Ko (257 avant), sous les 500 Ko. Les tests du modèle y passent
+  aussi (586 sur 586), et les huit missions s'y jouent au doigt jusqu'au bout. Les dix-neuf
+  fichiers à télécharger s'ouvrent seuls, sans erreur.
+
 ## v4.60.0 — 2026-12-25
 
 🕯️ **« La flamme de la bougie » passe au style jeu : une flamme en gros plan qu'on explore avec
