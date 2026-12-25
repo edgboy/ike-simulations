@@ -66,7 +66,7 @@ chaque simulation sur le programme officiel béninois (APC).
 | Simulation | SA touchées |
 |---|---|
 | ⚡ Circuit électrique | 6ème SA1 (courant électrique), 4ème SA1 (appareils de mesure), 5ème SA2 (dangers/court-circuit) |
-| 🔍 Banc d'optique | 5ème SA4 (propagation rectiligne, ombres), 4ème SA5-6 (propagation, chambre noire), 3ème SA6 (lentilles, optique au service de l'homme) |
+| 🔍 Banc d'optique | 5ème SA4 (sources, propagation rectiligne, ombre), 4ème SA5 (ombres) et SA6 (chambre noire), 3ème SA6 (lentilles) — un parcours par classe depuis la v4.59.0 |
 | 🧊 États de la matière | 6ème SA4 (états de l'eau), 5ème SA3 (structure de la matière), 5ème SA5 (propriétés des gaz) |
 | 🔥 Combustions vives | 6ème SA3 (combustions vives) — pont vers 3ème SA5 (hydrocarbures) |
 | ⚛️ Molécules en 3D | 4ème SA2 (structure d'un atome), 4ème SA4 (étude de quelques molécules) |

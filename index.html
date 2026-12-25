@@ -312,7 +312,7 @@
 </main>
 
 <footer class="enveloppe pied">
-  <span>KONDO LABO · <span class="ver">v4.58.0</span></span>
+  <span>KONDO LABO · <span class="ver">v4.59.0</span></span>
   <span>·</span>
   <span>Programme officiel du Bénin (APC)</span>
   <span>·</span>
@@ -532,9 +532,9 @@ const CATALOGUE = [
           { n: 3, titre: 'Structure de la matière', heures: '', cd: 'CD1',
             sims: [{ ico: '⚛️', nom: 'Atomes et molécules',
               quoi: "Du corps pur au modèle particulaire de la matière." }] },
-          { n: 4, titre: 'Propagation rectiligne de la lumière', heures: '', cd: 'CD1 · CD2',
-            sims: [{ dos: 'optique', ico: '🔭', nom: "Banc d'optique",
-              quoi: "Rayons, ombres, lentilles et formation des images." }] },
+          { n: 4, titre: 'Propagation rectiligne de la lumière et applications', heures: '', cd: 'CD1 · CD2',
+            sims: [{ dos: 'optique', classe: '5e', parcours: [0, 1, 2, 3], ico: '🔭', nom: "Banc d'optique",
+              quoi: "Une source de lumière, le trajet en ligne droite, l'ombre d'une balle." }] },
           { n: 5, titre: 'Propriétés physiques des gaz', heures: '', cd: 'CD1',
             sims: [{ ico: '🎈', nom: 'Comprimer un gaz',
               quoi: "Pression, volume, et ce que font les particules." }] },
@@ -560,8 +560,8 @@ const CATALOGUE = [
             sims: [{ dos: 'molecules-3d', ico: '🧪', nom: 'Molécules en 3D',
               quoi: "Construire et observer la géométrie réelle des molécules." }] },
           { n: 5, titre: 'Propagation de la lumière', heures: '', cd: 'CD1',
-            sims: [{ dos: 'optique', ico: '🔭', nom: "Banc d'optique",
-              quoi: "Réfraction, lentilles et images." }] },
+            sims: [{ dos: 'optique', classe: '4e', parcours: [2, 3, 4, 5], ico: '🔭', nom: "Banc d'optique",
+              quoi: "L'ombre d'une balle et sa taille, puis l'image renversée de la chambre noire." }] },
           { n: 6, titre: 'Dynamomètre et chambre noire', heures: '', cd: 'CD2',
             sims: [{ ico: '📷', nom: 'La chambre noire',
               quoi: "Fabriquer, régler, et comprendre l'image renversée." }] },
@@ -587,8 +587,8 @@ const CATALOGUE = [
             sims: [{ ico: '🛢️', nom: 'Brûler un hydrocarbure',
               quoi: "Combustion complète ou incomplète, et le devenir des plastiques." }] },
           { n: 6, titre: "L'optique au service de l'homme", heures: '', cd: 'CD1 · CD2',
-            sims: [{ dos: 'optique', ico: '🔭', nom: "Banc d'optique",
-              quoi: "Loupe, lunettes et appareil photo." }] },
+            sims: [{ dos: 'optique', classe: '3e', parcours: [6, 7, 8, 9, 10, 11], ico: '🔭', nom: "Banc d'optique",
+              quoi: "Le foyer d'une lentille, l'image nette, agrandie ou réduite, la loupe." }] },
         ],
       },
     ],
@@ -690,23 +690,28 @@ const CATALOGUE = [
    2. Progression réelle, lue dans le stockage local des simulations
    ========================================================================== */
 
-function progressionDe(dossier) {
+// `parcours` : les missions d'une classe, quand une simulation sert plusieurs
+// classes (le banc d'optique). La carte ne compte alors que ces missions-là.
+function progressionDe(dossier, parcours) {
   const info = LIVREES[dossier];
   if (!info) return null;
+  const total = parcours ? parcours.length : info.missions;
   try {
     const brut = localStorage.getItem(info.cle);
-    if (!brut) return { faites: 0, total: info.missions, pct: 0 };
+    if (!brut) return { faites: 0, total, pct: 0 };
     const d = JSON.parse(brut);
     const liste = Array.isArray(d.faites) ? d.faites : d.faits;
-    const faites = Array.isArray(liste) ? liste.length : 0;
-    return { faites, total: info.missions, pct: Math.min(100, Math.round(faites / info.missions * 100)) };
+    let faites = Array.isArray(liste) ? liste.length : 0;
+    if (parcours && Array.isArray(liste)) faites = parcours.filter(i => liste.includes(i)).length;
+    return { faites, total, pct: Math.min(100, Math.round(faites / total * 100)) };
   } catch (e) {
-    return { faites: 0, total: info.missions, pct: 0 };
+    return { faites: 0, total, pct: 0 };
   }
 }
 
 const estLivree = s => !!(s.dos && LIVREES[s.dos]);
-const lienDe = s => 'simulations/' + s.dos + '/index.html';
+// La classe passe dans l'adresse : la simulation ouvre le parcours de cette classe.
+const lienDe = s => 'simulations/' + s.dos + '/index.html' + (s.classe ? '?classe=' + s.classe : '');
 const simsDe = classe => classe.sa.reduce((t, sa) => t.concat(sa.sims), []);
 
 // Une même simulation peut servir dans plusieurs classes (le banc d'optique
@@ -735,7 +740,7 @@ const barre = pct => `<span class="progression"><i style="width:${pct}%"></i></s
 
 function ligneSim(s, etiquette) {
   const livree = estLivree(s);
-  const p = livree ? progressionDe(s.dos) : null;
+  const p = livree ? progressionDe(s.dos, s.parcours) : null;
   const etat = livree
     ? `<span class="etat">
          ${p.faites ? `<span class="badge badge-accent">${p.pct} %</span>`
@@ -847,7 +852,7 @@ function rendreReprise() {
   let meilleure = null;
   for (const m of CATALOGUE) for (const c of m.classes) for (const s of simsDe(c)) {
     if (!estLivree(s)) continue;
-    const p = progressionDe(s.dos);
+    const p = progressionDe(s.dos, s.parcours);
     if (p.faites && (!meilleure || p.faites > meilleure.p.faites))
       meilleure = { s, p, mat: m.id, classe: c.nom };
   }

@@ -921,3 +921,131 @@ version ne sort pas.
 - Bancs des relecteurs rejoués : relevé à 21 % refusé ; boucle vivante après un changement de
   mission en pleine animation ; 22 ordres de tri sur 24, six motifs de bacs.
 - Poids du fichier téléchargeable : 359 Ko (232 avant), sous les 500 Ko.
+
+## Le banc d'optique au style jeu (v4.59.0)
+
+« Banc d'optique » est la troisième simulation de PCT au style jeu, et la première où l'élève
+glisse un objet au doigt. Un seul fichier sert trois classes. La scène est peinte avec
+`peinture.js` : rail gradué, cavaliers, lanterne, bougie, balle, plaque percée, lentille, écran.
+Le modèle tient entre `/*__DEBUT MODELE__*/` et `/*__FIN MODELE__*/` ; `test-modele.js` le rejoue
+sans navigateur.
+
+### Décision : un seul plan pour tous les écrans
+
+L'ancienne version refusait le téléphone tenu droit (« Tourne ton téléphone ! »). Le banc mesure
+100 cm et l'écran 20 cm : à la même échelle, l'un demande de la largeur et l'autre de la hauteur.
+La scène a donc deux étages. En bas, le banc de profil, à l'échelle (1 cm = 10 unités). En haut,
+l'**écran vu de face**, toujours présent : on y lit la tache de lumière, l'ombre ronde de la
+balle, l'image de la bougie. Sur un téléphone couché et sur un ordinateur, le panneau de mission
+passe dans une colonne à gauche. L'ambiance est `'nuit'`.
+
+L'objet des lentilles est une bougie et non plus une flèche : sa flamme en bas de l'image montre
+le renversement. Quand l'image est trop petite pour qu'on le voie, une loupe la redessine
+grossie dans un coin de l'écran vu de face.
+
+### Décision : trois parcours dans un fichier
+
+Les programmes officiels rangent les sources et la ligne droite en 5ᵉ (SA 4), les ombres en 4ᵉ
+(SA 5), la chambre noire en 4ᵉ (SA 6) et les lentilles en 3ᵉ (SA 6). L'ancienne version avait un
+seul parcours de douze missions. Le modèle porte maintenant `PARCOURS` : 5ᵉ (missions 0 à 3), 4ᵉ
+(2 à 5), 3ᵉ (6 à 11). La classe vient de l'adresse (`?classe=5e`), sinon de la progression,
+sinon l'accueil la demande. La clé `ike-optique-progression` et les numéros de mission ne
+changent pas ; un champ `classe` s'y ajoute, et la maîtrise du quiz est gardée par classe
+(`'5e:souviens'`). Le banc libre et le quiz s'ouvrent à la fin du parcours de la classe, avec son
+matériel et ses cinq questions par niveau.
+
+Dans le catalogue, `progressionDe(dossier, parcours)` ne compte que les missions de la classe de
+la carte, et les trois cartes ouvrent la simulation avec leur classe. `outils/fiches.js` lit
+`PARCOURS` : la fiche pédagogique dit quelles missions vont à quelle classe.
+
+### Le modèle : ce qu'on juge est ce qu'on lit
+
+- `calculer(elems)` est pure : mêmes éléments, même scène. Elle rend les rayons, le cône
+  d'ombre, ce que l'écran reçoit et l'image nette.
+- **Le banc est neuf à chaque mission.** C'était la cause du retour des testeurs sur la
+  mission 7 : le matériel de la mission d'avant restait sur le banc, et cinq missions sur douze
+  se gagnaient en posant un élément.
+- **Une étape au plus par appel** de `evaluer`. Une étape déjà vraie quand elle s'affiche est
+  revue une fois, 1,8 s après son annonce, hors d'un geste (`revoirApresAnnonce` dans la scène).
+- Les étapes comparent **le nombre écrit au carnet** (`fois(k)`, arrondi au dixième).
+- `masques()` dit ce que la scène ne montre pas encore : l'image avant la prédiction de la
+  mission 5, le foyer avant que l'élève l'ait trouvé en mission 7.
+- `predictionPossible()` : les deux moitiés de l'écran ne sont proposées que si y répondre valide
+  l'étape. Sinon la réponse se montrait sans que la mission avance.
+- « Tient sur l'écran » exige que ni l'image nette ni l'image vue ne dépassent
+  (`imageDeborde`). L'écran un peu trop loin, l'image nette faisait 10 cm et l'image vue
+  11,2 cm : la mission 12 se gagnait avec une image coupée.
+
+### Le premier glisser du moteur commun
+
+La scène reçoit les gestes libres du moteur (`appui`, `glisse`, `relache`). L'élément ne part
+qu'après 9 px : un doigt qui tremble choisit sans déplacer. Il se soulève, passe au-dessus des
+autres et se repose à 3 cm au moins de ses voisins (`reposer`). Rien n'est vérifié tant qu'il
+est tenu. Deux flèches ◀ ▶ avancent d'un cran de 0,5 cm.
+
+Constat de relecture : au départ de l'élément, le code rendait au doigt tout le chemin déjà
+parcouru. Avec un premier pas de 60 px, l'élément restait 60 px derrière le doigt ; un geste fait
+d'un seul pas ne déplaçait rien. On ne rend plus que les 9 px du seuil.
+
+Leçon pour les bancs d'essai : deux touchers injectés à plus de 500 ms d'écart font un appui
+long. Les touchers portent maintenant leur horodatage.
+
+### Ce que la relecture a trouvé
+
+Quatre relecteurs, en deux temps. Sur le modèle et les textes : 28 constats, dont un bloquant
+trouvé deux fois. Sur la scène : 22 constats, aucun bloquant, 9 importants.
+
+- **Bloquant** : le diagnostic « La plaque percée est derrière la bougie. Elle ne reçoit pas de
+  lumière. » était faux, une flamme éclaire tout autour d'elle. Il dit maintenant : « … est à
+  gauche de la bougie. Sur ce banc, on suit la lumière qui part vers la droite. »
+- Sept indices et un diagnostic donnaient la réponse. Ils disent où regarder.
+- Les missions 3 et 5 se gagnaient avec une ombre ou une image qui débordait de l'écran.
+- Mission 2 : sur 76 places de la plaque sur 141, aucune hauteur de lampe n'amenait la tache sur
+  la croix, et rien ne le disait. Un diagnostic calculé le dit : « D'ici, aucune hauteur de lampe
+  n'amène la tache sur la croix. Glisse la plaque. »
+- Mission 12 : une à trois places gagnantes seulement. Le seuil passe de 3 à 2,5 fois : cinq
+  places pour une bougie de 2 cm, une pour une bougie de 4 cm.
+- Mission 11 : une quatrième étape fait regarder la bougie collée à la lentille, à peine
+  grossie, avant de la grossir trois fois.
+- Scène : les messages se posaient sur ce qu'ils commentaient, et la phrase de la prédiction
+  restait par-dessus le questionnaire. Les messages vont en haut, et une fenêtre qui s'ouvre les
+  retire. Le carnet coupait deux libellés par « … ». Le curseur de la lampe mesurait 69 × 28 px.
+  Sur un petit téléphone, la lueur de la tache couvrait la croix de la mission 2.
+
+### L'audit a rattrapé une correction
+
+Pour que la légende « L'écran, vu de face (en cm) » ne touche plus le « +10 » de la graduation sur
+un cadre étroit, le correcteur l'avait remontée de 0,27 fois sa taille. Le contrôle écrit pour
+cette retouche passait. L'audit « rien ne dépasse », rejoué sur les onze formats, a compté 271 cas
+sur 616 où elle sortait de la place libre : 2 à 4 px sur un téléphone, 16 px sur un grand écran,
+57 px au pire avec « À travers la lentille », dont le « À » est plus haut. La légende a repris
+sa hauteur. C'est son texte qui s'adapte à la largeur du cadre : « L'écran, vu de face (en cm) »,
+sinon « L'écran, vu de face », sinon « Vu de face ». Elle ne dépasse plus le cadre, donc ne
+touche plus la graduation.
+
+### Au banc
+
+- `node simulations/optique/test-modele.js` : 513 vérifications, 0 échec. Le test couvre aussi
+  les missions (une étape au plus par appel, places gagnantes comptées), les trois parcours et
+  la progression sauvegardée.
+- Contrôle des textes : 35 règles, 0 échec. La bonne réponse est la plus longue dans 11
+  questions sur 60, la plus courte dans 23 ; 515 phrases, la plus longue fait 15 mots.
+- Les quatorze missions des trois parcours au doigt, de l'accueil au banc libre, sur 390 × 844,
+  360 × 640, 844 × 390 et 1366 × 768 : 56 gagnées sur 56, aucune erreur. Une note : sur
+  844 × 390, le bouton « Continuer » du questionnaire dépasse le bas de l'écran de 1 px. Même
+  parcours sur le fichier téléchargeable, sur 390 × 844 : 14 sur 14.
+- Audit sans découpe, onze formats, 28 états, plan replié puis déplié, 616 cas : aucun pixel
+  hors de la place libre sur dix formats. Sur 320 × 568, plan déplié de force en mission 11 :
+  12 pixels à 1 px du bord, et le plan passe de 13 px sous la barre du bas. 91 cas signalent un
+  écran vu de face sous 110 px ou une scène rétrécie : 42 sur 320 × 568, 32 sur 700 × 700, 15
+  sur 360 × 640 (plan déplié de force) et 2 sur 568 × 320.
+- Un contrôle par correction de la relecture (`corrections.js`) : 121 sur 121. Le glisser : 54
+  contrôles, aucune faute. Les trois classes : 54 contrôles, aucune faute. Les deux titres de
+  réussite sur onze formats : 22 sur 22 dans la place libre.
+- Démarrage, 17 cas sans erreur : navigateur sans `roundRect`, `at`, `replaceAll`,
+  `structuredClone`, `hasOwn` ni `ResizeObserver` ; stockage interdit, stockage plein ; dix
+  progressions abîmées ; classe inconnue ou différente dans l'adresse.
+- Catalogue : liens avec `?classe=`, progression par classe dans quatre états du stockage,
+  ancienne forme `faits`.
+- Poids du fichier téléchargeable : 376 Ko (254 avant), sous les 500 Ko. Les dix-neuf fichiers
+  ouverts seuls sur téléphone et sur ordinateur : aucune erreur, aucune requête vers l'extérieur.

@@ -5,6 +5,159 @@ https://github.com/edgboy/ike-simulations/releases
 
 Revenir à une version pour la consulter : `git checkout v1.5.0` (puis `git checkout main` pour revenir au présent).
 
+## v4.59.0 — 2026-12-25
+
+🔭 **« Banc d'optique » passe au style jeu : un banc qu'on règle au doigt, l'écran vu de face, un
+parcours par classe, et douze missions qui ne se gagnent plus en posant le matériel.**
+
+### Le banc peint, sur tous les écrans
+
+- **Le téléphone tenu droit est enfin permis.** L'ancienne version n'y affichait que « Tourne ton
+  téléphone ! ». Le banc reste couché, sur toute la largeur de l'écran. Au-dessus, **l'écran vu de
+  face** montre en grand ce que l'élève verrait en classe : la tache de lumière, l'ombre ronde de
+  la balle, l'image de la bougie, renversée, nette ou floue, coupée au bord quand elle déborde.
+- **On glisse le matériel au doigt le long du rail.** L'élément tenu se soulève, passe au-dessus
+  des autres et se repose à 3 cm au moins de ses voisins. Deux boutons ◀ ▶ avancent d'un cran de
+  0,5 cm, pour les réglages fins sur un petit écran. C'est le premier glisser du moteur commun.
+- **La scène est peinte** : rail gradué, cavaliers, lanterne, bougie, balle avec son côté sombre,
+  plaque percée, lentille (plus épaisse quand sa focale est courte), rayons qui luisent, cône
+  d'ombre, rayons du Soleil. L'objet des lentilles est une bougie : on voit sa flamme en bas de
+  l'image renversée.
+- **Le carnet de mesures** remplace le panneau des formules : des distances et des tailles lues
+  (« Bougie → lentille : 30 cm », « L'ombre est 2,3 fois plus large que la balle »). Il n'écrit
+  jamais une réponse avant que l'élève l'ait obtenue.
+- **La simulation démarre sur les anciens navigateurs.** La version d'avant s'arrêtait avant
+  l'accueil sur un navigateur sans `roundRect` (avant Chrome 99 et Safari 16).
+
+### Un parcours par classe
+
+- Les programmes officiels rangent les sources et la ligne droite en 5ᵉ (SA 4), les ombres en 4ᵉ
+  (SA 5), la chambre noire en 4ᵉ (SA 6) et les lentilles en 3ᵉ (SA 6). L'ancienne version avait
+  un seul parcours : un élève de 5ᵉ devait finir les six missions de 3ᵉ pour ouvrir le banc libre.
+- **Trois parcours** : 5ᵉ « La lumière va tout droit » (4 missions), 4ᵉ « Ombres et chambre
+  noire » (4 missions), 3ᵉ « Les lentilles » (6 missions). Le catalogue ouvre le bon parcours ;
+  ouverte seule, la simulation demande la classe. Le banc libre et le quiz s'ouvrent à la fin du
+  parcours de la classe, avec son matériel et ses questions. Les autres missions restent
+  accessibles ensuite.
+- **La progression est gardée** : même clé, mêmes numéros de mission. Chaque carte du catalogue
+  ne compte que les missions de sa classe.
+- **Les trois cartes du catalogue disent ce que la simulation montre.** Elles promettaient la
+  réfraction, les lunettes et l'appareil photo, absents du banc.
+- **La fiche pédagogique** du banc dit quelles missions vont à quelle classe (`outils/fiches.js`
+  lit `PARCOURS`).
+
+### Douze missions qui demandent un geste et une observation
+
+- **Le banc est neuf à chaque mission.** Il gardait le matériel de la mission d'avant : cinq
+  missions se gagnaient en un ou deux touchers, sans rien observer. Retour d'un testeur sur la
+  mission 7 : « On n'a pas le temps d'observer le changement de trajectoire ». La cause était là.
+- **Mission 1** : poser la lampe, éclairer l'écran (la lanterne n'éclaire que d'un côté), puis
+  l'éteindre : l'écran ne produit pas de lumière.
+- **Mission 2** : une plaque percée, une croix sur l'écran. Pour y amener la tache de lumière, il
+  faut régler la hauteur de la lampe : lampe, trou et tache restent alignés.
+- **Missions 3 et 4** : l'ombre de la balle, puis sa taille dans les deux sens (3 fois plus large,
+  puis à peine plus large). Sans lumière, plus d'ombre.
+- **Mission 5** : sans la plaque, l'écran est éclairé mais on n'y voit pas la bougie. Avec elle,
+  l'élève **prédit** d'abord où arrivera la lumière de la flamme, en touchant le haut ou le bas de
+  l'écran. Une prédiction fausse est expliquée, pas punie.
+- **Mission 7** : trouver le foyer avec la lumière du Soleil (la plus petite tache), puis
+  recommencer avec une autre lentille. Le foyer ne se dessine qu'une fois trouvé.
+- **Mission 8** : plus de repère violet « place l'écran ici ! ». L'élève cherche la netteté sur
+  l'écran vu de face.
+- **Mission 11** : la loupe se regarde à travers la lentille, une fois l'écran retiré : la bougie
+  y est droite, à peine plus grande contre la lentille, très grande près du foyer.
+- **Mission 12, le défi** : une image nette, au moins 2,5 fois plus grande que la bougie, qui
+  tient en entier sur l'écran. L'indice ne donne plus la solution chiffrée.
+- **Les indices ne s'ouvrent plus seuls** : après 45 s, le bouton clignote. Aucun ne donne un
+  nombre ni la méthode.
+
+### Les questions et les textes
+
+- **Les questions ne se devinent plus à leur forme.** La bonne réponse était la plus longue dans
+  30 questions sur 45 ; elle l'est maintenant dans 11 sur 60, et la plus courte dans 23. Les
+  sept pièges du quiz se répondaient tous par « Non » : quatre se répondent par « Oui ».
+- **Le quiz ne répète plus les questions des missions** (11 reprises sur 14 avant), et chaque
+  classe a ses cinq questions par niveau.
+- **Les phrases fausses sont retirées** : « tout le programme d'optique du collège », les ombres
+  du coucher du soleil, « trois rayons suffisent », le piège « c'est l'inverse », faux pour la
+  loupe. Le mot « sténopé » disparaît au profit de « plaque percée » ; « translucide » entre au
+  lexique avec « opaque » et « transparent ».
+
+### Ce que la relecture a corrigé avant la publication
+
+Quatre relecteurs ont relu le modèle et les textes, puis la scène : 50 constats, dont un bloquant.
+
+- **Bloquant** : un message disait que la plaque percée, placée derrière la bougie, « ne reçoit
+  pas de lumière ». C'est faux, une flamme éclaire tout autour d'elle. Il dit maintenant que, sur
+  ce banc, on suit la lumière qui part vers la droite.
+- **Sept indices et un message d'aide donnaient la réponse.** Ils disent maintenant où regarder.
+- **Une ombre ou une image qui déborde de l'écran ne gagne plus** (missions 3, 5, 9 et 12).
+  L'image doit tenir telle qu'on la voit sur l'écran.
+- **Mission 2** : depuis plus de la moitié des places de la plaque, aucune hauteur de lampe
+  n'amenait la tache sur la croix, et rien ne le disait. Un message le dit : « D'ici, aucune
+  hauteur de lampe n'amène la tache sur la croix. Glisse la plaque. »
+- **Mission 12** : le défi ne se gagnait que depuis une à trois places de la bougie. Le seuil
+  passe de 3 à 2,5 fois.
+- **Mission 11** : une étape de plus fait regarder la bougie collée à la lentille, à peine
+  grossie, avant de la grossir trois fois.
+- **Une étape déjà vraie quand elle s'affiche** se valide seule après son annonce : l'élève ne
+  reste pas devant une consigne déjà remplie.
+- **Les messages ne cachent plus ce qu'ils commentent.** Ils se posent en haut, sur le panneau de
+  mission, et une fenêtre qui s'ouvre les retire. La phrase qui suit la prédiction restait sur le
+  questionnaire, où elle donnait la réponse de la première question.
+- **Un glisser rapide** laissait l'élément loin derrière le doigt, et un geste fait d'un seul pas
+  ne déplaçait rien.
+- **Une loupe** redessine l'image de la bougie, grossie 2 à 4 fois, quand elle est trop petite
+  pour qu'on voie qu'elle est renversée (missions 8 à 10).
+- **Le carnet** ne coupe plus ses libellés par « … ». **Le curseur** de la lampe passe de
+  69 × 28 px à 134 × 44 px sur un téléphone. Sur un petit téléphone, la lueur de la tache ne
+  couvre plus la croix de la mission 2, et l'écran vu de face garde au moins 110 px quand un
+  message d'aide s'affiche (missions 4, 6 et 9).
+
+### Limites connues
+
+- **Le banc ne couvre pas tout le programme d'optique** : la réflexion (5ᵉ), la pénombre, les
+  éclipses et la réfraction (4ᵉ) n'y sont pas. Les pages du guide de 3ᵉ qui détaillent la SA 6
+  (113 à 127) manquent au dépôt : le parcours de 3ᵉ suit le programme, pas les activités du guide.
+- **Très petits téléphones** : sur 320 × 568, la scène est réduite dans la moitié des états
+  essayés (14 sur 28), et l'écran vu de face descend à 36 px en mission 9. Si l'élève y déplie
+  le plan de mission, il ne reste presque rien de la scène, et en mission 11 le plan passe de
+  13 px sous la barre du bas : il faut le replier pour jouer. Sur 360 × 640, en mission 12,
+  l'écran vu de face descend à 83 px quand un message d'aide s'affiche.
+- **Fenêtre carrée** (700 × 700) : l'écran vu de face fait 76 à 96 px dans les missions 5, 6, 9,
+  11 et 12.
+- Sur 360 × 640, la phrase qui suit la prédiction recouvre la consigne en cours pendant 7 s.
+- La loupe manque pour une image de 30 à 40 px de haut qui ne tiendrait pas dans son rond
+  (mission 8 sur 360 × 640) : le sens de l'image s'y devine encore.
+- Des boutons de l'en-tête et des fenêtres font 37 à 40 px, sous les 44 px visés : hérité du
+  squelette commun, à corriger pour toutes les simulations.
+- Sur un téléphone couché, le bouton « Continuer » du questionnaire dépasse le bas de l'écran
+  d'un ou deux pixels ; il se touche quand même.
+- En mode testeur, l'onglet recouvre le bord du carnet.
+- Le curseur de 44 px et la fin d'un geste coupé n'ont été essayés que dans un navigateur de
+  test, pas sur de vrais téléphones.
+- Non fait : le soufflet de la chambre noire, la relation de conjugaison au carnet, la bougie et
+  la balle ensemble.
+
+### Vérifié
+
+- Tests du modèle du banc : 513 vérifications, 0 échec. Contrôle des textes : 35 règles, 0 échec.
+- Les quatorze missions des trois parcours jouées au doigt, de l'accueil au banc libre, sur
+  téléphone, petit téléphone, téléphone couché et ordinateur : 56 gagnées sur 56, aucune erreur.
+  Rejouées sur le fichier téléchargeable : 14 sur 14.
+- Rien ne sort du plan : 616 cas dessinés sans découpe sur onze formats d'écran, plan de mission
+  replié et déplié. Aucun pixel hors de la place libre sur dix formats ; sur 320 × 568, plan
+  déplié, 12 pixels à 1 px du bord en mission 11 (voir les limites).
+- Un contrôle par correction de la relecture : 121 sur 121. Le glisser : 54 contrôles, aucune
+  faute. Les trois classes : 54 contrôles, aucune faute. Les titres : 22 sur 22 bien placés.
+- Démarrage : 17 cas sans erreur (navigateur sans `roundRect`, stockage interdit ou plein,
+  progression abîmée, classe inconnue dans l'adresse).
+- Catalogue : les trois cartes ouvrent leur parcours et comptent leurs missions, dans quatre
+  états de progression et avec l'ancienne forme de la progression.
+- Poids : « Banc d'optique » passe de 254 à 376 Ko (limite : 500). Les dix-neuf fichiers
+  téléchargeables, ouverts seuls sur téléphone et sur ordinateur : aucune erreur, aucune requête
+  vers l'extérieur. 5,9 Mo au total ; l'archive fait 2,7 Mo.
+
 ## v4.58.0 — 2026-12-24
 
 🔥 **« Combustions vives » passe au style jeu avec un modèle corrigé, la lampe de poche retrouve sa
@@ -106,6 +259,7 @@ taille sur les petits téléphones, et une erreur dans une scène ne fige plus l
 - Poids : « Combustions vives » passe de 232 à 359 Ko (limite : 500). Les dix-neuf fichiers
   téléchargeables, ouverts seuls sur téléphone et sur ordinateur : aucune erreur, aucune requête
   vers l'extérieur. 5,7 Mo au total ; l'archive fait 2,7 Mo.
+
 ## v4.57.0 — 2026-12-24
 
 📷 **Le repas de la journée montre la maladie en photo, l'atelier des outils pour manger laisse

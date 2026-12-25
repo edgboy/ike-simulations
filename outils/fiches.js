@@ -111,6 +111,27 @@ function normaliserMissions(brut) {
   }).filter(m => m && m.titre);
 }
 
+/* Une simulation peut servir plusieurs classes dans un seul fichier (« Banc
+   d'optique »). Son modèle porte alors
+   PARCOURS = { '5e': { nom, sa, titre, missions:[indices] }, … }.
+   La fiche dit quelles missions sont à quelle classe. */
+function normaliserParcours(brut) {
+  if (!brut || typeof brut !== 'object' || Array.isArray(brut)) return [];
+  return Object.keys(brut).map(c => {
+    const p = brut[c];
+    if (!p || typeof p !== 'object' || !Array.isArray(p.missions)) return null;
+    const rangs = p.missions.filter(i => Number.isInteger(i) && i >= 0).map(i => i + 1);
+    if (!rangs.length) return null;
+    return { nom: p.nom || c, sa: p.sa || '', titre: p.titre || '', rangs };
+  }).filter(Boolean);
+}
+// « missions 1 à 4 » si les rangs se suivent, sinon la liste
+function etendue(r) {
+  if (r.length === 1) return 'mission ' + r[0];
+  const suite = r.every((x, i) => i === 0 || x === r[i - 1] + 1);
+  return 'missions ' + (suite ? r[0] + ' à ' + r[r.length - 1] : r.join(', '));
+}
+
 function lireSimulation(dossier) {
   // Fins de ligne ramenées à LF, comme dans autonomiser.js : une copie de
   // travail Windows (CRLF) produit les mêmes fiches que le dépôt.
@@ -119,9 +140,11 @@ function lireSimulation(dossier) {
   return {
     dossier,
     titre: cherche(/<h1>([^<]*)<\/h1>/, dossier),
-    repere: cherche(/<div class="sous">([^<]*)<\/div>/, ''),
+    // la balise peut porter un identifiant (« Banc d'optique » y écrit la classe choisie)
+    repere: cherche(/<div class="sous"[^>]*>([^<]*)<\/div>/, ''),
     quoi: cherche(/<meta name="description" content="([^"]*)"/, ''),
     missions: normaliserMissions(extraire(src, 'MISSIONS')),
+    parcours: normaliserParcours(extraire(src, 'PARCOURS')),
     lexique: normaliserLexique(extraire(src, 'LEXIQUE')),
     banque: extraire(src, 'BANQUE') || null,
   };
@@ -131,6 +154,13 @@ function fiche(s) {
   const m = s.missions;
   const pieges = (s.banque && s.banque.pieges) || [];
   const avecBilan = m.some(x => x.retenir);
+  const parcours = (s.parcours || []).filter(p => p.rangs.every(r => r <= m.length));
+  const classes = parcours.length > 1 ? `
+  <p class="classes">Un parcours par classe, dans le même fichier :</p>
+  <ul class="classes">${parcours.map(p => `
+    <li><b>${echapper(p.nom)}</b>${p.sa ? ' (' + echapper(p.sa) + ')' : ''} — ${
+      p.titre ? echapper(p.titre) + ' : ' : ''}${etendue(p.rangs)}</li>`).join('')}
+  </ul>` : '';
   const lignes = m.map((x, i) => `
       <tr>
         <td class="n">${i + 1}</td>
@@ -177,6 +207,8 @@ function fiche(s) {
   td b { display: block; }
   .but { display: block; color: #5A544E; font-size: 13px; margin-top: 2px; }
   .retenir { width: 48%; font-size: 13px; }
+  p.classes { margin: 0 0 4px; font-size: 13px; }
+  ul.classes { margin: 0 0 12px; font-size: 13px; }
   ul { margin: 0; padding-left: 20px; }
   li { margin-bottom: 5px; }
   .lex b { font-weight: 700; }
@@ -204,7 +236,7 @@ function fiche(s) {
   <div class="repere">${echapper(s.repere)}</div>
   <p class="quoi">${echapper(s.quoi)}</p>
 
-  <h2>Le parcours — ${m.length} mission${m.length > 1 ? 's' : ''}</h2>
+  <h2>Le parcours — ${m.length} mission${m.length > 1 ? 's' : ''}</h2>${classes}
   <table>
     <thead><tr><th></th><th>Ce que l’élève fait</th>${avecBilan
       ? '<th>Ce qu’il retient</th>' : ''}</tr></thead>

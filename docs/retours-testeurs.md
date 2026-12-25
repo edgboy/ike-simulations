@@ -436,3 +436,19 @@ technique est dans `docs/journal-technique.md`.
 | Mission 6 : validée presque tout de suite, sans laisser le temps de faire l'expérience | La cause était ailleurs : la paillasse gardait l'état de la mission 5, et la buée déjà là validait la mission 6. La paillasse est neuve à chaque mission ; la mission 6 a ses gestes à elle : le témoin, la buée, le sulfate de cuivre (v4.58.0) |
 | La mention « CO₂ produit » est trop discrète | Le compteur d'« unités » a disparu. Le dioxyde de carbone a sa jauge, son nom en toutes lettres et sa ligne dans le carnet d'observation (v4.58.0) |
 | Retour plus ancien (v4.16.0) : un test d'identification se fait avec des objets, pas avec des boutons | Le flacon d'eau de chaux et le pot de sulfate de cuivre sont des objets de la paillasse, qu'on touche pour verser ou saupoudrer ; le bilan de la mission 7 est un tri d'étiquettes au doigt (v4.58.0) |
+
+## Les retours sur la PCT de 5ᵉ, 4ᵉ et 3ᵉ (décembre 2026)
+
+Les retours sur « Banc d'optique », traités pendant son passage au style jeu. Le détail technique
+est dans `docs/journal-technique.md`.
+
+### Banc d'optique — traité en v4.55.0 et v4.59.0
+
+| Constat | Traitement |
+|---|---|
+| Passage trop rapide aux exercices : dès que l'expérience est réussie, les questions apparaissent seules ; demande d'un bouton « Suivant » ou « Terminer l'expérience » | Plus aucune question ne s'ouvre seule : bouton « ✅ Terminer l'expérience → questions » (v4.55.0) |
+| Mission 6 : la mission se valide pendant qu'on déplace encore l'objet | La mission n'est vérifiée qu'au lâcher (v4.55.0). Le glisser se fait maintenant au doigt sur le rail : rien n'est vérifié tant que l'élément est tenu (v4.59.0) |
+| Mission 7 : « On n'a pas le temps d'observer le changement de trajectoire, de lire les résultats ou de comprendre ce qui vient de se passer » | La cause était ailleurs : le banc gardait le matériel de la mission d'avant, et poser la lentille suffisait à gagner. Le banc est neuf à chaque mission. La mission 7 demande de chercher le foyer avec l'écran, puis de le retrouver avec une autre lentille. Une seule étape est validée par geste (v4.59.0) |
+| Constat de l'analyse, non formulé par les testeurs : cinq missions sur douze se gagnaient en posant le matériel, sans rien déplacer ni observer | Chaque mission demande un geste et une observation. Le test du modèle le vérifie pour les douze : fausse au départ, pas gagnée à la pose, gagnable par les seuls gestes permis (v4.59.0) |
+| Constat de l'analyse : un élève de 5ᵉ devait finir les six missions de lentilles, au programme de 3ᵉ, pour ouvrir le banc libre | Un parcours par classe : 5ᵉ (4 missions), 4ᵉ (4 missions), 3ᵉ (6 missions). Le banc libre et le quiz s'ouvrent à la fin du parcours de la classe (v4.59.0) |
+| Constat de l'analyse : sur un téléphone tenu droit, la simulation n'affichait que « Tourne ton téléphone ! » | Un seul plan sur tous les écrans : le banc de profil en bas, l'écran vu de face en haut (v4.59.0) |

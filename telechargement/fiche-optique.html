@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fiche — Banc d'optique — KONDO LABO</title>
+<title>Fiche — Banc d’optique — KONDO LABO</title>
 <style>
   /* Une fiche se lit à l'écran et s'imprime. Pas de police embarquée : c'est
      un document de texte, la police du système lui convient. */
@@ -34,6 +34,8 @@
   td b { display: block; }
   .but { display: block; color: #5A544E; font-size: 13px; margin-top: 2px; }
   .retenir { width: 48%; font-size: 13px; }
+  p.classes { margin: 0 0 4px; font-size: 13px; }
+  ul.classes { margin: 0 0 12px; font-size: 13px; }
   ul { margin: 0; padding-left: 20px; }
   li { margin-bottom: 5px; }
   .lex b { font-weight: 700; }
@@ -57,11 +59,17 @@
 <body>
 <div class="feuille">
   <div class="marque"><span class="pastille">K</span> KONDO LABO · fiche pédagogique</div>
-  <h1>Banc d'optique</h1>
-  <div class="repere">PCT · 5ᵉ SA4 · 4ᵉ · 3ᵉ</div>
+  <h1>Banc d’optique</h1>
+  <div class="repere">PCT · 5ᵉ · 4ᵉ · 3ᵉ</div>
   <p class="quoi"></p>
 
   <h2>Le parcours — 12 missions</h2>
+  <p class="classes">Un parcours par classe, dans le même fichier :</p>
+  <ul class="classes">
+    <li><b>5ᵉ</b> (SA 4) — La lumière va tout droit : missions 1 à 4</li>
+    <li><b>4ᵉ</b> (SA 5 et SA 6) — Ombres et chambre noire : missions 3 à 6</li>
+    <li><b>3ᵉ</b> (SA 6) — Les lentilles : missions 7 à 12</li>
+  </ul>
   <table>
     <thead><tr><th></th><th>Ce que l’élève fait</th><th>Ce qu’il retient</th></tr></thead>
     <tbody>
@@ -69,114 +77,119 @@
         <td class="n">1</td>
         <td>
           <b>La lampe</b>
-          <span class="but">Touche « Lampe » en bas pour la poser sur le banc, puis fais-la glisser avec ton doigt.</span>
+          <span class="but">Découvre ce qui éclaire l’écran.</span>
         </td>
-        <td class="retenir">La lampe est une source de lumière : elle produit la lumière qu'elle envoie dans toutes les directions. Le Soleil, une bougie ou une torche sont aussi des sources.</td>
+        <td class="retenir">La lampe produit sa lumière : c’est une source de lumière. L’écran n’en produit pas : on le voit quand il est éclairé.</td>
       </tr>
       <tr>
         <td class="n">2</td>
         <td>
           <b>La lumière va tout droit</b>
-          <span class="but">Ajoute l'écran à droite de la lampe et observe les rayons.</span>
+          <span class="but">Fais passer la lumière par un petit trou.</span>
         </td>
-        <td class="retenir">Dans un milieu transparent et homogène (l'air), la lumière se propage en ligne droite. On la représente par des rayons : des droites fléchées qui partent de la source. (5ème — propagation rectiligne)</td>
+        <td class="retenir">La lampe, le trou et la tache sont toujours alignés. Dans l’air, la lumière va tout droit.</td>
       </tr>
       <tr>
         <td class="n">3</td>
         <td>
-          <b>L'ombre</b>
-          <span class="but">Place la balle ENTRE la lampe et l'écran : une ombre apparaît sur l'écran !</span>
+          <b>L’ombre</b>
+          <span class="but">Fais apparaître une ombre, puis fais-la disparaître.</span>
         </td>
-        <td class="retenir">La balle est opaque : elle bloque la lumière. Derrière elle, la lumière ne passe plus → c'est l'ombre. Sa forme prouve que la lumière va en ligne droite : les rayons qui frôlent la balle dessinent le contour de l'ombre.</td>
+        <td class="retenir">La balle est opaque : elle arrête la lumière. Derrière elle, la lumière manque : c’est l’ombre.</td>
       </tr>
       <tr>
         <td class="n">4</td>
         <td>
-          <b>Joue avec l'ombre</b>
-          <span class="but">Rapproche la balle de la lampe : l'ombre doit devenir au moins 3 fois plus grande que la balle.</span>
+          <b>Joue avec l’ombre</b>
+          <span class="but">Fais grandir l’ombre, puis fais-la rapetisser.</span>
         </td>
-        <td class="retenir">Plus l'obstacle est près de la source, plus son ombre est grande — les rayons s'écartent en ligne droite depuis la lampe. C'est le principe du théâtre d'ombres et des ombres géantes au coucher du soleil !</td>
+        <td class="retenir">Plus la balle est près de la lampe, plus son ombre est grande. C’est le théâtre d’ombres.</td>
       </tr>
       <tr>
         <td class="n">5</td>
         <td>
           <b>La chambre noire</b>
-          <span class="but">Nouveau matériel ! Place l'objet lumineux (la flèche), puis le sténopé (plaque percée d'un petit trou), puis l'écran.</span>
+          <span class="but">Fais apparaître la bougie sur l’écran.</span>
         </td>
-        <td class="retenir">C'est la chambre noire (4ème) : chaque point de l'objet envoie un rayon qui passe par le trou en ligne droite. Le haut de l'objet arrive en BAS de l'écran → l'image est renversée. C'est l'ancêtre de l'appareil photo !</td>
+        <td class="retenir">Les rayons qui passent par le trou continuent tout droit. La flamme arrive en bas : l’image est renversée.</td>
       </tr>
       <tr>
         <td class="n">6</td>
         <td>
           <b>Grande ou petite ?</b>
-          <span class="but">Éloigne l'objet du trou : l'image doit devenir au moins 2 fois plus PETITE que l'objet.</span>
+          <span class="but">Change la taille de l’image dans la chambre noire.</span>
         </td>
-        <td class="retenir">La taille de l'image dépend des distances : image = objet × (distance trou-écran) ÷ (distance objet-trou). Les proportions (triangles semblables) sont partout en optique !</td>
+        <td class="retenir">Écran loin du trou : grande image. Écran près du trou : petite image. Elle reste toujours nette.</td>
       </tr>
       <tr>
         <td class="n">7</td>
         <td>
-          <b>La lentille convergente</b>
-          <span class="but">Nouveau matériel : la lentille ! Place l'objet à gauche, la lentille au milieu. Observe les trois rayons colorés.</span>
+          <b>Le foyer de la lentille</b>
+          <span class="but">Trouve où la lentille rassemble la lumière du Soleil.</span>
         </td>
-        <td class="retenir">Une lentille convergente fait converger les rayons. Trois rayons suffisent pour construire l'image : rouge (parallèle → passe par F'), vert (par le centre, non dévié), bleu (par F → ressort parallèle). F et F' sont les foyers. (3ème — l'optique au service de l'homme)</td>
+        <td class="retenir">La lentille convergente rassemble les rayons parallèles en un point : le foyer. De la lentille au foyer, c’est la distance focale.</td>
       </tr>
       <tr>
         <td class="n">8</td>
         <td>
-          <b>Attrape l'image !</b>
-          <span class="but">Déplace l'écran jusqu'à ce que l'image soit NETTE. (Suis le repère violet !)</span>
+          <b>Attrape l’image !</b>
+          <span class="but">Trouve où l’image de la bougie est nette.</span>
         </td>
-        <td class="retenir">L'image réelle se forme à un endroit précis : là où les rayons se croisent. L'écran placé exactement là capte une image nette ; trop près ou trop loin, elle est floue. C'est la mise au point d'un appareil photo !</td>
+        <td class="retenir">L’image est nette à un seul endroit : là où les rayons se recroisent. Ailleurs, elle est floue.</td>
       </tr>
       <tr>
         <td class="n">9</td>
         <td>
           <b>Plus grand que nature</b>
-          <span class="but">Obtiens une image NETTE plus GRANDE que l'objet. Astuce : rapproche l'objet de la lentille (mais reste au-delà de F).</span>
+          <span class="but">Agrandis l’image de la bougie.</span>
         </td>
-        <td class="retenir">Quand l'objet est entre F et 2F, l'image est plus grande que l'objet : c'est le principe du projecteur de cinéma et du vidéoprojecteur !</td>
+        <td class="retenir">Quand la bougie s’approche du foyer, l’image grandit et s’éloigne. C’est ainsi qu’on projette.</td>
       </tr>
       <tr>
         <td class="n">10</td>
         <td>
           <b>Tout petit</b>
-          <span class="but">Cette fois, obtiens une image NETTE plus PETITE que l'objet : éloigne bien l'objet de la lentille.</span>
+          <span class="but">Fais rapetisser l’image de la bougie.</span>
         </td>
-        <td class="retenir">Quand l'objet est loin (au-delà de 2F), l'image est petite et proche du foyer : c'est ce que font l'appareil photo et… ton œil ! Sa lentille (le cristallin) forme une petite image renversée sur la rétine.</td>
+        <td class="retenir">Bougie loin de la lentille : image petite, renversée, près du foyer. L’œil et l’appareil photo font ainsi.</td>
       </tr>
       <tr>
         <td class="n">11</td>
         <td>
           <b>La loupe</b>
-          <span class="but">Approche l'objet TOUT près de la lentille (entre F et la lentille). Que devient l'image ?</span>
+          <span class="but">Regarde la bougie à travers la lentille.</span>
         </td>
-        <td class="retenir">Objet plus près que le foyer F → les rayons ne se croisent plus ! Ils semblent venir d'une image virtuelle : droite, agrandie, du même côté que l'objet. Impossible à capter sur un écran, mais visible à l'œil : c'est la loupe !</td>
+        <td class="retenir">Bougie entre le foyer et la lentille : on la voit droite et plus grande. C’est la loupe.</td>
       </tr>
       <tr>
         <td class="n">12</td>
         <td>
           <b>Défi : le projecteur</b>
-          <span class="but">Défi final : projette une image NETTE d'au moins 8 cm sur l'écran. À toi de tout régler (positions, focale, hauteur) !</span>
+          <span class="but">Projette une grande image nette sur l’écran.</span>
         </td>
-        <td class="retenir">Bravo, parcours terminé 💪 Tu sais construire une ombre, une chambre noire et une image par lentille — tout le programme d'optique du collège. Explore maintenant le Mode libre !</td>
+        <td class="retenir">Bravo, parcours terminé. Tu sais former une image nette et choisir sa taille.</td>
       </tr></tbody>
   </table>
 
   
 
   <h2>Les mots à installer</h2>
-  <ul class="lex"><li><b>Source de lumière</b> — Objet qui produit sa propre lumière : la lampe du banc, le Soleil, une bougie.</li><li><b>Rayon lumineux</b> — Trait droit fléché qui représente le trajet de la lumière. La flèche indique le sens de propagation.</li><li><b>Propagation rectiligne</b> — Dans un milieu transparent et homogène (l'air), la lumière avance en ligne droite. C'est ce que montrent tous les rayons du banc.</li><li><b>Opaque / transparent</b> — Un objet opaque (la balle) bloque la lumière ; un objet transparent (l'air, le verre) la laisse passer.</li><li><b>Ombre</b> — Zone sombre derrière un objet opaque : la lumière, bloquée, ne peut pas y arriver.</li><li><b>Sténopé (chambre noire)</b> — Plaque (ou boîte) percée d'un tout petit trou. Chaque rayon y passe tout droit → l'image se forme renversée. Ancêtre de l'appareil photo.</li><li><b>Lentille convergente</b> — Verre bombé qui fait converger (se rejoindre) les rayons lumineux. Loupe, appareil photo, œil…</li><li><b>Axe optique</b> — Droite horizontale qui passe par le centre de la lentille (les pointillés du banc).</li><li><b>Centre optique (O)</b> — Centre de la lentille. Un rayon qui passe par O n'est pas dévié (le rayon vert).</li><li><b>Foyers F et F′</b> — Points particuliers de l'axe : les rayons parallèles convergent en F′ (après la lentille) ; un rayon passant par F ressort parallèle.</li><li><b>Distance focale (f)</b> — Distance entre le centre O et un foyer. Petite focale = lentille très bombée, très puissante.</li><li><b>Image réelle</b> — Image que l'on peut capter sur un écran : les rayons s'y croisent vraiment. Elle est renversée.</li><li><b>Image virtuelle</b> — Image que l'œil voit mais qu'aucun écran ne peut capter (les rayons ne s'y croisent pas vraiment). Celle de la loupe : droite et agrandie.</li><li><b>2F (double distance focale)</b> — Le point situé à deux focales de la lentille (repère gris sur l'axe). Objet entre F et 2F → image agrandie ; objet au-delà de 2F → image réduite.</li><li><b>Grandissement (γ)</b> — Hauteur de l'image ÷ hauteur de l'objet. γ = 2 : image deux fois plus grande ; γ = 0,5 : deux fois plus petite.</li><li><b>Mise au point</b> — Placer l'écran exactement là où l'image est nette (là où les rayons se croisent).</li></ul>
+  <ul class="lex"><li><b>Source de lumière</b> — Un objet qui produit sa lumière : la lampe, la bougie, le Soleil. La Lune n’en produit pas : elle renvoie celle du Soleil.</li><li><b>Récepteur de lumière</b> — Ce qui reçoit la lumière et réagit à elle. Ton œil est un récepteur de lumière.</li><li><b>Écran</b> — Une plaque blanche que la lumière éclaire. On y voit les ombres et les images.</li><li><b>Rayon lumineux</b> — Un trait droit avec une flèche. Sur un dessin, il montre le chemin de la lumière.</li><li><b>Faisceau lumineux</b> — Un ensemble de rayons lumineux. La lampe du banc envoie un faisceau qui s’élargit.</li><li><b>Propagation rectiligne</b> — Dans l’air, la lumière avance en ligne droite. « Rectiligne » veut dire : en ligne droite.</li><li><b>Alignés</b> — Placés sur une même ligne droite.</li><li><b>Opaque, translucide, transparent</b> — Trois familles de corps. Opaque : la lumière ne passe pas, comme avec la balle. Translucide : la lumière passe, mais on voit flou à travers, comme avec du papier calque. Transparent : on voit nettement à travers, comme avec une vitre.</li><li><b>Ombre</b> — Un endroit où la lumière n’arrive pas, parce qu’un corps opaque l’arrête.</li><li><b>Ombre propre</b> — Le côté de la balle que la lampe n’éclaire pas.</li><li><b>Ombre portée</b> — La tache sombre que la balle dessine sur l’écran.</li><li><b>Cône d’ombre</b> — L’espace sans lumière, derrière la balle. Il va de la balle jusqu’à l’écran.</li><li><b>Théâtre d’ombres</b> — Un spectacle : derrière un drap éclairé, des mains ou des figures font des ombres.</li><li><b>Chambre noire</b> — Une boîte fermée, dont une face est percée d’un petit trou. La face opposée est un écran translucide. Sur le banc, la plaque percée et l’écran la remplacent.</li><li><b>Image</b> — Ce qu’on voit de la bougie sur l’écran, ou à travers la lentille.</li><li><b>Image renversée</b> — Une image à l’envers : le haut de la bougie se retrouve en bas.</li><li><b>Image nette</b> — Une image aux contours précis. Son contraire est l’image floue.</li><li><b>Lentille convergente</b> — Une pièce de verre transparent, aux bords minces et au centre épais. Elle rassemble les rayons de lumière.</li><li><b>Rayons parallèles</b> — Des rayons qui gardent toujours le même écart entre eux. Ceux du Soleil arrivent ainsi sur le banc.</li><li><b>Axe principal</b> — La droite qui passe par le centre de la lentille, perpendiculaire à la lentille. Le pied de la bougie est posé dessus.</li><li><b>Foyers F et F′</b> — Deux points de l’axe principal, un de chaque côté de la lentille. Ils sont à la même distance d’elle. Les rayons parallèles à l’axe se rejoignent au foyer F′. Une bougie placée au foyer F donne des rayons parallèles : son image part très loin.</li><li><b>Distance focale</b> — La distance entre la lentille et son foyer. Une lentille plus bombée a une distance focale plus courte.</li><li><b>Image réelle</b> — Une image qu’on peut recevoir sur un écran : les rayons s’y croisent vraiment. Avec une seule lentille, elle est renversée.</li><li><b>Image virtuelle</b> — Une image qu’on voit à travers la lentille, mais qu’aucun écran ne reçoit. Celle de la loupe est droite et agrandie.</li><li><b>Loupe</b> — Une lentille convergente qu’on tient tout près de ce qu’on regarde. Elle sert à voir plus gros.</li><li><b>Projecteur</b> — Un appareil qui envoie une grande image sur un écran. Il utilise une lentille convergente.</li></ul>
 
   <h2>Les erreurs que le quiz vise</h2>
-  <div class="piege"><b>Un élève affirme qu’on peut voir un objet dans le noir complet, à condition de bien regarder. Cette affirmation est-elle exacte ?</b>
-    <span>S'habituer à l'obscurité aide quand il reste un peu de lumière. Dans le noir complet, il n'y a rien à recevoir.</span></div><div class="piege"><b>Un élève affirme que l’ombre d’un objet a toujours la même taille que l’objet. Cette affirmation est-elle exacte ?</b>
-    <span>C'est une affaire de proportions. Rapproche la lampe et l'ombre grandit, sans que l'objet ait bougé.</span></div><div class="piege"><b>Un élève affirme que l’image de la chambre noire est renversée parce que le trou retourne la lumière. Cette affirmation est-elle exacte ?</b>
-    <span>Rien ne retourne quoi que ce soit : c'est la propagation rectiligne qui, à elle seule, croise les rayons au passage du trou.</span></div><div class="piege"><b>Un élève affirme qu’une image floue sur l’écran signifie que la lentille est de mauvaise qualité. Cette affirmation est-elle exacte ?</b>
-    <span>C'est un problème de mise au point, pas de lentille. Déplace l'écran jusqu'au plan de l'image.</span></div><div class="piege"><b>Un élève affirme qu’on peut recueillir sur un écran l’image donnée par une loupe. Cette affirmation est-elle exacte ?</b>
-    <span>Après la lentille, les rayons divergent. C'est leur prolongement qui donne l'image : rien à capter sur un écran.</span></div><div class="piege"><b>Un élève affirme qu’en cachant la moitié d’une lentille, on ne voit plus que la moitié de l’image. Cette affirmation est-elle exacte ?</b>
-    <span>Chaque point de l'objet envoie de la lumière sur toute la lentille. Avec la moitié, il reste moins de rayons : l'image entière s'assombrit.</span></div><div class="piege"><b>Un élève affirme que plus l’objet est loin de la lentille, plus son image est grande. Cette affirmation est-elle exacte ?</b>
-    <span>Pour agrandir, il faut approcher l'objet du foyer, par l'extérieur. C'est le réglage du projecteur ; l'appareil photo fait le contraire.</span></div>
+  <div class="piege"><b>Une pièce est fermée, sans aucune lumière. Tes yeux s’habituent au noir. Finis-tu par voir la table ?</b>
+    <span>Ton œil est un récepteur de lumière. Sans lumière venue de la table, il ne reçoit rien.</span></div><div class="piege"><b>Vrai ou faux ? « La Lune brille la nuit : elle produit donc sa lumière. »</b>
+    <span>La Lune ne produit pas de lumière. Elle renvoie vers nous une partie de la lumière du Soleil.</span></div><div class="piege"><b>Koffi dit : « Une ombre, ce n’est pas une chose. C’est de la lumière qui manque. » A-t-il raison ?</b>
+    <span>L’ombre n’est pas une chose. C’est un endroit que la lumière de la lampe n’atteint pas.</span></div><div class="piege"><b>La même balle peut-elle donner une ombre large, puis une ombre étroite ?</b>
+    <span>Près de la lampe, la balle fait une ombre large. Près de l’écran, son ombre est étroite.</span></div><div class="piege"><b>L’ombre de la balle existe-t-elle seulement sur l’écran ?</b>
+    <span>Derrière la balle, tout un espace est sans lumière : c’est le cône d’ombre. L’écran en montre seulement le bout.</span></div><div class="piege"><b>Dans la chambre noire, l’image est renversée. Qui explique bien pourquoi ?</b>
+    <span>Rien ne retourne la lumière. Le rayon venu du haut passe par le trou et arrive en bas.</span></div><div class="piege"><b>Un simple trou peut-il donner une image plus grande que la bougie ?</b>
+    <span>Si l’écran est plus loin du trou que la bougie, l’image est plus grande qu’elle.</span></div><div class="piege"><b>Derrière le foyer, l’écran reçoit-il encore de la lumière du Soleil ?</b>
+    <span>Au foyer, les rayons se croisent, puis ils continuent tout droit. Derrière le foyer, la tache grandit de nouveau.</span></div><div class="piege"><b>On cache la moitié basse de la lentille avec un carton. Que devient l’image sur l’écran ?</b>
+    <span>Chaque point de la bougie éclaire toute la lentille. Une moitié suffit pour former l’image entière, moins claire.</span></div><div class="piege"><b>Avec la lentille, l’image nette est trop petite. Suffit-il de reculer l’écran pour l’agrandir ?</b>
+    <span>Avec une lentille, l’image est nette à un seul endroit. Pour l’agrandir, approche d’abord la bougie du foyer.</span></div><div class="piege"><b>Beaucoup pensent : « bougie plus loin, image plus grande ». Sur l’écran, que devient l’image quand la bougie s’éloigne de la lentille ?</b>
+    <span>Sur l’écran, l’image rapetisse quand la bougie s’éloigne. Elle se rapproche aussi du foyer.</span></div><div class="piege"><b>Afi dit : « Plus la bougie est près de la loupe, plus je la vois grosse. » A-t-elle raison ?</b>
+    <span>Contre la lentille, la bougie paraît à peine plus grande. Elle grossit quand elle s’approche du foyer F.</span></div>
 
   <div class="pied">
     <span>Chaque mission se termine par une question ; le quiz final compte trois niveaux,

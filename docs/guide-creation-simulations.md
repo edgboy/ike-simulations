@@ -327,6 +327,11 @@ dix-neuf fichiers déjà livrés :
 | premières simulations | `{ mot, def }` | *aucun* → première étape | `retenir` |
 | atelier de molécules | `{ t, d }` | `sousTitre` | *aucun* → la fiche le dit |
 
+**Une simulation pour plusieurs classes** (« Banc d'optique », v4.59.0) : si le modèle déclare
+`PARCOURS = { '5e': { nom, sa, titre, missions:[indices] }, … }`, la fiche écrit, sous le titre du
+parcours, quelles missions vont à quelle classe. Le repère de classe se lit dans la balise
+`<div class="sous">` de l'en-tête, même si elle porte un identifiant.
+
 Les polices ne sont **pas** embarquées dans les fiches, contrairement aux simulations : une fiche
 est un document de texte, la police du système lui convient, et embarquer 108 Ko dans chacune
 alourdirait l'archive de deux mégaoctets pour un gain nul.
@@ -566,6 +571,52 @@ coupé. Les autres simulations gardent la règle du README.
 - **Deux annonces ne partent pas ensemble.** Quand l'évènement observé termine la mission, son
   titre (« La flamme s'éteint ») et « Mission réussie ! » s'écrivaient l'un sur l'autre, et c'est
   l'observation qui était cachée. La réussite attend que le titre de l'observation soit passé.
+- **Un objet qu'on glisse au doigt.** « Banc d'optique » est la première simulation où l'élève
+  déplace un objet avec les gestes libres du moteur (`scene.appui`, `glisse`, `relache`). Ce qui
+  a tenu : l'élément ne part qu'après 9 px (un doigt qui tremble choisit sans déplacer) ; il se
+  soulève et passe au-dessus des autres ; il se repose à 3 cm au moins de ses voisins ; rien
+  n'est vérifié tant qu'il est tenu ; deux flèches ◀ ▶ avancent d'un cran pour les réglages fins.
+  Le piège : en rendant au doigt « le chemin déjà parcouru » au moment du départ, on rendait tout
+  le premier pas. Un geste vif laissait l'élément loin derrière le doigt. On ne rend que le seuil.
+- **Ce qu'on juge est ce qu'on lit.** Une étape compare le nombre écrit au carnet, arrondi comme
+  il est écrit, pas la valeur interne : « 3 fois plus large » se gagne quand le carnet l'écrit.
+  De même, « l'image tient sur l'écran » se juge sur ce que l'écran montre. Dans le banc, l'image
+  nette faisait 10 cm et celle qu'on voyait, écran un peu trop loin, 11,2 cm : la mission était
+  gagnée avec une image coupée.
+- **Une étape peut être déjà vraie quand elle s'affiche.** Le matériel est parfois déjà en place
+  pour l'étape suivante. Valider deux étapes d'un coup prive l'élève de la seconde consigne ;
+  attendre un geste le laisse devant une consigne déjà remplie. La mission est donc revue une
+  fois, à la fin de l'annonce de l'étape, hors d'un geste et hors d'une fenêtre.
+- **Un diagnostic dit ce qui cloche, un indice dit où regarder.** Ni l'un ni l'autre ne donne le
+  geste. Sept indices du banc donnaient la réponse (« approche la bougie du foyer »). Ils disent
+  maintenant quoi essayer et quoi observer. Un diagnostic se relit aussi pour ce qu'il affirme :
+  « la plaque est derrière la bougie, elle ne reçoit pas de lumière » était faux, une flamme
+  éclaire tout autour d'elle.
+- **Compter les places gagnantes.** Le test du modèle balaie toutes les positions du matériel et
+  compte celles qui gagnent. Il a montré une impasse (mission 2 : sur 76 places de la plaque sur
+  141, aucune hauteur de lampe n'amenait la tache sur la croix, et rien ne le disait) et un défi
+  presque impossible (mission 12 : une à trois places). Une impasse reçoit un diagnostic calculé ;
+  un seuil se règle sur le compte.
+- **Une prédiction ne se propose que si y répondre fait avancer.** Sinon la réponse se montre
+  sans que la mission avance. Le modèle expose `predictionPossible()` ; la scène ne dessine les
+  zones à toucher que si elle répond vrai.
+- **Un message ne se pose pas sur ce qu'il commente.** « Étape 2 réussie ! » couvrait le point où
+  les rayons se rejoignent, et la phrase qui suit la prédiction couvrait l'image renversée dont
+  elle parle. Les messages vont en haut, sur le panneau de mission. Une fenêtre qui s'ouvre les
+  retire : sinon la phrase de la prédiction restait par-dessus le questionnaire, et y écrivait la
+  réponse de la première question.
+- **Un fichier, plusieurs classes.** Quand les programmes rangent une notion sur trois classes,
+  on garde un fichier et on y écrit un parcours par classe (`PARCOURS` dans le modèle). La classe
+  vient de l'adresse (`?classe=5e`), sinon de la progression, sinon l'accueil la demande. La clé
+  de progression et les numéros de mission ne changent pas : rien n'est perdu pour l'élève.
+- **Une retouche de quelques pixels se rejoue contre l'audit entier.** Pour que la légende de
+  l'écran vu de face ne touche plus la graduation, on l'avait remontée de 3 à 6 px : elle sortait
+  alors de la place libre dans 271 cas sur 616. Le contrôle écrit pour cette retouche passait ;
+  seul l'audit « rien ne dépasse » l'a vu. La légende garde sa hauteur, et c'est son texte qui
+  raccourcit quand le cadre est étroit.
+- **Dans un banc d'essai, deux touchers séparés de plus de 500 ms font un appui long.** Les
+  touchers injectés portent leur horodatage, sinon le navigateur invente un geste que l'élève ne
+  fait pas.
 - **Étoiles** : chaque mission en rapporte `max(1, 3 − indice vu − quiz raté)`. Elles sont
   gardées dans `etat.etoiles` et montrées dans la liste des missions.
 
